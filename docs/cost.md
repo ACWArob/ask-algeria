@@ -72,3 +72,31 @@ Commands (each command in a pipeline counts): only `/api/ask` and `/api/translat
 With the visitor assumptions above (0.6 written answers and 0.1 translations per visitor), 10,000 visitors ≈ 6,000 × 7.6
 + 1,000 × 5 ≈ **50,000 commands**. Upstash's free tier should cover that; check the current limits on Upstash's pricing
 page before relying on it.
+
+## DeepSeek on OpenRouter: which steps (eval of 2026-12-05)
+
+Measured on production builds (`tests/model-eval.test.ts`, run by `scripts/build-eval.mjs`; results were served at
+`/api/health?eval=1`). Claude cost is list price × tokens; DeepSeek cost is what OpenRouter billed with
+zero-data-retention routing.
+
+| Step | Claude | DeepSeek | Quality | Decision |
+|---|---|---|---|---|
+| Query rewriting (`expand`) | Haiku $0.000147 | Flash $0.000031 | Relevant page in top 3: Flash 176/189, Haiku 173/189; language right 174 vs 176 | **Flash** |
+| Short text translation (`translate`) | Haiku $0.000371 | Flash $0.000119 | Automatic checks 12/12 vs 9/12 (Haiku drifted to MSA for Darija); only 12 samples | Optional; more samples first |
+| Written answer (`answer`) | Haiku $0.00086 | Flash $0.00038, Pro $0.0041 (1 sample) | Blind grading of 32: Claude correct 50/64, grounded 54, 0 misleading; Flash 45, 49, **2 misleading** | **Claude** |
+
+Production answers already use Claude **Haiku** 5.5 ($0.10 / $0.50 per M), which is cheaper than DeepSeek V4 Pro on
+OpenRouter's zero-retention providers. Sonnet ($2 / $10) is only the fallback.
+
+Cost per 1,000 questions (every question rewritten and answered; cache hits make it lower):
+
+| Setup | Per 1,000 | Questions per $1,000 |
+|---|---|---|
+| Claude only (Haiku), today | ≈ $1.01 | ≈ 990,000 |
+| Flash rewriting + Claude answers (recommended) | ≈ $0.89 | ≈ 1.1 million |
+| Flash rewriting + Flash answers (fails the quality bar) | ≈ $0.41 | ≈ 2.4 million |
+| DeepSeek Pro answers | ≈ $4.13 | ≈ 240,000 |
+| Claude Sonnet answers | ≈ $17 | ≈ 57,000 |
+
+To switch on: Vercel → Production env `AI_PRIMARY_PROVIDER=openrouter`, `AI_PRIMARY_STEPS=expand`, with credit on the
+OpenRouter account of `OPENROUTER_API_KEY`; redeploy. Off again: remove `AI_PRIMARY_STEPS` and redeploy.

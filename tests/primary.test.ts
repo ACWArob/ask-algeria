@@ -274,3 +274,12 @@ describe("disclosure", () => {
     expect(deepseekInUse({ AI_PRIMARY_PROVIDER: "openrouter", OPENROUTER_API_KEY: "k", AI_PRIMARY_STEPS: "expand" })).toBe(true);
   });
 });
+
+describe("durations count as facts", () => {
+  it("rejects a lead time the pages don't give", async () => {
+    const { checkAnswer } = await import("@/lib/answer-check");
+    const sources = [{ n: 1, url: "https://www.consulat-lyon.dz/visa", excerpts: ["Le délai de traitement est de 60 jours."] }];
+    expect(checkAnswer({ text: "Apply early: processing takes 2–4 weeks at the consulate, so plan ahead [1].", lang: "en", sources }).reasons.join()).toMatch(/ungrounded_duration/);
+    expect(checkAnswer({ text: "Apply early: processing takes 60 days at the consulate, so plan ahead accordingly [1].", lang: "en", sources }).ok).toBe(true);
+  });
+});

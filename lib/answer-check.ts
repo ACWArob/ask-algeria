@@ -119,6 +119,13 @@ export function checkAnswer({ text, lang, sources, question = "", extraContext =
   const withoutCitations = body.replace(/\[\d{1,2}\]/g, " ");
   const unknownNumbers = numberTokens(withoutCitations).filter((d) => !refAll.has(d));
   if (unknownNumbers.length) reasons.push(`ungrounded_number:${[...new Set(unknownNumbers)].slice(0, 3).join(",")}`);
+  // Short durations ("2–4 weeks", "3 jours", "5 أيام") are single digits but just as much a fact as a fee.
+  const DUR = /(\d+)\s*(?:[–-]\s*(\d+)\s*)?(?:days?|weeks?|months?|years?|working days|jours?|semaines?|mois|ans?|ann[ée]es?|يوما?|أيام|ايام|أسبوع|اسبوع|أسابيع|اسابيع|شهر|أشهر|اشهر|شهور|سنة|سنوات|سنين|نهار|جمعة|جمعات)(?![\p{L}])/giu;
+  // A duration must match a duration on the pages (same number next to a time unit), not just any digit there.
+  const durNums = (t: string) => [...westernDigits(t).matchAll(DUR)].flatMap((m) => [m[1], m[2]].filter(Boolean) as string[]);
+  const refDur = new Set(durNums(ref));
+  const badDur = durNums(withoutCitations).filter((n) => !refDur.has(n));
+  if (badDur.length) reasons.push(`ungrounded_duration:${[...new Set(badDur)].slice(0, 3).join(",")}`);
 
   // Links: official sites or the given pages only.
   const known = new Set(sources.map((s) => normUrl(s.url)));
