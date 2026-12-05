@@ -92,8 +92,29 @@ export function aiBlockedNow(now = Date.now()): boolean {
   return recent && noOkSince && (state.lastErrorKind === "credit" || state.lastErrorKind === "auth");
 }
 
+/**
+ * Is the API key itself accepted? Uses a free call (listing models, no tokens, no spend), at most every 10 minutes
+ * per instance, so an expired or revoked key shows as "failing" even when nobody has asked for an answer.
+ * A rejected key is recorded like any auth error; success records nothing (it doesn't prove there is credit).
+ */
+const KEY_CHECK_MS = 10 * 60_000;
+let keyCheck: { at: number; result: "ok" | "auth" | "unknown" } | null = null;
+export async function checkAiKey(listModels: () => Promise<unknown>, now = Date.now()): Promise<"ok" | "auth" | "unknown"> {
+  if (keyCheck && now - keyCheck.at < KEY_CHECK_MS) return keyCheck.result;
+  let result: "ok" | "auth" | "unknown" = "ok";
+  try {
+    await listModels();
+  } catch (err) {
+    result = classifyAiError(err) === "auth" ? "auth" : "unknown";
+    if (result === "auth") noteAiError(err, now);
+  }
+  keyCheck = { at: now, result };
+  return result;
+}
+
 /** For tests. */
 export function resetHealth() {
   state = { lastErrorAt: null, lastErrorKind: null, lastOkAt: null };
   lastOkWrite = 0;
+  keyCheck = null;
 }
