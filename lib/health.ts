@@ -146,8 +146,31 @@ export function authErrorCounts(s: AiState, now = Date.now()) {
   return { lastHour: xs.filter((t) => now - t < 60 * 60_000).length, last24h: xs.filter((t) => now - t < DAY_MS).length };
 }
 
+/**
+ * Is there API credit? Token counting (above) is free and doesn't need credit, so an empty balance would only show
+ * when a visitor's answer fails. This sends one tiny paid request (about 10 tokens, a fraction of a cent per day) at
+ * most every 30 minutes per server; "no credit" is recorded like any credit error, so health turns failing.
+ */
+const CREDIT_CHECK_MS = 30 * 60_000;
+let creditCheck: { at: number; result: "ok" | "credit" | "unknown" } | null = null;
+export async function checkAiCredit(tinyCall: () => Promise<unknown>, now = Date.now()): Promise<"ok" | "credit" | "unknown"> {
+  if (creditCheck && now - creditCheck.at < CREDIT_CHECK_MS) return creditCheck.result;
+  let result: "ok" | "credit" | "unknown" = "ok";
+  try {
+    await tinyCall();
+    noteAiOk(now);
+  } catch (err) {
+    const kind = classifyAiError(err);
+    result = kind === "credit" ? "credit" : "unknown";
+    if (kind === "credit" || kind === "auth") noteAiError(err, now);
+  }
+  creditCheck = { at: now, result };
+  return result;
+}
+
 /** For tests. */
 export function resetHealth() {
+  creditCheck = null;
   state = { lastErrorAt: null, lastErrorKind: null, lastOkAt: null };
   lastOkWrite = 0;
   keyCheck = null;
