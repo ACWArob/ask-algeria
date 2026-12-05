@@ -52,6 +52,7 @@ Spending guards:
 - a monthly spend limit on the API account.
 
 Details and per-request costs are in [docs/cost.md](docs/cost.md).
+Rolling back a bad deploy or an env change: [docs/rollback.md](docs/rollback.md).
 
 ## Tech
 

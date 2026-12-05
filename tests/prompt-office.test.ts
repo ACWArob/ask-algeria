@@ -21,3 +21,20 @@ describe("office sentence in the answer language", () => {
     expect(officeSentence("en", "Colorado", "Consulate General of Algeria in San Francisco")).toBe("Colorado is covered by the Consulate General of Algeria in San Francisco.");
   });
 });
+
+describe("a mission named in a fee question beats the connection's city", () => {
+  it("answers for the Washington embassy, not the visitor's geo office", async () => {
+    vi.stubEnv("MOCK_LLM", "1");
+    vi.stubEnv("ANSWER_CACHE", "off");
+    const { POST } = await import("@/app/api/ask/route");
+    const res = await POST(new Request("http://test/api/ask", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-vercel-ip-city": "Boulder", "x-vercel-ip-country": "US", "x-vercel-ip-country-region": "CO" },
+      body: JSON.stringify({ question: "How much is a first biometric passport at the Algerian embassy in Washington, and how can I pay?", lang: "en" }),
+    }));
+    const meta = JSON.parse((await res.text()).split("\n")[0]);
+    expect(meta.sources.some((s: { url: string }) => /washington|embwashington|algeria-us/i.test(s.url))).toBe(true);
+    expect(meta.sources.some((s: { url: string }) => /cgsanfrancisco/i.test(s.url))).toBe(false);
+    vi.unstubAllEnvs();
+  });
+});

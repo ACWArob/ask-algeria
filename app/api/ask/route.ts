@@ -26,7 +26,7 @@ import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
 import { count, METRICS, type Metric } from "@/lib/metrics";
 import { allowAi, reserveAiCall, textTokenBound, type Block, type Usage } from "@/lib/spend";
 import { localExpansion, localExpansionDecision } from "@/lib/expand-local";
-import { hostOf, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
+import { hostOf, mentionsMission, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
 import { isOfficialUrl } from "@/lib/official-hosts";
 import { coversTopic } from "@/lib/quick-answer";
 
@@ -67,6 +67,12 @@ const PAUSED: Record<Block, Record<Locale, string>> = {
 const WILAYA_PORTALS = (sourcesJson as { domain: string; category?: string }[])
   .filter((x) => x.category === "wilayas")
   .map((x) => x.domain.replace(/^www\./, "").toLowerCase());
+
+/** The city is written in the text as a word ("Washington", "washington, dc"). */
+function cityNamed(text: string, city: string): boolean {
+  const c = city.split(",")[0].trim().toLowerCase();
+  return c.length > 2 && new RegExp(`(?<![\\p{L}])${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}])`, "iu").test(text);
+}
 
 /** True when the start of an answer is in the wrong script for the reply language. */
 function wrongScript(text: string, lang: Locale): boolean {
@@ -129,7 +135,11 @@ export async function POST(req: Request) {
   };
   // A mission named in the question ("the consulate in Beijing") is the office they mean, even if that city
   // isn't in the place tables; it also beats the connection's location.
-  const namedMission = !detectPost(question) && isMissionContactQuestion(question) ? matchMissions(question, [], 1)[0] : undefined;
+  // For any topic (a fee question names "the embassy in Washington" too), but only when the mission's city is written
+  // in the question: a country alone ("consulate in France") doesn't say which office.
+  const missionGuess = !detectPost(question) && mentionsMission(question) ? matchMissions(question, [], 1)[0] : undefined;
+  const namedMission =
+    missionGuess && (isMissionContactQuestion(question) || cityNamed(question, missionGuess.city)) ? missionGuess : undefined;
   const missionPost: PostHint | null = namedMission
     ? { place: namedMission.city, post: namedMission.name_en, site: namedMission.website || undefined, domains: missionHosts(namedMission) }
     : null;

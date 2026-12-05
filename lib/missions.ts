@@ -139,6 +139,11 @@ const CONTACT_WORD =
 
 const WHICH_WORD = /(which|nearest|closest|quel(?:le)?|le plus proche|la plus proche|أي|اي|أقرب|اقرب|واش من|chkoun|wach men)/iu;
 
+/** The question mentions an embassy/consulate at all ("the embassy in Washington", "القنصلية"). */
+export function mentionsMission(text: string): boolean {
+  return MISSION_WORD.test(text);
+}
+
 /** Question is about finding or contacting an embassy/consulate (address, phone, hours, where it is, which one). */
 export function isMissionContactQuestion(text: string): boolean {
   return MISSION_WORD.test(text) && (CONTACT_WORD.test(text) || WHICH_WORD.test(text));
