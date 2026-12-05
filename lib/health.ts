@@ -93,7 +93,7 @@ export function aiBlockedNow(now = Date.now()): boolean {
 }
 
 /**
- * Is the API key itself accepted? Uses a free call (listing models, no tokens, no spend), at most every 10 minutes
+ * Is the API key itself accepted? Uses a free call (token counting, no spend), at most every 10 minutes
  * per instance, so an expired or revoked key shows as "failing" even when nobody has asked for an answer.
  * A rejected key is recorded like any auth error; success records nothing (it doesn't prove there is credit).
  */

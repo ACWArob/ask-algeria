@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { aiState, aiStatus, checkAiKey } from "@/lib/health";
 import { anthropic } from "@/lib/llm";
-import { isMock } from "@/lib/config";
+import { isMock, MODELS } from "@/lib/config";
 import { sharedKv } from "@/lib/kv";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { searchChunks } from "@/lib/search";
@@ -32,10 +32,13 @@ export async function GET(req: Request) {
   }
   const kv = sharedKv();
   const store = kv ? ((await kv.get("aa:health:ping")).ok ? "ok" : "down") : "none";
-  // Free key check (lists models, no tokens), cached 10 min: an expired key shows up before a visitor hits it.
-  const key =
+  // Free access check, cached 10 min: an expired or rejected API key shows up before a visitor hits it.
+  // Token counting is free and goes through the same permission as answers (listing models doesn't).
+  const access =
     !isMock() && process.env.ANTHROPIC_API_KEY
-      ? await checkAiKey(() => anthropic().models.list({ limit: 1 }, { timeout: 3000, maxRetries: 0 })).catch(() => "unknown" as const)
+      ? await checkAiKey(() =>
+          anthropic().messages.countTokens({ model: MODELS.expand, messages: [{ role: "user", content: "ok" }] }, { timeout: 3000, maxRetries: 0 }),
+        ).catch(() => "unknown" as const)
       : null;
   const ai = await aiState().catch(() => null);
   const aiNow = ai ? aiStatus(ai) : "ok";
@@ -48,7 +51,7 @@ export async function GET(req: Request) {
     search: search ? "ok" : "failing",
     pages,
     store,
-    ai: { status: aiNow, key, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, paused },
+    ai: { status: aiNow, access, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, paused },
     version: (process.env.VERCEL_GIT_COMMIT_SHA ?? "local").slice(0, 7),
     ms: Date.now() - started,
     ...(metrics !== undefined ? { metrics } : {}),
