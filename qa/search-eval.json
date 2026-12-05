@@ -929,5 +929,15 @@
   "q": "My mother lives in Algiers and wants to visit me in California. Can the Algerian consulate in San Francisco issue her a US visa?",
   "lang": "en",
   "want": "visa"
+ },
+ {
+  "q": "do British citizens need a visa to visit Algeria",
+  "lang": "en",
+  "want": "(uk|london).*visa|visa-to-algeria"
+ },
+ {
+  "q": "I lost my passport while on holiday in Barcelona, what do I do",
+  "lang": "en",
+  "want": "urgence|emergency|perte|loss|lost|جواز"
  }
 ]

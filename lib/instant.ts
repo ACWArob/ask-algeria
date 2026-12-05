@@ -2,7 +2,7 @@ import "server-only";
 import type { Locale } from "@/lib/i18n";
 import { BIRTH_REGISTRATION, glossaryQueries, questionTopics } from "@/lib/detect";
 import { detectMultiPostCountry, detectPost, LOCATION_FIRST, postFromGeo, readGeo, WILAYAS, type PostHint } from "@/lib/posts";
-import { allMissionHosts, isMissionContactQuestion, missionPostFromText, locationDependent, matchMissions, MISSIONS, otherMissionHosts } from "@/lib/missions";
+import { allMissionHosts, isMissionContactQuestion, missionPostFromText, nationalityCountry, locationDependent, matchMissions, MISSIONS, otherMissionHosts } from "@/lib/missions";
 import { coversTopic, guideAnswer, pageOnTopic, quickAnswer, type QuickPage } from "@/lib/quick-answer";
 import { searchChunks } from "@/lib/search";
 import { expandQuery } from "@/lib/synonyms";
@@ -127,7 +127,9 @@ export function instantSearch(
 
   // Other countries' consulates are left out once the country is known, also when the person's own mission
   // has no website of its own (Ethiopia): their rules are not this person's.
-  const otherMissions = otherMissionHosts(post?.domains ?? null, Boolean(post?.inAlgeria), country ?? namedCountry);
+  // A visa question that says the visitor's nationality: that country's missions' visa rules, not Beijing's.
+  const visaCountry = !post && !country && !namedCountry && topics.includes("consular_visa") ? nationalityCountry(searchText) : null;
+  const otherMissions = otherMissionHosts(post?.domains ?? null, Boolean(post?.inAlgeria), country ?? namedCountry ?? visaCountry);
   const excludeDomains = [...otherMissions, ...(abroad ? WILAYA_PORTALS : [])];
   // Synonyms across en/fr/ar/Darija (lib/synonyms), so the page's language doesn't have to match the question's.
   const exp = expandQuery(searchText);

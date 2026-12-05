@@ -26,7 +26,7 @@ import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
 import { count, METRICS, type Metric } from "@/lib/metrics";
 import { allowAi, reserveAiCall, textTokenBound, type Block, type Usage } from "@/lib/spend";
 import { localExpansion, localExpansionDecision } from "@/lib/expand-local";
-import { hostOf, isMissionHost, mentionsMission, missionPostFromText, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
+import { hostOf, isMissionHost, mentionsMission, missionPostFromText, nationalityCountry, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
 import { isOfficialUrl } from "@/lib/official-hosts";
 import { coversTopic } from "@/lib/quick-answer";
 
@@ -233,7 +233,7 @@ export async function POST(req: Request) {
   const abroad = post ? !post.inAlgeria : Boolean(multiPostCountry);
   const excludeDomains = [
     // Other countries' consulates, also when the person's own mission has no website (lib/missions otherMissionHosts).
-    ...otherMissionHosts(post?.domains ?? null, Boolean(post?.inAlgeria), multiPostCountry ?? namedCountry),
+    ...otherMissionHosts(post?.domains ?? null, Boolean(post?.inAlgeria), multiPostCountry ?? namedCountry ?? (topics.includes("consular_visa") ? nationalityCountry(question) : null)),
     // Someone living abroad goes through a consulate: a wilaya's local procedure would mislead them.
     ...(abroad ? WILAYA_PORTALS : []),
   ];

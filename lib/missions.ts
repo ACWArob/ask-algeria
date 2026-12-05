@@ -158,6 +158,33 @@ export function missionPostFromText(text: string): PostHint | null {
   return null;
 }
 
+const NATIONALITIES: [RegExp, string][] = [
+  [/british|britannique|بريطاني|english citizen|uk citizen|uk passport/i, "United Kingdom"],
+  [/(?<![\p{L}])(?:french|fran[cç]ais|fran[cç]aise|فرنسي)(?![\p{L}])/iu, "France"],
+  [/(?<![\p{L}])(?:american|am[ée]ricain|أمريكي|امريكي|us citizen|us passport)(?![\p{L}])/iu, "United States"],
+  [/canadian|canadien|كندي/i, "Canada"],
+  [/german|allemand|ألماني|الماني/i, "Germany"],
+  [/spanish|espagnol|إسباني|اسباني/i, "Spain"],
+  [/italian|italien|إيطالي|ايطالي/i, "Italy"],
+  [/belgian|belge|بلجيكي/i, "Belgium"],
+  [/swiss|suisse|سويسري/i, "Switzerland"],
+  [/dutch|n[ée]erlandais|هولندي/i, "Netherlands"],
+  [/chinese|chinois|صيني/i, "China"],
+  [/turkish|turc|تركي/i, "Turkey"],
+  [/norwegian|norv[ée]gien|نرويجي/i, "Norway"],
+  [/swedish|su[ée]dois|سويدي/i, "Sweden"],
+  [/japanese|japonais|ياباني/i, "Japan"],
+  [/russian|russe|روسي/i, "Russia"],
+  [/portuguese|portugais|برتغالي/i, "Portugal"],
+  [/irish|irlandais|إيرلندي|ايرلندي/i, "Ireland"],
+  [/australian|australien|أسترالي|استرالي/i, "Australia"],
+];
+/** A visitor's stated nationality ("British citizens need a visa?"): the country whose Algerian missions apply. */
+export function nationalityCountry(text: string): string | null {
+  for (const [re, c] of NATIONALITIES) if (re.test(text) && MISSIONS.some((m) => m.country === c)) return c;
+  return null;
+}
+
 /** The question mentions an embassy/consulate at all ("the embassy in Washington", "القنصلية"). */
 export function mentionsMission(text: string): boolean {
   return MISSION_WORD.test(text);
