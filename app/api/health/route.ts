@@ -33,9 +33,10 @@ export async function GET(req: Request) {
   const kv = sharedKv();
   const store = kv ? ((await kv.get("aa:health:ping")).ok ? "ok" : "down") : "none";
   // Free key check (lists models, no tokens), cached 10 min: an expired key shows up before a visitor hits it.
-  if (!isMock() && process.env.ANTHROPIC_API_KEY) {
-    await checkAiKey(() => anthropic().models.list({ limit: 1 }, { timeout: 3000, maxRetries: 0 })).catch(() => undefined);
-  }
+  const key =
+    !isMock() && process.env.ANTHROPIC_API_KEY
+      ? await checkAiKey(() => anthropic().models.list({ limit: 1 }, { timeout: 3000, maxRetries: 0 })).catch(() => "unknown" as const)
+      : null;
   const ai = await aiState().catch(() => null);
   const aiNow = ai ? aiStatus(ai) : "ok";
   const paused = process.env.AI_DISABLED === "1" || process.env.AI_DISABLED === "true" ? "disabled" : overBudget() ? "daily_budget" : null;
@@ -47,7 +48,7 @@ export async function GET(req: Request) {
     search: search ? "ok" : "failing",
     pages,
     store,
-    ai: { status: aiNow, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, paused },
+    ai: { status: aiNow, key, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, paused },
     version: (process.env.VERCEL_GIT_COMMIT_SHA ?? "local").slice(0, 7),
     ms: Date.now() - started,
     ...(metrics !== undefined ? { metrics } : {}),
