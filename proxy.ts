@@ -17,7 +17,7 @@ export async function proxy(req: NextRequest) {
   if (isPublic()) {
     if (pathname === "/robots.txt") return NextResponse.rewrite(new URL("/api/robots", req.url));
     if (pathname === "/login") return NextResponse.redirect(new URL("/", req.url));
-    return NextResponse.next();
+    return pass(req);
   }
 
   if (!PUBLIC_PATHS.has(pathname)) {
@@ -35,7 +35,23 @@ export async function proxy(req: NextRequest) {
       return withNoIndex(NextResponse.redirect(url));
     }
   }
-  return withNoIndex(NextResponse.next());
+  return withNoIndex(pass(req));
+}
+
+/**
+ * Carry on to the page. `?lang=xx` (one URL per language, for search engines) picks the language for this request
+ * via the x-ask-lang header and is remembered in the language cookie; x-ask-path lets the page build its canonical.
+ */
+function pass(req: NextRequest) {
+  const headers = new Headers(req.headers);
+  headers.set("x-ask-path", req.nextUrl.pathname);
+  const lang = req.nextUrl.searchParams.get("lang");
+  const ok = lang && /^(en|fr|ar|dz)$/.test(lang);
+  if (ok) headers.set("x-ask-lang", lang);
+  else headers.delete("x-ask-lang");
+  const res = NextResponse.next({ request: { headers } });
+  if (ok) res.cookies.set(COOKIE.lang, lang, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+  return res;
 }
 
 function withNoIndex(res: NextResponse) {

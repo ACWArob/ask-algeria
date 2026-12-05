@@ -9,7 +9,8 @@ import { prepareProcedures } from "@/lib/prepare-data";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: getDict((await getLocale())).prepare.heading };
+  const d = getDict(await getLocale());
+  return { title: d.prepare.heading, description: d.prepare.sub };
 }
 
 export default async function PreparePage(props: { searchParams: Promise<{ p?: string | string[] }> }) {

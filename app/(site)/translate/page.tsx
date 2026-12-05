@@ -4,7 +4,8 @@ import { getDict } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: getDict((await getLocale())).translate.heading };
+  const d = getDict(await getLocale());
+  return { title: d.translate.heading, description: d.translate.sub };
 }
 
 export default async function TranslatePage() {

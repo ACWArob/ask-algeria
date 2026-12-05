@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { GUIDES } from "@/lib/guides";
 import { MISSIONS } from "@/lib/missions";
 import { isPublic, SITE_URL } from "@/lib/site";
+import { alternatesFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -9,9 +10,18 @@ export const dynamic = "force-dynamic";
 export default function sitemap(): MetadataRoute.Sitemap {
   if (!isPublic()) return [];
   const pages = ["/", "/about", "/translate", "/prepare", "/embassies", "/status", "/glossary", "/directory", "/legal"];
+  // Each page's language versions (?lang=), so search engines index all four, not just one.
+  const entry = (path: string, changeFrequency: "weekly" | "monthly", priority: number) => ({
+    url: `${SITE_URL}${path}`,
+    changeFrequency,
+    priority,
+    alternates: {
+      languages: Object.fromEntries(Object.entries(alternatesFor(path, null).languages).filter(([k]) => k !== "x-default").map(([k, v]) => [k, `${SITE_URL}${v}`])),
+    },
+  });
   return [
-    ...pages.map((p) => ({ url: `${SITE_URL}${p}`, changeFrequency: "weekly" as const, priority: p === "/" ? 1 : 0.7 })),
-    ...Object.keys(GUIDES).map((slug) => ({ url: `${SITE_URL}/services/${slug}`, changeFrequency: "weekly" as const, priority: 0.8 })),
-    ...MISSIONS.filter((m) => m.id).map((m) => ({ url: `${SITE_URL}/embassies/${m.id}`, changeFrequency: "monthly" as const, priority: 0.5 })),
+    ...pages.map((p) => entry(p, "weekly", p === "/" ? 1 : 0.7)),
+    ...Object.keys(GUIDES).map((slug) => entry(`/services/${slug}`, "weekly", 0.8)),
+    ...MISSIONS.filter((m) => m.id).map((m) => entry(`/embassies/${m.id}`, "monthly", 0.5)),
   ];
 }

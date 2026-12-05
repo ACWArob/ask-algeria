@@ -9,7 +9,8 @@ import { PORTALS, TIMEOUT_MS, TTL_MS } from "@/lib/portal-status";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: STATUS_STRINGS[(await getLocale())].heading };
+  const s = STATUS_STRINGS[await getLocale()];
+  return { title: s.heading, description: s.sub };
 }
 
 export default async function StatusPage() {

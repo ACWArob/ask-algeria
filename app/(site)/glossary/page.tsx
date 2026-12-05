@@ -9,7 +9,8 @@ import { getLocale } from "@/lib/i18n/server";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: EXTRA[(await getLocale())].glossary.title };
+  const g = EXTRA[await getLocale()].glossary;
+  return { title: g.title, description: g.lead };
 }
 
 export default async function GlossaryPage() {

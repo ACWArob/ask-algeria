@@ -6,7 +6,8 @@ import { localCity, localHours, localNote } from "@/lib/mission-i18n";
 import { FAX_NOTE, MISSION_TYPES, PUBLIC_NOTE, safeUrl, MISSIONS, foldText, missionCountry, missionHosts, missionName, parsePhone } from "@/lib/missions";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: getDict((await getLocale())).embassies.heading };
+  const d = getDict(await getLocale());
+  return { title: d.embassies.heading, description: d.embassies.sub };
 }
 
 

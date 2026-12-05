@@ -4,7 +4,8 @@ import { PASSPORT_GUIDE } from "@/lib/guides/passport";
 import { getLocale } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: PASSPORT_GUIDE.title[(await getLocale())] };
+  const locale = await getLocale();
+  return { title: PASSPORT_GUIDE.title[locale], description: PASSPORT_GUIDE.lead[locale] };
 }
 
 export default async function PassportGuidePage() {

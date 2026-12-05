@@ -10,7 +10,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const g = Object.hasOwn(GUIDES, slug) ? GUIDES[slug] : undefined;
-  return { title: g ? g.title[(await getLocale())] : undefined };
+  const locale = await getLocale();
+  return g ? { title: g.title[locale], description: g.lead[locale] } : {};
 }
 
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {

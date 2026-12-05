@@ -24,7 +24,8 @@ function domainStats() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: getDict((await getLocale())).directory.heading };
+  const d = getDict(await getLocale());
+  return { title: d.directory.heading, description: d.directory.sub };
 }
 
 export default async function DirectoryPage() {

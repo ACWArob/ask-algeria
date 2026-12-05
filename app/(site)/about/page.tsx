@@ -5,7 +5,8 @@ import { getDict } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: getDict((await getLocale())).about.title };
+  const d = getDict(await getLocale());
+  return { title: d.about.title, description: d.about.lead };
 }
 
 export default async function AboutPage() {

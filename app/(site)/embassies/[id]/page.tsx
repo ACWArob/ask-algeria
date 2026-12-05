@@ -31,7 +31,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const name = missionName(m, locale);
   const city = localCity(m.city, locale);
   // Embassies are named after the country, so the tab title adds the city.
-  return { title: city && !name.includes(city) ? `${name} (${city})` : name };
+  const title = city && !name.includes(city) ? `${name} (${city})` : name;
+  return { title, description: `${title}. ${getDict(locale).embassies.sub}` };
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
