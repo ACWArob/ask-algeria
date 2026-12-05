@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { COOKIE } from "@/lib/config";
-import { LOCALES, type Locale } from "@/lib/i18n";
+import { LOCALES } from "@/lib/i18n/core";
+import type { Locale } from "@/lib/i18n";
+import { withoutLangParam } from "@/lib/lang-param";
 
 const SHORT: Record<Locale, string> = { en: "EN", fr: "FR", ar: "عربي", dz: "دارجة" };
 const FULL: Record<Locale, string> = { en: "English", fr: "Français", ar: "العربية الفصحى", dz: "الدارجة الجزائرية" };
@@ -15,7 +17,10 @@ export function LanguageSwitcher({ current, label }: { current: Locale; label: s
   function choose(l: Locale) {
     if (l === current) return;
     document.cookie = `${COOKIE.lang}=${l}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
-    start(() => router.refresh());
+    // On a ?lang= address the address wins over the cookie, so go to the same page without it.
+    const bare = withoutLangParam(window.location.href);
+    if (bare) window.location.assign(bare);
+    else start(() => router.refresh());
   }
 
   return (

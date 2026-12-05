@@ -7,6 +7,7 @@ import { CATEGORIES } from "@/lib/types";
 import { corpusById } from "@/lib/corpus";
 import { freshness } from "@/lib/freshness";
 import { checkedDate } from "@/lib/verification";
+import { pageMeta } from "@/lib/seo-page";
 
 /** Per-domain page count and most recent "checked" date from the corpus + page-state. */
 function domainStats() {
@@ -24,8 +25,7 @@ function domainStats() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const d = getDict(await getLocale());
-  return { title: d.directory.heading, description: d.directory.sub };
+  return pageMeta("/directory", (_, d) => ({ title: d.directory.heading, description: d.seo.directory }));
 }
 
 export default async function DirectoryPage() {

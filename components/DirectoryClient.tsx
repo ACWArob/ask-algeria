@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { fmt, type Dict, type Locale } from "@/lib/i18n";
+import { fmt } from "@/lib/i18n/core";
+import type { Dict, Locale } from "@/lib/i18n";
 import { formatDate } from "@/lib/dates";
 
 export interface DirEntry {

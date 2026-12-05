@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { COOKIE } from "@/lib/config";
+import { isLocale } from "@/lib/i18n/core";
+import { LANG_HEADER } from "@/lib/lang-param";
 import { isPublic, SITE_URL } from "@/lib/site";
 
 // /api/health is for the uptime monitor: no password, nothing private in it.
@@ -31,7 +33,7 @@ export async function proxy(req: NextRequest) {
       }
       const url = req.nextUrl.clone();
       url.pathname = "/login";
-      url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + search)}`;
+      url.search = pathname === "/" && !search ? "" : `?next=${encodeURIComponent(pathname + search)}`;
       return withNoIndex(NextResponse.redirect(url));
     }
   }
@@ -39,18 +41,16 @@ export async function proxy(req: NextRequest) {
 }
 
 /**
- * Carry on to the page. `?lang=xx` (one URL per language, for search engines) picks the language for this request
- * via the x-ask-lang header and is remembered in the language cookie; x-ask-path lets the page build its canonical.
+ * Lets the request through, telling the page which language ?lang= asks for, and saves it so the links the
+ * visitor follows next stay in that language. A visitor's own copy of the header is dropped.
  */
 function pass(req: NextRequest) {
-  const headers = new Headers(req.headers);
-  headers.set("x-ask-path", req.nextUrl.pathname);
   const lang = req.nextUrl.searchParams.get("lang");
-  const ok = lang && /^(en|fr|ar|dz)$/.test(lang);
-  if (ok) headers.set("x-ask-lang", lang);
-  else headers.delete("x-ask-lang");
+  const headers = new Headers(req.headers);
+  headers.delete(LANG_HEADER);
+  if (isLocale(lang)) headers.set(LANG_HEADER, lang);
   const res = NextResponse.next({ request: { headers } });
-  if (ok) res.cookies.set(COOKIE.lang, lang, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+  if (isLocale(lang)) res.cookies.set(COOKIE.lang, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   return res;
 }
 

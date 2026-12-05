@@ -12,11 +12,12 @@ function clean(list: unknown): Source[] {
       if (!domain) {
         try { domain = new URL(url).hostname; } catch { domain = url; }
       }
-      const name_fr = String(s.name_fr ?? s.name_en ?? s.name_ar ?? domain);
+      // `||`, not `??`: some entries have "" for a language, which would leave a link with no text.
+      const name_fr = String(s.name_fr || s.name_en || s.name_ar || domain);
       return {
-        name_en: String(s.name_en ?? name_fr),
+        name_en: String(s.name_en || name_fr),
         name_fr,
-        name_ar: String(s.name_ar ?? name_fr),
+        name_ar: String(s.name_ar || name_fr),
         domain: domain.replace(/^www\./, ""),
         url,
         category: String(s.category ?? "federal-core"),

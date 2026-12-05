@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { filterGlossary, type GlossaryEntry } from "@/lib/glossary";
-import { fmt, type Locale } from "@/lib/i18n";
+import { fmt } from "@/lib/i18n/core";
+import type { Locale } from "@/lib/i18n";
 import type { Extra } from "@/lib/i18n-extra";
 
 /** Searchable list of glossary terms (filtering happens in the browser; nothing is sent anywhere). */

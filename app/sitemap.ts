@@ -1,27 +1,28 @@
 import type { MetadataRoute } from "next";
 import { GUIDES } from "@/lib/guides";
 import { MISSIONS } from "@/lib/missions";
-import { isPublic, SITE_URL } from "@/lib/site";
-import { alternatesFor } from "@/lib/seo";
+import { languageAlternates } from "@/lib/seo";
+import { isPublic } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
+
+type Entry = MetadataRoute.Sitemap[number];
+
+/** One entry per language address, each carrying the same hreflang set. */
+function localized(path: string, rest: Omit<Entry, "url" | "alternates">): Entry[] {
+  const languages = languageAlternates(path);
+  return Object.values(languages).map((url) => ({ url, ...rest, alternates: { languages } }));
+}
 
 /** Main pages, guides and consulate pages. Empty while the site is a private demo. */
 export default function sitemap(): MetadataRoute.Sitemap {
   if (!isPublic()) return [];
   const pages = ["/", "/about", "/translate", "/prepare", "/embassies", "/status", "/glossary", "/directory", "/legal"];
-  // Each page's language versions (?lang=), so search engines index all four, not just one.
-  const entry = (path: string, changeFrequency: "weekly" | "monthly", priority: number) => ({
-    url: `${SITE_URL}${path}`,
-    changeFrequency,
-    priority,
-    alternates: {
-      languages: Object.fromEntries(Object.entries(alternatesFor(path, null).languages).filter(([k]) => k !== "x-default").map(([k, v]) => [k, `${SITE_URL}${v}`])),
-    },
-  });
   return [
-    ...pages.map((p) => entry(p, "weekly", p === "/" ? 1 : 0.7)),
-    ...Object.keys(GUIDES).map((slug) => entry(`/services/${slug}`, "weekly", 0.8)),
-    ...MISSIONS.filter((m) => m.id).map((m) => entry(`/embassies/${m.id}`, "monthly", 0.5)),
+    ...pages.flatMap((p) => localized(p, { changeFrequency: "weekly", priority: p === "/" ? 1 : 0.7 })),
+    ...Object.keys(GUIDES).flatMap((slug) => localized(`/services/${slug}`, { changeFrequency: "weekly", priority: 0.8 })),
+    ...MISSIONS.filter((m) => m.id).flatMap((m) =>
+      localized(`/embassies/${m.id}`, { changeFrequency: "monthly", priority: 0.5, ...(m.checked ? { lastModified: m.checked } : {}) }),
+    ),
   ];
 }

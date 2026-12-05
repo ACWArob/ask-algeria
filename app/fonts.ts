@@ -2,7 +2,7 @@ import localFont from "next/font/local";
 
 // Self-hosted via next/font/local from @fontsource packages (no Google Fonts fetch at build time).
 export const display = localFont({
-  src: [{ path: "../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2", weight: "200 800" }],
+  src: [{ path: "../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2", weight: "200 800" }], // weight + optical size (no width axis: unused, +55 KB)
   variable: "--font-latin-display",
   display: "swap",
 });

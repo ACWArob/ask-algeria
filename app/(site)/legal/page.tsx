@@ -3,12 +3,13 @@ import Link from "next/link";
 import { getLocale } from "@/lib/i18n/server";
 import { getDict } from "@/lib/i18n";
 import { LEGAL_STRINGS } from "@/lib/i18n-legal";
+import { pageMeta } from "@/lib/seo-page";
 
 // Reads the language cookie on every request.
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: LEGAL_STRINGS[(await getLocale())].heading };
+  return pageMeta("/legal", (l, d) => ({ title: LEGAL_STRINGS[l].heading, description: d.seo.legal }));
 }
 
 export default async function LegalPage() {

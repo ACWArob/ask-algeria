@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { fmt, type Locale } from "@/lib/i18n";
+import { fmt } from "@/lib/i18n/core";
+import type { Locale } from "@/lib/i18n";
 import type { StatusStrings } from "@/lib/i18n-status";
 import type { CheckResult, InsideResult, StatusPayload } from "@/lib/portal-status";
 import { ExternalIcon } from "./Icon";

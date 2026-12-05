@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { fmt, type Dict, type Locale } from "@/lib/i18n";
+import { fmt } from "@/lib/i18n/core";
+import type { Dict, Locale } from "@/lib/i18n";
 import type { Service } from "@/lib/services";
 import type { WhereOptions } from "@/lib/where";
 import { AskClient, type AskHandle } from "./AskClient";
@@ -31,7 +32,8 @@ export function HomeClient({
       {/* Full-bleed wrapper so the scene spans the viewport; html/body clip horizontal overflow. */}
       <div className={`relative isolate mx-[calc(50%-50vw)] px-[calc(50vw-50%)] ${active ? "" : "-mt-px"}`}>
         {!active && <HeroBackdrop />}
-      <section className={`mx-auto max-w-3xl ${active ? "pt-8" : "flex min-h-[calc(100svh-12.5rem)] flex-col sm:min-h-[calc(100svh-6rem)] justify-center pb-[132px] pt-6 sm:pb-[260px] sm:pt-10"}`}>
+      <section className={`mx-auto max-w-3xl ${active ? "flex min-h-svh flex-col pt-8" : "flex min-h-[calc(100svh-12.5rem)] flex-col sm:min-h-[calc(100svh-6rem)] justify-center pb-[132px] pt-6 sm:pb-[260px] sm:pt-10"}`}>
+        {active && <h1 className="sr-only">{dict.ask.label}</h1>}
         {!active && (
           <div className="mb-6 text-center sm:mb-8">
             <h1 className="display text-[2.25rem] font-semibold sm:text-5xl">{dict.ask.greeting}</h1>

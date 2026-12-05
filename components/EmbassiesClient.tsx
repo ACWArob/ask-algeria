@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { formatDate } from "@/lib/dates";
-import { fmt, type Dict, type Locale } from "@/lib/i18n";
+import { fmt } from "@/lib/i18n/core";
+import type { Dict, Locale } from "@/lib/i18n";
 import { ExternalIcon } from "./Icon";
 import { detectMultiPostCountry, detectPost } from "@/lib/posts";
 

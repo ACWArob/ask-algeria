@@ -1,15 +1,16 @@
 import { cookies, headers } from "next/headers";
 import { COOKIE } from "@/lib/config";
-import { DEFAULT_LOCALE, isLocale, type Locale } from "./index";
+import { LANG_HEADER } from "@/lib/lang-param";
+import { isLocale, pickLocale, type Locale } from "./index";
 
-/** Locale from ?lang= (passed on by proxy.ts), then cookie, then Accept-Language, then default. */
+/** Language fixed by ?lang= in the address (passed on by proxy.ts). */
+export async function getUrlLang(): Promise<Locale | undefined> {
+  const v = (await headers()).get(LANG_HEADER);
+  return isLocale(v) ? v : undefined;
+}
+
+/** Locale from ?lang=, then cookie, then Accept-Language, then default. */
 export async function getLocale(): Promise<Locale> {
-  const asked = (await headers()).get("x-ask-lang");
-  if (isLocale(asked)) return asked;
-  const c = (await cookies()).get(COOKIE.lang)?.value;
-  if (isLocale(c)) return c;
-  const al = (await headers()).get("accept-language")?.toLowerCase() ?? "";
-  if (al.startsWith("ar")) return "ar";
-  if (al.startsWith("en")) return "en";
-  return DEFAULT_LOCALE;
+  const h = await headers();
+  return pickLocale({ url: h.get(LANG_HEADER), cookie: (await cookies()).get(COOKIE.lang)?.value, acceptLanguage: h.get("accept-language") });
 }

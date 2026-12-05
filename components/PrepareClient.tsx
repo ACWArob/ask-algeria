@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ExternalIcon } from "@/components/Icon";
-import { LANGUAGE_NAMES, type Dict, type Locale } from "@/lib/i18n";
+import { LANGUAGE_NAMES } from "@/lib/i18n/core";
+import type { Dict, Locale } from "@/lib/i18n";
 import { EXTRA } from "@/lib/i18n-extra";
 import { packetFiles } from "@/lib/packet-html";
 import {

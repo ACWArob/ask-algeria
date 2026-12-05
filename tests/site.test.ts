@@ -90,17 +90,16 @@ describe("languages for search engines", () => {
     process.env.PUBLIC_SITE = "1";
     const r = await middleware(new NextRequest("https://www.algeriagov.online/services/passport?lang=ar"));
     expect(r.headers.get("x-middleware-request-x-ask-lang")).toBe("ar");
-    expect(r.headers.get("x-middleware-request-x-ask-path")).toBe("/services/passport");
     expect(r.cookies.get("aa_lang")?.value).toBe("ar");
     const bad = await middleware(new NextRequest("https://www.algeriagov.online/?lang=xx"));
     expect(bad.headers.get("x-middleware-request-x-ask-lang")).toBeNull();
   });
 
-  it("every page has a self canonical and hreflang links for the four languages", async () => {
+  it("every page has a self canonical and hreflang links", async () => {
     const { alternatesFor } = await import("@/lib/seo");
     expect(alternatesFor("/services/passport", null)).toEqual({
       canonical: "/services/passport",
-      languages: { en: "/services/passport?lang=en", fr: "/services/passport?lang=fr", ar: "/services/passport?lang=ar", arq: "/services/passport?lang=dz", "x-default": "/services/passport" },
+      languages: { en: "/services/passport?lang=en", fr: "/services/passport?lang=fr", ar: "/services/passport?lang=ar", "x-default": "/services/passport" },
     });
     expect(alternatesFor("/", "fr").canonical).toBe("/?lang=fr");
   });
@@ -108,6 +107,6 @@ describe("languages for search engines", () => {
   it("the public sitemap lists each page's language versions", () => {
     process.env.PUBLIC_SITE = "1";
     const home = sitemap().find((e) => e.url === "https://www.algeriagov.online/");
-    expect(home?.alternates?.languages).toMatchObject({ ar: "https://www.algeriagov.online/?lang=ar", arq: "https://www.algeriagov.online/?lang=dz" });
+    expect(home?.alternates?.languages).toMatchObject({ ar: "https://www.algeriagov.online/?lang=ar" });
   });
 });

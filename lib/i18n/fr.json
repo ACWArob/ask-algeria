@@ -449,5 +449,18 @@
   "notFound": {
     "title": "Page introuvable",
     "body": "Cette page n'existe pas ou a été déplacée. Posez votre question sur la page d'accueil, ou parcourez les sites officiels."
+  },
+  "seo": {
+    "homeTitle": "passeport, état civil et consulats algériens",
+    "home": "Passeport, carte d'identité, actes de naissance, consulats : des réponses tirées des pages officielles, avec les liens. Site indépendant, non gouvernemental.",
+    "about": "Ce qu'est Ask Algeria, d'où viennent ses réponses, ce que deviennent vos données et comment nous contacter. Projet indépendant, non gouvernemental.",
+    "translate": "Collez ou importez une lettre, un formulaire ou une décision algérienne : traduction ou résumé clair de ce que vous devez faire.",
+    "prepare": "Préparez votre démarche algérienne : liste des pièces, lettre d'accompagnement et liens officiels. Vos informations restent dans votre navigateur.",
+    "embassies": "Ambassades et consulats d'Algérie par pays : adresses, téléphones, horaires et liens de rendez-vous, chacun avec sa source.",
+    "status": "Quels portails officiels algériens s'ouvrent en ce moment, vérifiés depuis l'étranger et par une testeuse en Algérie.",
+    "glossary": "Les documents et termes administratifs algériens expliqués : 12S, CNIBE, casier judiciaire et plus, avec leurs noms en arabe et en anglais.",
+    "directory": "Annuaire des sites officiels algériens, administrations et consulats, par catégorie, avec la date de dernière vérification.",
+    "legal": "Mentions légales, confidentialité et conditions d'utilisation d'Ask Algeria, projet indépendant et non gouvernemental.",
+    "mission": "{name} : coordonnées, démarches et sources officielles. Site indépendant, ce n'est pas un site gouvernemental."
   }
 }

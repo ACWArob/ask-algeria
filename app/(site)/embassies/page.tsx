@@ -4,10 +4,10 @@ import { getDict } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { localCity, localHours, localNote } from "@/lib/mission-i18n";
 import { FAX_NOTE, MISSION_TYPES, PUBLIC_NOTE, safeUrl, MISSIONS, foldText, missionCountry, missionHosts, missionName, parsePhone } from "@/lib/missions";
+import { pageMeta } from "@/lib/seo-page";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const d = getDict(await getLocale());
-  return { title: d.embassies.heading, description: d.embassies.sub };
+  return pageMeta("/embassies", (_, d) => ({ title: d.embassies.heading, description: d.seo.embassies }));
 }
 
 
