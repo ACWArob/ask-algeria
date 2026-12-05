@@ -35,6 +35,9 @@ export function noteAiError(err: unknown, now = Date.now()): AiErrorKind {
   const kind = classifyAiError(err);
   // Timeouts from our own deadline and wrong-language retries are normal; only real API problems are tracked.
   if (kind === "timeout") return kind;
+  // The provider's own error (type, status, message) says why, e.g. which permission or model; it never holds the key.
+  const e = err as { status?: number; error?: { error?: { type?: string } }; message?: string } | null;
+  console.warn(`[ai] ${kind} error: status ${e?.status ?? "?"} ${e?.error?.error?.type ?? ""} ${String(e?.message ?? err).slice(0, 200)}`);
   count(`ai_error_${kind}`);
   state = { ...state, lastErrorAt: now, lastErrorKind: kind };
   save();
@@ -92,8 +95,29 @@ export function aiBlockedNow(now = Date.now()): boolean {
   return recent && noOkSince && (state.lastErrorKind === "credit" || state.lastErrorKind === "auth");
 }
 
+/**
+ * Is the API key itself accepted? Uses a free call (token counting, no spend), at most every 10 minutes
+ * per instance, so an expired or revoked key shows as "failing" even when nobody has asked for an answer.
+ * A rejected key is recorded like any auth error; success records nothing (it doesn't prove there is credit).
+ */
+const KEY_CHECK_MS = 10 * 60_000;
+let keyCheck: { at: number; result: "ok" | "auth" | "unknown" } | null = null;
+export async function checkAiKey(listModels: () => Promise<unknown>, now = Date.now()): Promise<"ok" | "auth" | "unknown"> {
+  if (keyCheck && now - keyCheck.at < KEY_CHECK_MS) return keyCheck.result;
+  let result: "ok" | "auth" | "unknown" = "ok";
+  try {
+    await listModels();
+  } catch (err) {
+    result = classifyAiError(err) === "auth" ? "auth" : "unknown";
+    if (result === "auth") noteAiError(err, now);
+  }
+  keyCheck = { at: now, result };
+  return result;
+}
+
 /** For tests. */
 export function resetHealth() {
   state = { lastErrorAt: null, lastErrorKind: null, lastOkAt: null };
   lastOkWrite = 0;
+  keyCheck = null;
 }

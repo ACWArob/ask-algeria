@@ -54,6 +54,8 @@ lint + typecheck + affected tests pass, build passes, and you've said how you ve
 Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit secrets (ANTHROPIC_API_KEY, SITE_PASSWORD, Apify token).
 
 ## Lessons
+- 2026-12-04 — live: a Lyon written answer began "Colorado is covered by the Consulate General of Algeria in San Francisco" — the model copied the prompt's example sentence. Prompt examples use the person's real office or neutral wording, never a sample place; PROMPT_VERSION is in the answer-cache key, bump it when the prompt changes.
+- 2026-12-04 — launch check: the Claude key had expired on Nov 26 and nothing alerted — /api/health only saw errors from real AI calls, and a private site made none. Health now does a free, cached key check (models list); uptime.yml fails on it.
 - 2026-12-03 — cached answers bypassed the new citation guard — verify source URLs on cache hits and rebuild rejected entries to preserve citation numbers.
 - 2026-11-30 — typed follow-ups always used a paid answer — search official sources first and carry over the last service only for questions that refer back to it.
 - 2026-11-30 — weekly refresh aborted when a response timed out after headers — handle body-read timeouts inside the per-source check so the rest of the refresh can continue.

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { aiState, aiStatus } from "@/lib/health";
+import { aiState, aiStatus, checkAiKey } from "@/lib/health";
+import { anthropic } from "@/lib/llm";
+import { isMock, MODELS } from "@/lib/config";
 import { sharedKv } from "@/lib/kv";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { searchChunks } from "@/lib/search";
@@ -14,7 +16,7 @@ export const dynamic = "force-dynamic";
  * For the uptime monitor (.github/workflows/uptime.yml). Public on purpose (no password) but says nothing private:
  * is free search working (real query over the index), is the shared store reachable, is the AI answering, is it
  * paused, and (with ?days=7) daily usage counts. 200 when the site itself works; 503 when free search is broken.
- * No model call, no visitor data, no spend figures.
+ * No paid model call (only a free, cached key check), no visitor data, no spend figures.
  */
 export async function GET(req: Request) {
   // Generous: the monitors and a person checking by hand share one connection; 120/min still stops a flood.
@@ -30,6 +32,14 @@ export async function GET(req: Request) {
   }
   const kv = sharedKv();
   const store = kv ? ((await kv.get("aa:health:ping")).ok ? "ok" : "down") : "none";
+  // Free access check, cached 10 min: an expired or rejected API key shows up before a visitor hits it.
+  // Token counting is free and goes through the same permission as answers (listing models doesn't).
+  const access =
+    !isMock() && process.env.ANTHROPIC_API_KEY
+      ? await checkAiKey(() =>
+          anthropic().messages.countTokens({ model: MODELS.expand, messages: [{ role: "user", content: "ok" }] }, { timeout: 3000, maxRetries: 0 }),
+        ).catch(() => "unknown" as const)
+      : null;
   const ai = await aiState().catch(() => null);
   const aiNow = ai ? aiStatus(ai) : "ok";
   const paused = process.env.AI_DISABLED === "1" || process.env.AI_DISABLED === "true" ? "disabled" : overBudget() ? "daily_budget" : null;
@@ -41,7 +51,7 @@ export async function GET(req: Request) {
     search: search ? "ok" : "failing",
     pages,
     store,
-    ai: { status: aiNow, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, paused },
+    ai: { status: aiNow, access, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, paused },
     version: (process.env.VERCEL_GIT_COMMIT_SHA ?? "local").slice(0, 7),
     ms: Date.now() - started,
     ...(metrics !== undefined ? { metrics } : {}),

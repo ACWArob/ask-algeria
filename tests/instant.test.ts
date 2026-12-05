@@ -35,6 +35,23 @@ describe("instant search (no AI)", () => {
     expect(r.quick?.sources.length).toBeGreaterThan(0);
   });
 
+  it("a typed follow-up that names no service stays on the last one (live: photos went to train cards)", () => {
+    const lyon = { in: "abroad" as const, country: "France", city: "Lyon" };
+    const cases: [string, "en" | "fr" | "ar" | "dz"][] = [
+      ["how many photos do I need?", "en"],
+      ["Do I need an appointment?", "en"],
+      ["combien de photos faut-il ?", "fr"],
+      ["كم صورة أحتاج؟", "ar"],
+      ["شحال من تصويرة لازم؟", "dz"],
+    ];
+    for (const [q, lang] of cases) {
+      const r = instantSearch(q, lang, undefined, "", lyon, "how do I renew my passport");
+      expect(r.guides[0]?.slug, q).toBe("passport");
+      const text = [...r.pages.map((p) => `${p.domain} ${p.title}`), ...(r.quick?.sources ?? []).map((x) => JSON.stringify(x))].join(" ");
+      expect(text, q).not.toMatch(/sntf|dual-mesrs/i);
+    }
+  });
+
   it("keeps a new service independent of the previous question", () => {
     const r = instantSearch("What about CNAS registration?", "en", undefined, "", null, "How do I renew my passport in Lyon?");
     expect(r.guides[0]?.slug).toBe("cnas");
@@ -173,5 +190,16 @@ describe("wilaya portals in Algeria", () => {
     const r = instantSearch("How do I get a marriage certificate?", "fr", new Headers(), "", w);
     expect(r.quick).toBeTruthy();
     expect(JSON.stringify(r.quick)).toMatch(/wilayaoran|civil|état civil|mariage/i);
+  });
+});
+
+describe("scholarships abroad (free search miss)", () => {
+  it("a phrase inside a longer concept ('études à l'étranger') doesn't also count as 'living abroad'", async () => {
+    const { expandQuery } = await import("@/lib/synonyms");
+    expect(expandQuery("bourse études à l'étranger").concepts).toEqual(["scholarship"]);
+    for (const [q, lang] of [["bourse études à l'étranger", "fr"], ["scholarships abroad", "en"]] as const) {
+      const top = instantSearch(q, lang).pages.slice(0, 3);
+      expect(top.some((p) => /bourse|boursier|scholar/i.test(`${p.title} ${p.url}`)), q).toBe(true);
+    }
   });
 });

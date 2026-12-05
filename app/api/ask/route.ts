@@ -6,7 +6,7 @@ import { redact } from "@/lib/redact";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { searchChunks } from "@/lib/search";
 import { SOURCES } from "@/lib/sources";
-import { answerSystemPrompt, answerUserPrompt, type PromptSource } from "@/lib/prompts";
+import { answerSystemPrompt, answerUserPrompt, type PromptSource, PROMPT_VERSION } from "@/lib/prompts";
 import { chooseAnswerLang, detectLanguage, glossaryQueries, questionTopics } from "@/lib/detect";
 import { anthropic, expandQuery, type Expansion } from "@/lib/llm";
 import { MODELS } from "@/lib/config";
@@ -173,7 +173,7 @@ export async function POST(req: Request) {
     : multiPostCountry
       ? `country:${multiPostCountry}`
       : "none";
-  const cacheKey = cache ? answerCacheKey({ question, lang: quickLang, office, version: `${corpusVersion()}${mock ? ":mock" : ""}` }) : "";
+  const cacheKey = cache ? answerCacheKey({ question, lang: quickLang, office, version: `${corpusVersion()}:${PROMPT_VERSION}${mock ? ":mock" : ""}` }) : "";
   if (cache) {
     const hit = await cache.get(cacheKey).catch(() => null);
     // A stale entry may predate source validation. Rebuild it so inline citation numbers stay aligned.

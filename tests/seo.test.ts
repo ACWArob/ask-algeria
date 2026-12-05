@@ -7,7 +7,7 @@ import { GUIDES } from "@/lib/guides";
 import { MISSIONS } from "@/lib/missions";
 import { SOURCES, sourceName } from "@/lib/sources";
 import {
-  breadcrumbJsonLd, canonicalUrl, clip, jsonLd, LANG_HEADER, languageAlternates, pageMetadata, siteJsonLd, withoutLangParam,
+  alternatesFor, breadcrumbJsonLd, canonicalUrl, clip, jsonLd, LANG_HEADER, languageAlternates, pageMetadata, siteJsonLd, withoutLangParam,
 } from "@/lib/seo";
 
 const SITE = "https://www.algeriagov.online";
@@ -26,10 +26,11 @@ describe("language URLs", () => {
     });
   });
 
-  it("each language URL is its own canonical; the bare page and Darija point at the bare page", () => {
-    for (const l of ["en", "fr", "ar"] as const) expect(canonicalUrl("/about", l)).toBe(`${SITE}/about?lang=${l}`);
+  it("each language URL is its own canonical; hreflang holds only valid language codes", () => {
+    for (const l of ["en", "fr", "ar", "dz"] as const) expect(canonicalUrl("/about", l)).toBe(`${SITE}/about?lang=${l}`);
     expect(canonicalUrl("/about")).toBe(`${SITE}/about`);
-    expect(canonicalUrl("/about", "dz")).toBe(`${SITE}/about`);
+    expect(alternatesFor("/", "fr").canonical).toBe("/?lang=fr");
+    expect(Object.keys(alternatesFor("/", null).languages)).toEqual(["en", "fr", "ar", "x-default"]);
   });
 
   it("the URL's language beats the cookie, then the browser, then French", () => {
@@ -83,8 +84,7 @@ describe("page metadata", () => {
   const meta = pageMetadata({ path: "/about", title: "About", description: "What this is.", locale: "fr", urlLang: "fr" });
 
   it("has canonical, hreflang and a link preview that says the site is independent", () => {
-    expect(meta.alternates?.canonical).toBe(`${SITE}/about?lang=fr`);
-    expect(meta.alternates?.languages).toEqual(languageAlternates("/about"));
+    expect(meta.alternates).toEqual(alternatesFor("/about", "fr"));
     expect(meta.openGraph).toMatchObject({ url: `${SITE}/about?lang=fr`, locale: "fr_FR", siteName: "Ask Algeria" });
     expect(String(meta.openGraph?.title)).toContain(getDict("fr").strip.independent);
     expect(meta.title).toBe("About");

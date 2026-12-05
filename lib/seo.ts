@@ -1,6 +1,7 @@
 /**
  * Search engine data: language URLs (?lang=), canonicals, hreflang, link previews and structured data.
- * The bare URL follows the visitor's cookie or browser (hreflang x-default); ?lang=en|fr|ar are fixed versions.
+ * `?lang=xx` picks the page language (proxy.ts passes it on as a request header and remembers it in the language
+ * cookie). The bare URL follows the visitor's cookie or browser (hreflang x-default).
  * Server and proxy code; the language switcher imports lib/lang-param.ts instead.
  */
 import type { Metadata } from "next";
@@ -9,21 +10,27 @@ import { SITE_URL } from "@/lib/site";
 
 export { LANG_HEADER, withoutLangParam } from "@/lib/lang-param";
 
-/** Languages listed in hreflang. Darija is readable at ?lang=dz but shares the bare page in search. */
+/** Languages listed in hreflang. Darija is readable at ?lang=dz, but hreflang takes ISO 639-1 codes and it has none. */
 export const SEARCH_LANGS = ["en", "fr", "ar"] as const;
 
 const OG_LOCALE: Record<Locale, string> = { en: "en_US", fr: "fr_FR", ar: "ar_DZ", dz: "ar_DZ" };
 
-export function pageUrl(path: string, lang?: Locale): string {
-  return `${SITE_URL}${path}${lang ? `?lang=${lang}` : ""}`;
+const withLang = (path: string, locale: Locale) => `${path}?lang=${locale}`;
+
+/** Canonical (the URL itself) and hreflang alternates for a page path. */
+export function alternatesFor(path: string, current: Locale | null) {
+  const languages: Record<string, string> = Object.fromEntries(SEARCH_LANGS.map((l) => [l, withLang(path, l)]));
+  languages["x-default"] = path;
+  return { canonical: current ? withLang(path, current) : path, languages };
 }
 
-export function languageAlternates(path: string): Record<(typeof SEARCH_LANGS)[number] | "x-default", string> {
-  return { en: pageUrl(path, "en"), fr: pageUrl(path, "fr"), ar: pageUrl(path, "ar"), "x-default": pageUrl(path) };
+/** The same hreflang set as full addresses (sitemap). */
+export function languageAlternates(path: string): Record<string, string> {
+  return Object.fromEntries(Object.entries(alternatesFor(path, null).languages).map(([k, v]) => [k, `${SITE_URL}${v}`]));
 }
 
 export function canonicalUrl(path: string, urlLang?: Locale): string {
-  return pageUrl(path, (SEARCH_LANGS as readonly string[]).includes(urlLang ?? "") ? urlLang : undefined);
+  return `${SITE_URL}${alternatesFor(path, urlLang ?? null).canonical}`;
 }
 
 /** Cuts a description at a word boundary so search results don't end mid-word. */
@@ -56,7 +63,7 @@ export function pageMetadata({ path, title, description, locale, urlLang, home }
   return {
     title: home ? { absolute: `${brand} · ${title}` } : title,
     description: short,
-    alternates: { canonical: url, languages: languageAlternates(path) },
+    alternates: alternatesFor(path, urlLang ?? null),
     openGraph: { type: "website", siteName: brand, title: preview, description: short, url, locale: OG_LOCALE[locale] },
     twitter: { card: "summary", title: preview, description: short },
   };

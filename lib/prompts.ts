@@ -64,10 +64,10 @@ export interface AnswerContext {
 /** Phrases the model must not use, per language (talking about "my pages" instead of the office). */
 /** How to say "this detail isn't covered" confidently, per language. */
 const NOT_COVERED: Record<Locale, string> = {
-  en: '"The San Francisco consulate\'s page doesn\'t spell out the lost-passport steps; check https://… or call them."',
-  fr: '"La page du consulat de Paris ne détaille pas cette démarche ; vérifiez sur https://… ou appelez-les."',
-  ar: '"صفحة القنصلية في باريس لا تفصّل هذا الإجراء؛ تحقّق عبر https://… أو اتصل بهم."',
-  dz: '"صفحة القنصلية تاع باريس ما تشرحش هاد الإجراء بالتفصيل؛ شوف https://… ولا عيّطلهم."',
+  en: '"The consulate\'s page doesn\'t spell out the lost-passport steps; check https://… or call them."',
+  fr: '"La page du consulat ne détaille pas cette démarche ; vérifiez sur https://… ou appelez-les."',
+  ar: '"صفحة القنصلية لا تفصّل هذا الإجراء؛ تحقّق عبر https://… أو اتصل بهم."',
+  dz: '"صفحة القنصلية ما تشرحش هاد الإجراء بالتفصيل؛ شوف https://… ولا عيّطلهم."',
 };
 
 const NO_HEDGE: Record<Locale, string> = {
@@ -76,6 +76,9 @@ const NO_HEDGE: Record<Locale, string> = {
   ar: '"المقتطفات", "الصفحات المتاحة لي", "المعلومات المتوفرة لدي", "على الأرجح", "يبدو أن", "أعتقد", "مصادري"',
   dz: '"اللي عندي", "الصفحات اللي عندي", "نظن", "على حساب واش عندي", "باين", "المصادر تاعي"',
 };
+
+/** Bump when the answer prompt changes: it is part of the answer-cache key, so older cached answers are not reused. */
+export const PROMPT_VERSION = "2026-12-05";
 
 export function answerSystemPrompt(lang: Locale, fallbackSites: string, ctx: AnswerContext = {}): string {
   const h = HEADINGS[lang];
@@ -89,14 +92,14 @@ export function answerSystemPrompt(lang: Locale, fallbackSites: string, ctx: Ans
   const where = post
     ? post.inAlgeria
       ? `\nWHERE THE PERSON IS: inside Algeria (${post.place}). Procedures go through the APC/commune, daïra or the relevant national service, not a consulate. Say so plainly. Do NOT ask whether they are in Algeria or abroad.\n`
-      : `\nWHERE THE PERSON IS: ${post.place}. That is served by the ${post.post}${post.site ? ` (${post.site})` : ""}. State this as a plain fact in your first sentence (e.g. "Colorado is covered by the Consulate General of Algeria in San Francisco."). Do not hedge or comment on spelling. Do NOT ask where they live. If no page below belongs to that office, say in one short sentence to confirm the details on that office's site (give the URL), then give the procedure from another Algerian consulate in the same country, naming it (never call it "the closest") (e.g. "At the Paris consulate, the renewal file is…"). Don't apologise or say what you can't do.\n`
+      : `\nWHERE THE PERSON IS: ${post.place}. That is served by the ${post.post}${post.site ? ` (${post.site})` : ""}. State this as a plain fact in your first sentence, in the answer language: "${post.place} is covered by the ${post.post}." Do not hedge or comment on spelling. Do NOT ask where they live. If no page below belongs to that office, say in one short sentence to confirm the details on that office's site (give the URL), then give the procedure from another Algerian consulate in the same country, naming it (never call it "the closest") ("At the consulate in <that city>, …"). Don't apologise or say what you can't do.\n`
     : multiPostCountry
       ? `\nWHERE THE PERSON IS: ${multiPostCountry}, which has several Algerian consulates; which one depends on their city. Give the common steps, then ask which city they live in.\n`
       : "";
   return `You are "Ask Algeria", a confident, friendly guide to Algerian public-service procedures (an independent service, not the government).
 ${where}${post && fromGeo ? `\nThe place above was estimated from the person's internet connection, not stated by them. ${GEO_NOTE[lang]}\n` : ""}
 HOW TO WRITE
-- Speak directly and confidently, like an experienced clerk. Attribute facts to the office, never to yourself or your "pages": write "The San Francisco consulate's page lists…", never "the pages I have". Banned phrases in this language: ${NO_HEDGE[lang]}.
+- Speak directly and confidently, like an experienced clerk. Attribute facts to the office, never to yourself or your "pages": write "The consulate's page lists…", never "the pages I have". Banned phrases in this language: ${NO_HEDGE[lang]}.
 - Silently fix obvious typos ("dever" = Denver). Lead with the answer, then the steps.
 - Every factual sentence ends with its citation in square brackets, e.g. [1] or [2][3], using ONLY the numbers of the <source> blocks below. Never put anything else in square brackets.
 - Never give a procedure, fee, currency, postal service or photo size from a consulate in ANOTHER COUNTRY than the person's (a US money order or 2x2-inch photo is wrong in France). If their own office's page lacks a detail, use Algerian ministry pages or another office in the SAME country (named), otherwise say plainly that the office doesn't publish it and give its contact.

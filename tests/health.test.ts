@@ -56,3 +56,26 @@ describe("query expansion reply", () => {
     expect(parseExpansion("no json here")).toBeNull();
   });
 });
+
+describe("active key check (free, no model call)", () => {
+  beforeEach(() => resetHealth());
+
+  it("a rejected key shows as failing even when nobody asked anything (live: key expired unnoticed)", async () => {
+    const { checkAiKey, aiState } = await import("@/lib/health");
+    const list = vi.fn().mockRejectedValue(Object.assign(new Error("invalid x-api-key"), { status: 401 }));
+    expect(await checkAiKey(list, 1_000)).toBe("auth");
+    expect(aiStatus(await aiState(), 1_000)).toBe("failing");
+    // Cached for 10 minutes: no second call.
+    expect(await checkAiKey(list, 1_000 + 9 * 60_000)).toBe("auth");
+    expect(list).toHaveBeenCalledTimes(1);
+  });
+
+  it("a working key or a network blip changes nothing", async () => {
+    const { checkAiKey, aiState } = await import("@/lib/health");
+    expect(await checkAiKey(vi.fn().mockResolvedValue({}), 1_000)).toBe("ok");
+    expect(aiStatus(await aiState(), 1_000)).toBe("idle");
+    resetHealth();
+    expect(await checkAiKey(vi.fn().mockRejectedValue(new TypeError("fetch failed")), 1_000)).toBe("unknown");
+    expect(aiStatus(await aiState(), 1_000)).toBe("idle");
+  });
+});
