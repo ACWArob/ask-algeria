@@ -22,14 +22,14 @@ export const CONCEPTS: Record<string, string[]> = {
   civil_status: ["civil status", "état civil", "etat civil", "الحالة المدنية", "transcription"],
   criminal_record: ["criminal record", "casier judiciaire", "casier", "bulletin n°3", "bulletin 3", "صحيفة السوابق", "السوابق العدلية", "كازي", "lcasier"],
   nationality: ["nationality", "nationalité", "nationalite", "الجنسية", "شهادة الجنسية", "jinsiya"],
-  consular_registration: ["consular registration", "consular card", "immatriculation consulaire", "immatriculation", "carte consulaire", "التسجيل القنصلي", "البطاقة القنصلية", "register at the consulate", "carte consulaire", "lcarte consulaire"],
+  consular_registration: ["consular registration", "consular card", "immatriculation consulaire", "immatriculation", "carte consulaire", "التسجيل القنصلي", "البطاقة القنصلية", "register at the consulate", "carte consulaire", "lcarte consulaire", "inscription consulaire", "التسجيل في القنصلية", "نسجل في القنصلية", "nsajel f consulat", "nsajel f l consulat"],
   change_residence: ["change of address", "change of residence", "changement de résidence", "changement d'adresse", "radiation", "de-registration", "file transfer", "transfert de dossier", "تغيير الإقامة", "نقل الملف"],
   residence_cert: ["residence certificate", "certificat de résidence", "شهادة الإقامة"],
   laissez_passer: ["laissez-passer", "laissez passer", "emergency travel document", "emergency passport", "passeport d'urgence", "جواز مرور", "رخصة مرور", "جواز السفر الاستعجالي", "الجواز الاستعجالي"],
   parental_auth: ["parental authorization", "autorisation parentale", "autorisation de sortie", "إذن أبوي", "ترخيص أبوي"],
   minors: ["child", "children", "minor", "minors", "enfant", "enfants", "mineur", "mineurs", "قاصر", "قصر", "أطفال", "صغار", "wlidi", "weldi", ...BABY_TERMS],
   power_attorney: ["power of attorney", "procuration", "توكيل", "وكالة", "wakala"],
-  legalization: ["legalization", "legalisation", "légalisation", "apostille", "authentication", "certification conforme", "copie conforme", "تصديق", "مصادقة", "مطابقة للأصل"],
+  legalization: ["legalization", "legalisation", "légalisation", "apostille", "authentication", "certification conforme", "copie conforme", "تصديق", "مصادقة", "مطابقة للأصل", "legalize", "legalise", "légaliser", "legaliser", "تصديق الوثائق", "نصدق", "nsadda9"],
   national_service: ["national service", "military service", "service national", "service militaire", "الخدمة الوطنية", "الخدمة العسكرية", "سرفيس", "sarvis", "recensement", "régularisation militaire"],
   visa: ["visa", "تأشيرة", "فيزا", "entry visa", "visa d'entrée"],
   residence_permit: ["residence permit", "carte de séjour", "titre de séjour", "séjour", "بطاقة الإقامة", "permis de séjour"],
@@ -51,7 +51,7 @@ export const CONCEPTS: Record<string, string[]> = {
   bem: ["bem", "brevet", "شهادة التعليم المتوسط", "بيام"],
   university: ["university", "université", "universite", "الجامعة", "جامعة", "progres", "étudiant", "student", "inscription universitaire", "préinscription", "orientation", "طالب"],
   student_housing: ["onou", "webonou", "résidence universitaire", "cité universitaire", "student residence", "student housing", "hébergement universitaire", "الإقامة الجامعية", "الإيواء الجامعي", "bourse et hébergement"],
-  scholarship: ["scholarship", "bourse", "منحة دراسية", "études à l'étranger", "study abroad"],
+  scholarship: ["scholarship", "scholarships", "bourse", "bourses", "boursier", "boursiers", "bourse d'études", "منحة دراسية", "منح دراسية", "منحة للدراسة", "الدراسة في الخارج", "études à l'étranger", "étudier à l'étranger", "study abroad", "nakra f l'étranger", "nakra barra"],
   equivalence: ["equivalence", "équivalence", "معادلة", "معادلة الشهادة", "diploma recognition", "reconnaissance de diplôme"],
   electricity_gas: ["sonelgaz", "électricité", "electricite", "electricity", "gaz", "gas", "كهرباء", "سونلغاز", "facture d'électricité"],
   water: ["water", "eau", "ade", "ماء", "facture d'eau", "seaal"],
@@ -125,19 +125,25 @@ export function expandQuery(text: string): Expansion {
   const covered = new Set<number>();
   const found: Group[] = [];
   const passport = GROUPS.find((group) => group.id === "passport")!.terms.some((term) => containsSeq(toks, term));
+  // Every place a group's term matches, as [start, length].
+  const matches = new Map<Group, [number, number][]>();
   for (const g of GROUPS) {
-    let hit = false;
     for (const seq of g.terms) {
       // In a passport question, "newborn" is the applicant's age. Explicit birth-registration terms still count.
       if (passport && g.id === "birth_registration" && BABY_TOKENS.has(seq.join(" "))) continue;
       for (let i = 0; i + seq.length <= toks.length; i++) {
-        if (seq.every((s, j) => toks[i + j] === s)) {
-          hit = true;
-          for (let j = 0; j < seq.length; j++) covered.add(i + j);
-        }
+        if (seq.every((s, j) => toks[i + j] === s)) matches.set(g, [...(matches.get(g) ?? []), [i, seq.length]]);
       }
     }
-    if (hit) found.push(g);
+  }
+  // A word inside another concept's longer phrase ("étranger" in "études à l'étranger") isn't a concept of its own.
+  const inLongerPhrase = (g: Group, [s, n]: [number, number]) =>
+    [...matches].some(([o, ms]) => o !== g && ms.some(([os, on]) => on > n && os <= s && s + n <= os + on));
+  for (const g of GROUPS) {
+    const ms = (matches.get(g) ?? []).filter((m) => !inLongerPhrase(g, m));
+    if (!ms.length) continue;
+    found.push(g);
+    for (const [s, n] of ms) for (let j = 0; j < n; j++) covered.add(s + j);
   }
   // A word that only matched a broad concept ("service") shouldn't count twice when a narrower one also matched.
   const leftovers = toks.filter((t, i) => !covered.has(i) && t.length >= 3 && !/^\d+$/.test(t) && !FILLER.has(t));

@@ -192,3 +192,14 @@ describe("wilaya portals in Algeria", () => {
     expect(JSON.stringify(r.quick)).toMatch(/wilayaoran|civil|état civil|mariage/i);
   });
 });
+
+describe("scholarships abroad (free search miss)", () => {
+  it("a phrase inside a longer concept ('études à l'étranger') doesn't also count as 'living abroad'", async () => {
+    const { expandQuery } = await import("@/lib/synonyms");
+    expect(expandQuery("bourse études à l'étranger").concepts).toEqual(["scholarship"]);
+    for (const [q, lang] of [["bourse études à l'étranger", "fr"], ["scholarships abroad", "en"]] as const) {
+      const top = instantSearch(q, lang).pages.slice(0, 3);
+      expect(top.some((p) => /bourse|boursier|scholar/i.test(`${p.title} ${p.url}`)), q).toBe(true);
+    }
+  });
+});
