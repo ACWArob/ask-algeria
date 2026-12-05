@@ -58,7 +58,7 @@ export async function expandQuery(question: string, context = ""): Promise<Expan
   // Low-cost model first when AI_PRIMARY_STEPS includes "expand" (lib/primary.ts). Its reply must parse into
   // usable queries in a known language; otherwise Haiku does the step as before.
   const cheap = primaryFor("expand");
-  if (cheap && !primaryCoolingDown()) {
+  if (cheap && !primaryCoolingDown(cheap.tier)) {
     registerPrice(cheap.priceKey, cheap.price);
     const pTicket = await reserveAiCall(cheap.priceKey, textTokenBound(system, message), maxTokens);
     if (!pTicket.ok) return { ...fallback, skipped: true };

@@ -293,7 +293,7 @@ export async function acquireSlot(kind: string, ip: string, limit: number): Prom
 /** Today's known spend as a share of the daily budget (last known all-instances total, no Redis round trip). */
 export function budgetShare(env: Record<string, string | undefined> = process.env, now = Date.now()): number {
   roll(now);
-  const budget = num(env.AI_DAILY_BUDGET_USD, 5);
+  const budget = budgetUsd(env);
   return budget > 0 ? total() / budget : 1;
 }
 

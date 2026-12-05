@@ -223,7 +223,7 @@ it.skipIf(!RUN)("DeepSeek vs Claude, step by step", async () => {
     };
   });
 
-  const out = { built: new Date().toISOString(), minutes: Math.round((Date.now() - started) / 6000) / 10, models: { claudeAnswer: MODELS.answer, claudeExpand: MODELS.expand, pro: pro.model, flash: flash.model }, answers: answerRows, expand: expandRows, translate: trRows };
+  const out = { runId: process.env.EVAL_RUN_ID ?? null, built: new Date().toISOString(), minutes: Math.round((Date.now() - started) / 6000) / 10, models: { claudeAnswer: MODELS.answer, claudeExpand: MODELS.expand, pro: pro.model, flash: flash.model }, answers: answerRows, expand: expandRows, translate: trRows };
   writeFileSync(process.env.EVAL_OUT ?? "model-eval-results.json", JSON.stringify(out));
   console.log(`[model-eval] answers ${answerRows.length}, expand ${expandRows.length}, translate ${trRows.length}, ${out.minutes} min`);
 }, 40 * 60_000);

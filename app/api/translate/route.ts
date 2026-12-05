@@ -84,10 +84,16 @@ export async function POST(req: Request) {
   // Plain text (no file), when AI_PRIMARY_STEPS includes "translate": try the low-cost model (lib/primary.ts) and
   // check the whole reply before sending it. Files and images always go to Claude; any error or failed check too.
   const primary = !hasFile ? primaryFor("translate") : null;
-  if (primary && !primaryCoolingDown() && !req.signal.aborted) {
+  if (primary && !primaryCoolingDown(primary.tier) && !req.signal.aborted) {
     registerPrice(primary.priceKey, primary.price);
     const userText = content.map((c) => (c.type === "text" ? c.text : "")).join("\n\n");
-    const pTicket = await reserveAiCall(primary.priceKey, textTokenBound(system, userText), LIMITS.translateMaxTokens);
+    let pTicket: Awaited<ReturnType<typeof reserveAiCall>>;
+    try {
+      pTicket = await reserveAiCall(primary.priceKey, textTokenBound(system, userText), LIMITS.translateMaxTokens);
+    } catch (err) {
+      await release();
+      throw err;
+    }
     if (!pTicket.ok) {
       await release();
       return NextResponse.json({ error: "paused" }, { status: 429 });
@@ -111,7 +117,7 @@ export async function POST(req: Request) {
       outcome = err instanceof PrimaryError ? `error:${err.kind}` : "error:other";
       console.warn(`[translate] first-choice model failed (${primary.provider} ${primary.model}):`, err instanceof Error ? err.message : err);
     } finally {
-      await pTicket.finish(pUsage);
+      await pTicket.finish(pUsage).catch(() => undefined);
     }
     count("translate_primary_fallback");
     console.log(`[translate] ${JSON.stringify({ primary: outcome })}`);

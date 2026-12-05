@@ -97,6 +97,8 @@ export class PrimaryError extends Error {
     message: string,
     readonly status: number | null,
     readonly kind: "rate_limit" | "credit" | "auth" | "timeout" | "server" | "bad_reply" | "other",
+    /** Seconds the provider asked us to wait (rate limit). */
+    readonly retryAfterS?: number,
   ) {
     super(message);
   }
@@ -109,13 +111,17 @@ export interface PrimaryReply {
   usage: { input_tokens: number; output_tokens: number; cost_usd?: number } | undefined;
 }
 
-/** After a rate limit or a key/credit problem, skip the first-choice model for a while instead of failing slowly. */
-let coolUntil = 0;
-export function primaryCoolingDown(now = Date.now()): boolean {
-  return now < coolUntil;
+/**
+ * After a rate limit, a key/credit problem or a server error, skip that tier (Pro or Flash) for a while instead of
+ * failing slowly. A single timeout or bad reply doesn't: the next request simply tries again.
+ */
+const coolUntil: Record<Tier, number> = { pro: 0, flash: 0 };
+export function primaryCoolingDown(tier: Tier = "flash", now = Date.now()): boolean {
+  return now < coolUntil[tier];
 }
 export function resetPrimary() {
-  coolUntil = 0;
+  coolUntil.pro = 0;
+  coolUntil.flash = 0;
 }
 
 function kindOf(status: number): PrimaryError["kind"] {
@@ -129,24 +135,26 @@ function kindOf(status: number): PrimaryError["kind"] {
 /** Reasoning text some providers put inline. */
 const stripThinking = (s: string) => s.replace(/<think>[\s\S]*?<\/think>\s*/g, "").replace(/^[\s\S]*?<\/think>\s*/, "");
 
-let retryAfterS = 60;
-/** How long to skip the model after a failure: a broken or slow endpoint must not delay every request. */
-function coolFor(kind: PrimaryError["kind"]): number {
-  if (kind === "credit" || kind === "auth") return 10 * 60_000;
-  if (kind === "rate_limit") return retryAfterS * 1000;
-  return 60_000;
+/** How long to skip a tier after a failure, or 0 for failures that don't say anything about the next request. */
+function coolFor(err: PrimaryError): number {
+  if (err.kind === "credit" || err.kind === "auth") return 10 * 60_000;
+  if (err.kind === "rate_limit") return Math.min(300, err.retryAfterS ?? 60) * 1000;
+  if (err.kind === "server") return 60_000;
+  return 0;
 }
 
 /** One non-streamed call (the reply is checked in full before anyone sees it). */
 export async function callPrimary(...args: Parameters<typeof callOnce>): Promise<PrimaryReply> {
-  const opts = args[4] ?? {};
+  const [cfg, , , , opts = {}] = args;
   if (opts.signal?.aborted) throw new PrimaryError("aborted", null, "other");
-  retryAfterS = 60;
   try {
     return await callOnce(...args);
   } catch (err) {
     // A visitor who left is not the provider's fault.
-    if (err instanceof PrimaryError && !opts.signal?.aborted) coolUntil = Math.max(coolUntil, (opts.now ?? Date.now)() + coolFor(err.kind));
+    if (err instanceof PrimaryError && !opts.signal?.aborted) {
+      const ms = coolFor(err);
+      if (ms) coolUntil[cfg.tier] = Math.max(coolUntil[cfg.tier], (opts.now ?? Date.now)() + ms);
+    }
     throw err;
   }
 }
@@ -196,9 +204,9 @@ async function callOnce(
   try {
     if (!res.ok) {
       const kind = kindOf(res.status);
-      if (kind === "rate_limit") retryAfterS = Math.min(300, num(res.headers.get("retry-after") ?? undefined, 60));
+      const retryAfter = kind === "rate_limit" ? num(res.headers.get("retry-after") ?? undefined, 60) : undefined;
       const body = (await res.text().catch(() => "")).slice(0, 300);
-      throw new PrimaryError(`HTTP ${res.status}: ${body}`, res.status, kind);
+      throw new PrimaryError(`HTTP ${res.status}: ${body}`, res.status, kind, retryAfter);
     }
     const json = (await res.json().catch(() => null)) as {
       error?: { message?: string; code?: number };

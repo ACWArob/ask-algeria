@@ -406,8 +406,9 @@ export async function POST(req: Request) {
         // or failed check falls through to Claude below. Otherwise Claude answers as usual.
         // DeepSeek Pro first when the "answer" step is on, or ("overflow") once today's spend nears the cap.
         const primary = primaryFor("answer") ?? (budgetShare() >= overflowAt() ? primaryFor("overflow") : null);
-        if (primary && !primaryCoolingDown() && !req.signal.aborted) {
-          const budgetMs = Math.min(primary.timeoutMs, DEADLINE_MS - (Date.now() - started) - 8000);
+        if (primary && !primaryCoolingDown(primary.tier) && !req.signal.aborted) {
+          // A silent, non-streamed wait: keep it short so Claude still has time when DeepSeek fails.
+          const budgetMs = Math.min(primary.timeoutMs, 8000, DEADLINE_MS - (Date.now() - started) - 8000);
           if (budgetMs >= 3000) {
             registerPrice(primary.priceKey, primary.price);
             const ticket = await reserveAiCall(primary.priceKey, textTokenBound(system, userPrompt), LIMITS.answerMaxTokens);
