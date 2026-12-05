@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { aiState, aiStatus, authErrorCounts, checkAiKey } from "@/lib/health";
+import { aiState, aiStatus, authErrorCounts, checkAiCredit, checkAiKey } from "@/lib/health";
 import { anthropic } from "@/lib/llm";
 import { isMock, MODELS } from "@/lib/config";
 import { sharedKv } from "@/lib/kv";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { searchChunks } from "@/lib/search";
 import { corpusById } from "@/lib/corpus";
-import { overBudget } from "@/lib/spend";
+import { overBudget, reserveAiCall } from "@/lib/spend";
 import { dailyMetrics } from "@/lib/metrics";
 
 export const runtime = "nodejs";
@@ -40,6 +40,21 @@ export async function GET(req: Request) {
           anthropic().messages.countTokens({ model: MODELS.expand, messages: [{ role: "user", content: "ok" }] }, { timeout: 3000, maxRetries: 0 }),
         ).catch(() => "unknown" as const)
       : null;
+  // Credit check: one ~10-token paid call at most every 30 min (the free check above can't see an empty balance).
+  const credit =
+    access === "ok" && process.env.AI_CREDIT_CHECK !== "off"
+      ? await checkAiCredit(async () => {
+          const t = await reserveAiCall(MODELS.expand, 64, 1);
+          if (!t.ok) return; // paused or over budget: not a credit question
+          let usage;
+          try {
+            const r = await anthropic().messages.create({ model: MODELS.expand, max_tokens: 1, messages: [{ role: "user", content: "ok" }] }, { timeout: 4000, maxRetries: 0 });
+            usage = r.usage;
+          } finally {
+            await t.finish(usage);
+          }
+        }).catch(() => "unknown" as const)
+      : null;
   const ai = await aiState().catch(() => null);
   const aiNow = ai ? aiStatus(ai) : "ok";
   const paused = process.env.AI_DISABLED === "1" || process.env.AI_DISABLED === "true" ? "disabled" : overBudget() ? "daily_budget" : null;
@@ -51,7 +66,7 @@ export async function GET(req: Request) {
     search: search ? "ok" : "failing",
     pages,
     store,
-    ai: { status: aiNow, access, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, authErrors: ai ? authErrorCounts(ai) : null, paused },
+    ai: { status: aiNow, access, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, authErrors: ai ? authErrorCounts(ai) : null, credit, paused },
     version: (process.env.VERCEL_GIT_COMMIT_SHA ?? "local").slice(0, 7),
     ms: Date.now() - started,
     ...(metrics !== undefined ? { metrics } : {}),

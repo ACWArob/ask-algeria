@@ -93,3 +93,18 @@ describe("recent credit/key errors", () => {
     expect(aiStatus(s, t + 16 * 60_000)).toBe("ok");
   });
 });
+
+describe("credit check", () => {
+  it("records an empty balance as a credit error, at most every 30 minutes", async () => {
+    const { checkAiCredit, aiState, aiStatus, resetHealth } = await import("@/lib/health");
+    resetHealth();
+    const t = 1_900_000_000_000;
+    const fail = vi.fn().mockRejectedValue({ status: 400, message: "Your credit balance is too low to access the Anthropic API." });
+    expect(await checkAiCredit(fail, t)).toBe("credit");
+    expect(aiStatus(await aiState(), t + 1000)).toBe("failing");
+    expect(await checkAiCredit(fail, t + 10 * 60_000)).toBe("credit");
+    expect(fail).toHaveBeenCalledOnce();
+    const ok = vi.fn().mockResolvedValue({});
+    expect(await checkAiCredit(ok, t + 31 * 60_000)).toBe("ok");
+  });
+});
