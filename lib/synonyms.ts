@@ -21,7 +21,7 @@ export const CONCEPTS: Record<string, string[]> = {
   family_book: ["family book", "livret de famille", "دفتر العائلة", "livret"],
   civil_status: ["civil status", "état civil", "etat civil", "الحالة المدنية", "transcription"],
   criminal_record: ["criminal record", "casier judiciaire", "casier", "bulletin n°3", "bulletin 3", "صحيفة السوابق", "السوابق العدلية", "كازي", "lcasier"],
-  nationality: ["nationality", "nationalité", "nationalite", "الجنسية", "شهادة الجنسية", "jinsiya"],
+  nationality: ["nationality", "nationalité", "nationalite", "الجنسية", "شهادة الجنسية", "jinsiya", "citizenship", "citoyenneté"],
   consular_registration: ["consular registration", "consular card", "immatriculation consulaire", "immatriculation", "carte consulaire", "التسجيل القنصلي", "البطاقة القنصلية", "register at the consulate", "carte consulaire", "lcarte consulaire", "inscription consulaire", "التسجيل في القنصلية", "نسجل في القنصلية", "nsajel f consulat", "nsajel f l consulat"],
   change_residence: ["change of address", "change of residence", "changement de résidence", "changement d'adresse", "radiation", "de-registration", "file transfer", "transfert de dossier", "تغيير الإقامة", "نقل الملف"],
   residence_cert: ["residence certificate", "certificat de résidence", "شهادة الإقامة"],
@@ -33,6 +33,7 @@ export const CONCEPTS: Record<string, string[]> = {
   national_service: ["national service", "military service", "service national", "service militaire", "الخدمة الوطنية", "الخدمة العسكرية", "سرفيس", "sarvis", "recensement", "régularisation militaire"],
   visa: ["visa", "تأشيرة", "فيزا", "entry visa", "visa d'entrée"],
   residence_permit: ["residence permit", "carte de séjour", "titre de séjour", "séjour", "بطاقة الإقامة", "permis de séjour"],
+  licence_capacity: ["certificat de capacité", "certificat de capacite", "certificate of capacity", "capacity certificate", "exchange my driving licence", "exchange my algerian driving licence", "exchange my driving license", "exchange my algerian driving license", "exchange driving licence", "driving licence exchange", "licence exchange", "échange de permis", "échange du permis", "شهادة الكفاءة", "شهادة القدرة", "استبدال رخصة السياقة", "تبديل رخصة السياقة"],
   driving: ["driving licence", "driving license", "driver's license", "permis de conduire", "رخصة السياقة", "permis", "lpermis"],
   vehicle: ["carte grise", "vehicle registration", "immatriculation du véhicule", "véhicule", "vehicle", "car", "voiture", "طوموبيل", "السيارة", "سيارة", "tomobil"],
   customs: ["customs", "douane", "douanes", "dédouanement", "import", "importation", "الجمارك", "جمارك", "ديوانة", "duties", "droits de douane"],
@@ -42,6 +43,7 @@ export const CONCEPTS: Record<string, string[]> = {
   social_security: ["cnas", "casnos", "sécurité sociale", "social security", "assurance sociale", "الضمان الاجتماعي", "ضمان", "كناس", "affiliation", "attestation d'affiliation", "el hanaa", "الهناء"],
   chifa: ["chifa", "شفاء", "carte chifa", "health insurance", "assurance maladie", "remboursement"],
   pension: ["pension", "retraite", "retirement", "cnr", "تقاعد", "المنحة التقاعدية"],
+  life_certificate: ["life certificate", "certificate of life", "certificat de vie", "attestation de vie", "شهادة الحياة", "شهادة حياة"],
   tax: ["tax", "taxes", "impôt", "impôts", "impot", "fiscal", "fiscale", "الضرائب", "ضريبة", "جباية", "jibayatic", "jibayat", "nif", "déclaration fiscale"],
   fiscal_stamp: ["fiscal stamp", "timbre fiscal", "timbres fiscaux", "droits de timbre", "tabioucom", "الطوابع الجبائية", "طابع جبائي", "stamp duty"],
   business: ["registre de commerce", "commercial register", "cnrc", "sidjilcom", "السجل التجاري", "création d'entreprise", "company registration", "entreprise", "business"],
@@ -74,7 +76,7 @@ export const CONCEPTS: Record<string, string[]> = {
 
 /** Question words that say nothing about the topic: never required on a page. */
 const FILLER = new Set(
-  "apply applying get getting need needed want obtain request please help does there about which where when who what online obtenir faire avoir demande demander quoi quel quelle quels aide info information algeria algerian algérie algerie algérien الجزائر dz نحب حاب بغيت لازم باش ندير نخرج نجيب واش كيفاش wach kifach kifech bach lazem ndir nheb nkhrej"
+  "moved move moving live lives living habite habiter j'habite réside resident algérienne algeriennes algériens ساكن ساكنة نسكن أسكن اسكن راني apply applying get getting need needed want obtain request please help does there about which where when who what online obtenir faire avoir demande demander quoi quel quelle quels aide info information algeria algerian algérie algerie algérien الجزائر dz نحب حاب بغيت لازم باش ندير نخرج نجيب واش كيفاش wach kifach kifech bach lazem ndir nheb nkhrej"
     .split(" ")
     .map((w) => normalizeTerm(w))
     .filter((w): w is string => Boolean(w)),
