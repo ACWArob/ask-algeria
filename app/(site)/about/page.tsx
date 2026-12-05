@@ -4,6 +4,8 @@ import { ContactForm } from "@/components/ContactForm";
 import { getDict } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { pageMeta } from "@/lib/seo-page";
+import { LEGAL_STRINGS } from "@/lib/i18n-legal";
+import { deepseekInUse } from "@/lib/primary";
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMeta("/about", (_, d) => ({ title: d.about.title, description: d.seo.about }));
@@ -49,6 +51,7 @@ export default async function AboutPage() {
           <h2 id="privacy" className="display text-2xl font-semibold">{privacy.title}</h2>
           <ul className="mt-5 list-disc space-y-3 ps-5 marker:text-brand">
             {privacy.body.map((p, i) => <li key={i}>{p}</li>)}
+            {deepseekInUse() ? <li>{LEGAL_STRINGS[locale].openrouter}</li> : null}
           </ul>
         </section>
 

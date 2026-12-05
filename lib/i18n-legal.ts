@@ -13,6 +13,8 @@ export interface LegalStrings {
   notice: Section;
   privacy: Section;
   terms: Section;
+  /** Shown only while a DeepSeek step is switched on (lib/primary.ts). */
+  openrouter: string;
 }
 
 const HOST = "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA (vercel.com)";
@@ -47,6 +49,8 @@ const en: LegalStrings = {
       "Don't use the site to send personal documents of other people, to attempt abuse, or to automate requests.",
     ],
   },
+  openrouter:
+    "OpenRouter (openrouter.ai) routes some steps, such as understanding your question or writing an answer, to a lower-cost DeepSeek model, only through providers that keep no prompts and don't train on them. Anthropic takes over whenever that answer doesn't pass our checks. Uploaded documents always go to Anthropic.",
 };
 
 const fr: LegalStrings = {
@@ -79,6 +83,8 @@ const fr: LegalStrings = {
       "N'utilisez pas le site pour envoyer les documents personnels d'autres personnes, pour des abus ou pour automatiser des demandes.",
     ],
   },
+  openrouter:
+    "OpenRouter (openrouter.ai) transmet certaines étapes, comme la compréhension de votre question ou la rédaction d'une réponse, à un modèle DeepSeek moins coûteux, uniquement via des fournisseurs qui ne conservent pas les demandes et ne s'en servent pas pour l'entraînement. Anthropic prend le relais dès que cette réponse ne passe pas nos contrôles. Les documents importés vont toujours à Anthropic.",
 };
 
 const ar: LegalStrings = {
@@ -111,6 +117,8 @@ const ar: LegalStrings = {
       "لا تستعمل الموقع لإرسال وثائق شخصية لغيرك، أو لإساءة الاستخدام، أو لأتمتة الطلبات.",
     ],
   },
+  openrouter:
+    "تحوّل خدمة OpenRouter (openrouter.ai) بعض الخطوات، مثل فهم سؤالك أو كتابة الإجابة، إلى نموذج DeepSeek أقل تكلفة، وذلك فقط عبر مزوّدين لا يحتفظون بالطلبات ولا يستخدمونها للتدريب. وتتولى Anthropic الإجابة كلما لم تجتز تلك الإجابة فحوصنا. أما الوثائق المحمَّلة فتُرسَل دائمًا إلى Anthropic.",
 };
 
 const dz: LegalStrings = {
@@ -143,6 +151,8 @@ const dz: LegalStrings = {
       "ما تستعملش السيت باش تبعث وراق شخصية تاع ناس آخرين، ولا باش تتلاعب، ولا باش تأتمت الطلبات.",
     ],
   },
+  openrouter:
+    "OpenRouter (openrouter.ai) يبعث شوية خطوات، كيما فهم السؤال تاعك ولا كتابة الجواب، لموديل DeepSeek أرخص، غير عبر مزوّدين ما يحتفظوش بالطلبات وما يستعملوهمش للتدريب. وكي ما يفوتش الجواب الفحص تاعنا، Anthropic هي لي تجاوب. والوثائق لي تحمّلها ديما تروح لـAnthropic.",
 };
 
 export const LEGAL_STRINGS: Record<Locale, LegalStrings> = { en, fr, ar, dz };

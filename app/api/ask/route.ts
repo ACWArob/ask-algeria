@@ -24,11 +24,13 @@ import { followUps } from "@/lib/followups";
 import { answerCacheKey, answerStore, corpusVersion, isCacheable } from "@/lib/answer-cache";
 import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
 import { count, METRICS, type Metric } from "@/lib/metrics";
-import { allowAi, reserveAiCall, textTokenBound, type Block, type Usage } from "@/lib/spend";
+import { allowAi, budgetShare, registerPrice, reserveAiCall, textTokenBound, unbilledRejection, type Block, type Usage } from "@/lib/spend";
 import { localExpansion, localExpansionDecision } from "@/lib/expand-local";
 import { hostOf, isMissionHost, mentionsMission, missionPostFromText, nationalityCountry, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
 import { isOfficialUrl } from "@/lib/official-hosts";
 import { coversTopic } from "@/lib/quick-answer";
+import { checkAnswer, wrongScript } from "@/lib/answer-check";
+import { callPrimary, overflowAt, primaryCoolingDown, primaryFor, PrimaryError } from "@/lib/primary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -74,14 +76,6 @@ function cityNamed(text: string, city: string): boolean {
   return c.length > 2 && new RegExp(`(?<![\\p{L}])${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}])`, "iu").test(text);
 }
 
-/** True when the start of an answer is in the wrong script for the reply language. */
-function wrongScript(text: string, lang: Locale): boolean {
-  const arabic = (text.match(/[\u0600-\u06FF]/g) ?? []).length;
-  const latin = (text.match(/[A-Za-zÀ-ÿ]/g) ?? []).length;
-  if (arabic + latin < 40) return false;
-  const share = arabic / (arabic + latin);
-  return lang === "ar" || lang === "dz" ? share < 0.4 : share > 0.6;
-}
 
 const LANG_RETRY: Record<Locale, string> = {
   en: "IMPORTANT: write the whole answer in English.",
@@ -226,6 +220,7 @@ export async function POST(req: Request) {
         }
       : await expandQuery(question, context);
   const expandCalls = expandMode === "llm" && !mock && !expansion.skipped ? 1 : 0;
+  if (expansion.via === "primary") count("expand_primary");
   const answerLang = chooseAnswerLang(selected, expansion.lang, question);
 
   const base = [...new Set([...expansion.queries, ...glossaryQueries(`${context} ${question}`)])];
@@ -372,6 +367,8 @@ export async function POST(req: Request) {
     (!post && topics.some((t) => LOCATION_TOPICS.includes(t))) ||
     (mentionsChild && !hasAge && topics.some((t) => ["passport", "cni"].includes(t)));
   const system = answerSystemPrompt(answerLang, fallbackSites, { post, multiPostCountry, allowClarify, fromGeo: Boolean(geoPost) });
+  // What the quality gate may treat as known besides the pages: the person's office and the fallback sites.
+  const officeContext = [post?.place, post?.post, post?.site, multiPostCountry, fallbackSites, "New York San Francisco Washington"].filter(Boolean).join("\n");
   const REPLY_IN: Record<Locale, string> = {
     en: "Reply only in English. If something isn't covered, say it about the office (\"X's page doesn't list…\"), never \"the pages I have/provided\".",
     fr: "Réponds uniquement en français. Si un point manque, dis-le à propos de l'organisme (« la page du consulat ne précise pas… »), jamais « les pages consultées » ni « les extraits ».",
@@ -403,7 +400,50 @@ export async function POST(req: Request) {
       let wrote = 0;
       const models = [MODELS.answer, MODELS.answer, MODELS.fallback];
       let langRetry = false;
+      let primaryOutcome: string | undefined;
       try {
+        // DeepSeek (lib/primary.ts): the whole reply is checked before anyone sees it; any error, timeout, rate limit
+        // or failed check falls through to Claude below. Otherwise Claude answers as usual.
+        // DeepSeek Pro first when the "answer" step is on, or ("overflow") once today's spend nears the cap.
+        const primary = primaryFor("answer") ?? (budgetShare() >= overflowAt() ? primaryFor("overflow") : null);
+        if (primary && !primaryCoolingDown() && !req.signal.aborted) {
+          const budgetMs = Math.min(primary.timeoutMs, DEADLINE_MS - (Date.now() - started) - 8000);
+          if (budgetMs >= 3000) {
+            registerPrice(primary.priceKey, primary.price);
+            const ticket = await reserveAiCall(primary.priceKey, textTokenBound(system, userPrompt), LIMITS.answerMaxTokens);
+            if (!ticket.ok) {
+              emit(PAUSED[ticket.reason][answerLang]);
+              return;
+            }
+            let usage: Usage | undefined;
+            try {
+              calls++;
+              const reply = await callPrimary(primary, system, userPrompt, LIMITS.answerMaxTokens, { timeoutMs: budgetMs, signal: req.signal });
+              usage = reply.usage;
+              const scrub = makeScrubber(answerLang);
+              const text = (scrub.push(reply.text) + scrub.flush()).trim();
+              const check = reply.truncated
+                ? { ok: false, reasons: ["truncated"] }
+                : checkAnswer({ text, lang: answerLang, sources: promptSources, question: `${context} ${question}`, extraContext: officeContext });
+              if (check.ok) {
+                emit(text);
+                finishedNormally = true;
+                primaryOutcome = "ok";
+                count("ask_primary");
+                return;
+              }
+              primaryOutcome = `check:${check.reasons.join("|")}`;
+            } catch (err) {
+              // Refused before generating (rate limit, no credit, bad request): not billed, release the hold.
+              if (unbilledRejection(err, false)) usage = {};
+              primaryOutcome = err instanceof PrimaryError ? `error:${err.kind}` : "error:other";
+              console.warn(`[ask] first-choice model failed (${primary.provider} ${primary.model}):`, err instanceof Error ? err.message : err);
+            } finally {
+              await ticket.finish(usage);
+            }
+            count("ask_primary_fallback");
+          }
+        }
         for (let attempt = 0; attempt < models.length; attempt++) {
           if (DEADLINE_MS - (Date.now() - started) < 2500) break;
           const message = langRetry ? `${userPrompt}\n\n${LANG_RETRY[answerLang]}` : userPrompt;
@@ -508,7 +548,7 @@ export async function POST(req: Request) {
         const stored = store(full, finishedNormally);
         await settle();
         controller.close();
-        logAsk(cache ? "miss" : "skip", expandMode, calls, { stored, ...(finishedNormally ? {} : { ok: false }) });
+        logAsk(cache ? "miss" : "skip", expandMode, calls, { stored, ...(expansion.via ? { expandVia: expansion.via } : {}), ...(primaryOutcome ? { primary: primaryOutcome } : {}), ...(finishedNormally ? {} : { ok: false }) });
       }
     },
   });

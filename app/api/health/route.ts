@@ -8,6 +8,7 @@ import { searchChunks } from "@/lib/search";
 import { corpusById } from "@/lib/corpus";
 import { overBudget } from "@/lib/spend";
 import { dailyMetrics } from "@/lib/metrics";
+import modelEval from "@/data/model-eval.json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,6 +44,10 @@ export async function GET(req: Request) {
   const ai = await aiState().catch(() => null);
   const aiNow = ai ? aiStatus(ai) : "ok";
   const paused = process.env.AI_DISABLED === "1" || process.env.AI_DISABLED === "true" ? "disabled" : overBudget() ? "daily_budget" : null;
+  // ?eval=1: the DeepSeek-vs-Claude results from a build that ran scripts/build-eval.mjs (no keys, no visitor data).
+  if (new URL(req.url).searchParams.get("eval") === "1") {
+    return NextResponse.json(modelEval, { headers: { "Cache-Control": "no-store" } });
+  }
   // ?days=N adds daily usage counts (no visitor data, no spend) for the metrics check.
   const days = Number(new URL(req.url).searchParams.get("days") ?? 0);
   const metrics = days > 0 ? await dailyMetrics(Math.min(days, 31)).catch(() => null) : undefined;

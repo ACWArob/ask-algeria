@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "crawl": "node scripts/crawl.mjs",
     "index": "node scripts/build-index.mjs",
-    "prebuild": "node scripts/build-index.mjs",
+    "prebuild": "node scripts/build-index.mjs && node scripts/build-eval.mjs",
     "check": "node scripts/check-updates.mjs",
     "crossref": "node scripts/crossref.mjs",
     "refresh": "npm run check && npm run crossref && npm run index",

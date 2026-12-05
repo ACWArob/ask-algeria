@@ -7,7 +7,9 @@ import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { translateSystemPrompt } from "@/lib/prompts";
 import { anthropic } from "@/lib/llm";
 import { mockTranslation, streamText } from "@/lib/mock";
-import { acquireSlot, allowAi, fileTokenBound, pdfAllowed, pdfPageCount, reserveAiCall, textTokenBound, unbilledRejection, type Usage } from "@/lib/spend";
+import { acquireSlot, allowAi, fileTokenBound, pdfAllowed, pdfPageCount, registerPrice, reserveAiCall, textTokenBound, unbilledRejection, type Usage } from "@/lib/spend";
+import { callPrimary, primaryCoolingDown, primaryFor, PrimaryError } from "@/lib/primary";
+import { checkTranslation } from "@/lib/answer-check";
 import { untag } from "@/lib/prompts";
 import { noteAiError, noteAiOk } from "@/lib/health";
 import { count } from "@/lib/metrics";
@@ -75,13 +77,53 @@ export async function POST(req: Request) {
   if (!allowed.ok) return NextResponse.json({ error: allowed.reason === "quota" ? "rate_limited" : "paused" }, { status: 429 });
 
   const system = translateSystemPrompt(target, mode);
+  // At most two translations running at once per visitor.
+  const release = await acquireSlot("translate", clientIp(req.headers), Number(process.env.TRANSLATE_CONCURRENCY_PER_IP) || 2);
+  if (!release) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+
+  // Plain text (no file), when AI_PRIMARY_STEPS includes "translate": try the low-cost model (lib/primary.ts) and
+  // check the whole reply before sending it. Files and images always go to Claude; any error or failed check too.
+  const primary = !hasFile ? primaryFor("translate") : null;
+  if (primary && !primaryCoolingDown() && !req.signal.aborted) {
+    registerPrice(primary.priceKey, primary.price);
+    const userText = content.map((c) => (c.type === "text" ? c.text : "")).join("\n\n");
+    const pTicket = await reserveAiCall(primary.priceKey, textTokenBound(system, userText), LIMITS.translateMaxTokens);
+    if (!pTicket.ok) {
+      await release();
+      return NextResponse.json({ error: "paused" }, { status: 429 });
+    }
+    let pUsage: Usage | undefined;
+    let outcome = "";
+    try {
+      const reply = await callPrimary(primary, system, userText, LIMITS.translateMaxTokens, { timeoutMs: Math.min(primary.timeoutMs, 15_000), signal: req.signal });
+      pUsage = reply.usage;
+      const check = reply.truncated ? { ok: false, reasons: ["truncated"] } : checkTranslation(redact(rawText).text, reply.text, target);
+      if (check.ok) {
+        count("translate");
+        count("translate_primary");
+        console.log(`[translate] ${JSON.stringify({ primary: "ok" })}`);
+        await release();
+        return new Response(streamText(reply.text, 0), { headers });
+      }
+      outcome = `check:${check.reasons.join("|")}`;
+    } catch (err) {
+      if (unbilledRejection(err, false)) pUsage = {};
+      outcome = err instanceof PrimaryError ? `error:${err.kind}` : "error:other";
+      console.warn(`[translate] first-choice model failed (${primary.provider} ${primary.model}):`, err instanceof Error ? err.message : err);
+    } finally {
+      await pTicket.finish(pUsage);
+    }
+    count("translate_primary_fallback");
+    console.log(`[translate] ${JSON.stringify({ primary: outcome })}`);
+    if (req.signal.aborted) {
+      await release();
+      return new Response(null, { status: 499 });
+    }
+  }
   // Binary documents and images can expand during decoding. Reserve against Haiku/Sonnet's 1M-token context.
   // Reserve by what was sent (pages, image), not the model's whole context: ten PDFs used to hold the day's budget.
   const fileBound = fileInfo ? fileTokenBound(fileInfo.kind, fileInfo.pages, MAX_PDF_PAGES) : 0;
   const inputLimit = textTokenBound(system, rawText + instruction) + fileBound;
-  // At most two translations running at once per visitor.
-  const release = await acquireSlot("translate", clientIp(req.headers), Number(process.env.TRANSLATE_CONCURRENCY_PER_IP) || 2);
-  if (!release) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   let ticket: Awaited<ReturnType<typeof reserveAiCall>>;
   try {
     ticket = await reserveAiCall(MODELS.answer, inputLimit, LIMITS.translateMaxTokens);
