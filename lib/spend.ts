@@ -18,18 +18,26 @@ const PRICES: Record<string, Price> = {
 };
 /** Unknown model: assume the expensive tier rather than zero. */
 const UNKNOWN: Price = { in: 5, out: 25 };
+/** Prices set from env at run time (the optional first-choice model, lib/primary.ts). */
+const EXTRA = new Map<string, Price>();
+export function registerPrice(model: string, price: { in: number; out: number }) {
+  EXTRA.set(model, price);
+}
 
 export interface Usage {
   input_tokens?: number | null;
   output_tokens?: number | null;
   cache_creation_input_tokens?: number | null;
   cache_read_input_tokens?: number | null;
+  /** Billed cost reported by the provider (OpenRouter), used instead of the token estimate. */
+  cost_usd?: number | null;
 }
 
 /** Estimated US$ cost of one API call. */
 export function costUsd(model: string, u: Usage | null | undefined): number {
   if (!u) return 0;
-  const p = PRICES[model] ?? UNKNOWN;
+  if (typeof u.cost_usd === "number" && Number.isFinite(u.cost_usd) && u.cost_usd >= 0) return u.cost_usd;
+  const p = PRICES[model] ?? EXTRA.get(model) ?? UNKNOWN;
   const input = (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) * 1.25 + (u.cache_read_input_tokens ?? 0) * 0.1;
   const prompt = (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
   const long = prompt > 100_000 && p.inLong !== undefined;
@@ -218,6 +226,13 @@ export async function reserveAiCall(
 export function overBudget(env: Record<string, string | undefined> = process.env, now = Date.now()): boolean {
   roll(now);
   return total() >= num(env.AI_DAILY_BUDGET_USD, 5);
+}
+
+/** Today's known spend as a share of the daily budget (last known all-instances total, no Redis round trip). */
+export function budgetShare(env: Record<string, string | undefined> = process.env, now = Date.now()): number {
+  roll(now);
+  const budget = num(env.AI_DAILY_BUDGET_USD, 5);
+  return budget > 0 ? total() / budget : 1;
 }
 
 /** For tests. */

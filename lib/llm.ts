@@ -1,11 +1,12 @@
 import "server-only";
-import { reserveAiCall, textTokenBound } from "@/lib/spend";
 import Anthropic from "@anthropic-ai/sdk";
 import { MODELS } from "@/lib/config";
 import { expandSystemPrompt } from "@/lib/prompts";
 import { detectLanguage, glossaryQueries } from "@/lib/detect";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { noteAiError, noteAiOk } from "@/lib/health";
+import { registerPrice, reserveAiCall, textTokenBound, unbilledRejection, type Usage } from "@/lib/spend";
+import { callPrimary, primaryCoolingDown, primaryFor } from "@/lib/primary";
 
 let client: Anthropic | null = null;
 export function anthropic(): Anthropic {
@@ -21,6 +22,8 @@ export interface Expansion {
   /** The model call failed and the heuristic fallback was used (answers built on it are not cached). */
   fellBack?: boolean;
   skipped?: boolean;
+  /** Done by the low-cost model (lib/primary.ts) instead of Haiku. */
+  via?: "primary";
 }
 
 /** Haiku: detect language + produce FR/AR/EN search queries. Falls back to heuristics on any failure. */
@@ -52,6 +55,28 @@ export async function expandQuery(question: string, context = ""): Promise<Expan
   const system = expandSystemPrompt();
   const message = context ? `Previous question in this conversation (context only): ${context}\n\nQuestion: ${question}` : question;
   const maxTokens = 700;
+  // Low-cost model first when AI_PRIMARY_STEPS includes "expand" (lib/primary.ts). Its reply must parse into
+  // usable queries in a known language; otherwise Haiku does the step as before.
+  const cheap = primaryFor("expand");
+  if (cheap && !primaryCoolingDown()) {
+    registerPrice(cheap.priceKey, cheap.price);
+    const pTicket = await reserveAiCall(cheap.priceKey, textTokenBound(system, message), maxTokens);
+    if (!pTicket.ok) return { ...fallback, skipped: true };
+    let usage: Usage | undefined;
+    try {
+      const reply = await callPrimary(cheap, system, message, maxTokens, { timeoutMs: Math.min(cheap.timeoutMs, 2500) });
+      usage = reply.usage;
+      const json = parseExpansion(reply.text);
+      const built = json && isLocale(json.lang) ? fromExpansion(json, question, fallback) : null;
+      if (built && built.queries.length > 1) return { ...built, via: "primary" };
+      console.warn("[expand] low-cost model reply unusable; asking Haiku");
+    } catch (err) {
+      if (unbilledRejection(err, false)) usage = {};
+      console.warn("[expand] low-cost model failed; asking Haiku:", err instanceof Error ? err.message : err);
+    } finally {
+      await pTicket.finish(usage);
+    }
+  }
   const ticket = await reserveAiCall(MODELS.expand, textTokenBound(system, message), maxTokens);
   if (!ticket.ok) return { ...fallback, skipped: true };
   let res: Anthropic.Message | undefined;
@@ -79,6 +104,11 @@ export async function expandQuery(question: string, context = ""): Promise<Expan
     console.warn("[expand] unreadable reply; using heuristic queries");
     return fallback;
   }
+  return fromExpansion(json, question, fallback);
+}
+
+/** Search queries from a parsed expansion reply; the heuristic queries when it has none. */
+function fromExpansion(json: NonNullable<ReturnType<typeof parseExpansion>>, question: string, fallback: Expansion): Expansion {
   const qs: string[] = [question];
   for (const k of ["fr", "ar", "en"]) {
     const v = json.queries?.[k];

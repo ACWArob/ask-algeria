@@ -7,7 +7,9 @@ import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { translateSystemPrompt } from "@/lib/prompts";
 import { anthropic } from "@/lib/llm";
 import { mockTranslation, streamText } from "@/lib/mock";
-import { allowAi, pdfAllowed, reserveAiCall, textTokenBound, unbilledRejection, type Usage } from "@/lib/spend";
+import { allowAi, pdfAllowed, registerPrice, reserveAiCall, textTokenBound, unbilledRejection, type Usage } from "@/lib/spend";
+import { callPrimary, primaryCoolingDown, primaryFor, PrimaryError } from "@/lib/primary";
+import { checkTranslation } from "@/lib/answer-check";
 import { untag } from "@/lib/prompts";
 import { noteAiError, noteAiOk } from "@/lib/health";
 import { count } from "@/lib/metrics";
@@ -70,6 +72,39 @@ export async function POST(req: Request) {
   if (!allowed.ok) return NextResponse.json({ error: allowed.reason === "quota" ? "rate_limited" : "paused" }, { status: 429 });
 
   const system = translateSystemPrompt(target, mode);
+
+  // Plain text (no file), when AI_PRIMARY_STEPS includes "translate": try the low-cost model (lib/primary.ts) and
+  // check the whole reply before sending it. Files and images always go to Claude; any error or failed check too.
+  const primary = !hasFile ? primaryFor("translate") : null;
+  if (primary && !primaryCoolingDown() && !req.signal.aborted) {
+    registerPrice(primary.priceKey, primary.price);
+    const userText = content.map((c) => (c.type === "text" ? c.text : "")).join("\n\n");
+    const pTicket = await reserveAiCall(primary.priceKey, textTokenBound(system, userText), LIMITS.translateMaxTokens);
+    if (!pTicket.ok) return NextResponse.json({ error: "paused" }, { status: 429 });
+    let pUsage: Usage | undefined;
+    let outcome = "";
+    try {
+      const reply = await callPrimary(primary, system, userText, LIMITS.translateMaxTokens, { timeoutMs: Math.min(primary.timeoutMs, 15_000), signal: req.signal });
+      pUsage = reply.usage;
+      const check = reply.truncated ? { ok: false, reasons: ["truncated"] } : checkTranslation(redact(rawText).text, reply.text, target);
+      if (check.ok) {
+        count("translate");
+        count("translate_primary");
+        console.log(`[translate] ${JSON.stringify({ primary: "ok" })}`);
+        return new Response(streamText(reply.text, 0), { headers });
+      }
+      outcome = `check:${check.reasons.join("|")}`;
+    } catch (err) {
+      if (unbilledRejection(err, false)) pUsage = {};
+      outcome = err instanceof PrimaryError ? `error:${err.kind}` : "error:other";
+      console.warn(`[translate] first-choice model failed (${primary.provider} ${primary.model}):`, err instanceof Error ? err.message : err);
+    } finally {
+      await pTicket.finish(pUsage);
+    }
+    count("translate_primary_fallback");
+    console.log(`[translate] ${JSON.stringify({ primary: outcome })}`);
+    if (req.signal.aborted) return new Response(null, { status: 499 });
+  }
   // Binary documents and images can expand during decoding. Reserve against Haiku/Sonnet's 1M-token context.
   const inputLimit = hasFile ? 1_000_000 : textTokenBound(system, rawText + instruction);
   const ticket = await reserveAiCall(MODELS.answer, inputLimit, LIMITS.translateMaxTokens);

@@ -12,6 +12,7 @@ export const METRICS = [
   "search", "ask", "ask_cached", "ask_answered", "ask_failed", "ask_blocked_budget", "ask_blocked_quota",
   "ask_blocked_disabled", "ask_blocked_ai_unavailable", "translate", "feedback_up", "feedback_down", "contact",
   "ai_error_credit", "ai_error_auth", "ai_error_overloaded", "ai_error_rate_limit", "ai_error_other",
+  "expand_primary", "ask_primary", "ask_primary_fallback", "translate_primary", "translate_primary_fallback",
 ] as const;
 export type Metric = (typeof METRICS)[number];
 
