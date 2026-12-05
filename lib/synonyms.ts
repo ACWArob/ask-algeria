@@ -17,7 +17,7 @@ export const CONCEPTS: Record<string, string[]> = {
   birth_registration: ["register birth", "birth registration", "déclaration de naissance", "transcription de naissance", "تسجيل المولود", "تسجيل الازدياد", "زيادة", ...BABY_TERMS, "inscrire mon enfant", "inscrire un enfant", "déclarer la naissance"],
   marriage: ["marriage", "mariage", "زواج", "عقد الزواج", "transcription de mariage", "acte de mariage", "zwaj"],
   divorce: ["divorce", "طلاق", "jugement de divorce"],
-  death: ["death", "died", "passed away", "décès", "deces", "décédé", "décédée", "decede", "rapatrier", "rapatriement du corps", "transfert du corps", "transfert de corps", "وفاة", "توفي", "repatriation", "rapatriement", "dépouille", "corps", "جثمان", "نقل الجثمان", "funeral", "obsèques"],
+  death: ["death", "décès", "deces", "rapatrier", "وفاة", "repatriation", "rapatriement", "dépouille", "corps", "جثمان", "نقل الجثمان", "funeral", "obsèques"],
   family_book: ["family book", "livret de famille", "دفتر العائلة", "livret"],
   civil_status: ["civil status", "état civil", "etat civil", "الحالة المدنية", "transcription"],
   criminal_record: ["criminal record", "casier judiciaire", "casier", "bulletin n°3", "bulletin 3", "صحيفة السوابق", "السوابق العدلية", "كازي", "lcasier"],
@@ -77,7 +77,7 @@ export const CONCEPTS: Record<string, string[]> = {
 
 /** Question words that say nothing about the topic: never required on a page. */
 const FILLER = new Set(
-  "moved move moving live lives living habite habiter j'habite réside resident algérienne algeriennes algériens ساكن ساكنة نسكن أسكن اسكن راني apply applying get getting need needed want obtain request please help does there about which where when who what online obtenir faire avoir demande demander quoi quel quelle quels aide info information algeria algerian algérie algerie algérien الجزائر dz نحب حاب بغيت لازم باش ندير نخرج نجيب واش كيفاش wach kifach kifech bach lazem ndir nheb nkhrej"
+  "père pere mère mere frère frere soeur sœur father mother brother sister dad mom mum أبي ابي أمي امي والدي والدتي moved move moving live lives living habite habiter j'habite réside resident algérienne algeriennes algériens ساكن ساكنة نسكن أسكن اسكن راني apply applying get getting need needed want obtain request please help does there about which where when who what online obtenir faire avoir demande demander quoi quel quelle quels aide info information algeria algerian algérie algerie algérien الجزائر dz نحب حاب بغيت لازم باش ندير نخرج نجيب واش كيفاش wach kifach kifech bach lazem ndir nheb nkhrej"
     .split(" ")
     .map((w) => normalizeTerm(w))
     .filter((w): w is string => Boolean(w)),
