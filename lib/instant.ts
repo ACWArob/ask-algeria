@@ -205,7 +205,8 @@ export function instantSearch(
     const ga = guideAnswer(GUIDES[gslug] as never, question, locale, {
       inAlgeria: post ? Boolean(post.inAlgeria) : null,
       officeCities: [officeCity, post?.place].filter((x): x is string => Boolean(x)),
-      otherCities: MISSION_CITIES,
+      // Abroad, a point about a wilaya's own office ("Oran's civil-status page…") is a local rule, not theirs.
+      otherCities: post && !post.inAlgeria ? [...MISSION_CITIES, ...WILAYAS.map((w) => w.name)] : MISSION_CITIES,
       skipSource: (id) => otherMissions.includes((corpus.get(id)?.domain ?? "").replace(/^www\./, "")),
     });
     if (ga) {

@@ -17,7 +17,7 @@ export const CONCEPTS: Record<string, string[]> = {
   birth_registration: ["register birth", "birth registration", "déclaration de naissance", "transcription de naissance", "تسجيل المولود", "تسجيل الازدياد", "زيادة", ...BABY_TERMS, "inscrire mon enfant", "inscrire un enfant", "déclarer la naissance"],
   marriage: ["marriage", "mariage", "زواج", "عقد الزواج", "transcription de mariage", "acte de mariage", "zwaj"],
   divorce: ["divorce", "طلاق", "jugement de divorce"],
-  death: ["death", "décès", "deces", "وفاة", "repatriation", "rapatriement", "dépouille", "corps", "جثمان", "نقل الجثمان", "funeral", "obsèques"],
+  death: ["death", "died", "passed away", "décès", "deces", "décédé", "décédée", "decede", "rapatrier", "rapatriement du corps", "transfert du corps", "transfert de corps", "وفاة", "توفي", "repatriation", "rapatriement", "dépouille", "corps", "جثمان", "نقل الجثمان", "funeral", "obsèques"],
   family_book: ["family book", "livret de famille", "دفتر العائلة", "livret"],
   civil_status: ["civil status", "état civil", "etat civil", "الحالة المدنية", "transcription"],
   criminal_record: ["criminal record", "casier judiciaire", "casier", "bulletin n°3", "bulletin 3", "صحيفة السوابق", "السوابق العدلية", "كازي", "lcasier"],

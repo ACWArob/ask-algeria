@@ -939,5 +939,10 @@
   "q": "I lost my passport while on holiday in Barcelona, what do I do",
   "lang": "en",
   "want": "urgence|emergency|perte|loss|lost|جواز"
+ },
+ {
+  "q": "mon père est décédé à Paris, comment rapatrier le corps en Algérie",
+  "lang": "fr",
+  "want": "transfert.*corps|transfer|deces|death|inhumation"
  }
 ]

@@ -66,7 +66,7 @@ const TOPIC_RULES: [RegExp, string[]][] = [
   [/باسبور|جواز|passe?port|passpor|laissez/i, ["passport"]],
   [/لاكارط|بطاقة التعريف|ديدونتيتي|identit|(?<![\p{L}\p{N}])id[ -]?cards?(?![\p{L}\p{N}])|\bcni/iu, ["cni"]],
   [/12\s?s|12\s?خ|s12|ميلاد|naissance|birth/i, ["birth_certificate", "civil_status"]],
-  [/زواج|mariage|marriage|طلاق|divorce|وفاة|décès|deces|death|livret|دفتر العائلة|état civil|etat civil|حالة مدنية/i, ["civil_status"]],
+  [/زواج|mariage|marriage|طلاق|divorce|وفاة|توفي|توفى|جثمان|décès|deces|décéd|deced|rapatri|repatriat|death|died|passed away|livret|دفتر العائلة|état civil|etat civil|حالة مدنية/i, ["civil_status"]],
   [/كازي|السوابق|casier|criminal|judiciaire/i, ["criminal_record", "justice"]],
   [/جنسي|nationalit|citizenship|citoyennet|مواطنة/i, ["nationality"]],
   [/تسجيل قنصلي|التسجيل القنصلي|بطاقة قنصلية|البطاقة القنصلية|(?:أسجل|اسجل|نسجل|نتسجل|تسجيل)\s*(?:نفسي|روحي)?\s*(?:في|ف|فى)\s*(?:ال)?قنصلي|immatricul|consular (?:card|registration)|carte consulaire|regist\w* (?:\w+ ){0,3}(?:at|with) (?:the )?(?:\w+ )?(?:consulate|embassy)|inscri\w* (?:\w+ ){0,2}(?:au |à l'|a l')(?:consulat|ambassade)|ns[ae]jj?el (?:rouhi |rohi )?(?:f |fel )?(?:l)?consulat|karta? consulaire|l?carte consulaire/i, ["consular_registration"]],

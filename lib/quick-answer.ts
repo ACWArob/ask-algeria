@@ -184,6 +184,17 @@ export function guideAnswer(
       return { s, place, score: cov + titleHit + place - i * 0.2 };
     })
     .sort((a, b) => b.score - a.score);
+  // The question's subject (a concept, e.g. a death) is in none of the guide's sections: the guide doesn't answer
+  // it, so the official pages' own lines are shown instead of an unrelated section.
+  if (exp.conceptCount > 0) {
+    const concepts = exp.groups.slice(0, exp.conceptCount);
+    const anyCovers = guide.sections.some((s) => {
+      const toks = searchTokens(`${s.title.en} ${s.title[locale]} ${s.points.map((p) => `${p.text.en} ${p.text[locale]}`).join(" ")}`);
+      const set = new Set(toks);
+      return concepts.some((g) => coversGroup(toks, set, g));
+    });
+    if (!anyCovers) return null;
+  }
   const ids: string[] = [];
   const num = (id: string) => {
     let i = ids.indexOf(id);
