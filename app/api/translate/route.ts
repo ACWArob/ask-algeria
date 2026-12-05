@@ -79,7 +79,13 @@ export async function POST(req: Request) {
   // At most two translations running at once per visitor.
   const release = await acquireSlot("translate", clientIp(req.headers), Number(process.env.TRANSLATE_CONCURRENCY_PER_IP) || 2);
   if (!release) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
-  const ticket = await reserveAiCall(MODELS.answer, inputLimit, LIMITS.translateMaxTokens);
+  let ticket: Awaited<ReturnType<typeof reserveAiCall>>;
+  try {
+    ticket = await reserveAiCall(MODELS.answer, inputLimit, LIMITS.translateMaxTokens);
+  } catch (err) {
+    await release();
+    throw err;
+  }
   if (!ticket.ok) {
     await release();
     return NextResponse.json({ error: "paused" }, { status: 429 });
@@ -119,9 +125,12 @@ export async function POST(req: Request) {
         if (unbilledRejection(err, wrote)) usage = {};
         controller.enqueue(enc.encode("\n\n\u0000ERROR"));
       } finally {
-        await ticket.finish(usage);
-        await release().catch(() => undefined);
-        controller.close();
+        try {
+          await ticket.finish(usage);
+        } finally {
+          await release().catch(() => undefined);
+          controller.close();
+        }
       }
     },
   });

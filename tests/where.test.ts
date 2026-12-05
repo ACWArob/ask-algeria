@@ -54,3 +54,11 @@ describe("a place in Algeria they visit, or where a relative lives, is not where
     expect(detectPost("I live in Oran, how do I renew my ID card?")?.inAlgeria).toBe(true);
   });
 });
+
+describe("relative/visit patterns need whole words", () => {
+  it("still reads a person living in Algeria", async () => {
+    const { detectPost } = await import("@/lib/posts");
+    expect(detectPost("for some reason I live in Oran, how do I renew my ID card?")?.inAlgeria).toBe(true);
+    expect(detectPost("the person I'm helping is in Algiers")?.inAlgeria).toBe(true);
+  });
+});

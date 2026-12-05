@@ -36,7 +36,20 @@ export function classifyAiError(err: unknown): AiErrorKind {
 
 function save() {
   const kv = sharedKv();
-  if (kv) void kv.setEx(KEY, JSON.stringify(state), TTL_S).catch(() => undefined);
+  if (!kv) return;
+  // Merge other servers' recent credit/key errors first: the last writer must not erase them.
+  void (async () => {
+    const r = await kv.get(KEY).catch(() => null);
+    let shared: number[] = [];
+    try {
+      shared = r?.ok && r.value ? ((JSON.parse(r.value) as AiState).authErrors ?? []) : [];
+    } catch {
+      shared = [];
+    }
+    const now = Date.now();
+    state = { ...state, authErrors: keepRecent([...new Set([...shared, ...(state.authErrors ?? [])])].sort((a, b) => a - b), now) };
+    await kv.setEx(KEY, JSON.stringify(state), TTL_S);
+  })().catch(() => undefined);
 }
 
 export function noteAiError(err: unknown, now = Date.now()): AiErrorKind {

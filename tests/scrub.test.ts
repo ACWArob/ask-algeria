@@ -171,3 +171,13 @@ describe("meta-text", () => {
     expect(scrubMeta("Report the theft to the user support line? No: go to the police [1].")).toBe("Report the theft to the user support line? No: go to the police [1].");
   });
 });
+
+describe("meta-text mid-stream", () => {
+  it("is dropped in a later chunk too", async () => {
+    const { makeScrubber } = await import("@/lib/scrub");
+    const s = makeScrubber("en");
+    const out = s.push("Bring your passport [1]. The user doesn't say which city they live in. Book online [2].") + s.flush();
+    expect(out).not.toMatch(/The user/);
+    expect(out).toContain("Book online [2].");
+  });
+});

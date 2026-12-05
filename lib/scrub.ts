@@ -55,7 +55,7 @@ const DZ_RULES: [RegExp, string][] = [
  * whole sentence. Only sentence starts, so normal text that mentions a user or sources is untouched.
  */
 const META =
-  /(^|[\n.!?؟]\s*)(?:(?:Since |As )?the user(?:'s)? |I(?:'ll| will) (?:answer|cover|give|assume|provide)|(?:The |These )?(?:official )?(?:sources|pages|excerpts) (?:provided |given )?(?:cover|don't|do not|only)|L['’]utilisateur |Je vais (?:répondre|supposer)|Les (?:sources|extraits) (?:fournis )?(?:couvrent|ne )|المستخدم (?:لم|لا)|سأجيب )[^.!?؟\n]*(?:[.!?؟]+|(?=\n)|$)[ \t]*/gi;
+  /(^\s*|[\n.!?؟]\s*)(?:(?:Since |As )?the user(?:'s)? |I(?:'ll| will) (?:answer|cover|give|assume|provide)|(?:The |These )?(?:official )?(?:sources|pages|excerpts) (?:provided |given )?(?:cover|don't|do not|only)|L['’]utilisateur |Je vais (?:répondre|supposer)|Les (?:sources|extraits) (?:fournis )?(?:couvrent|ne )|المستخدم (?:لم|لا)|سأجيب )[^.!?؟\n]*(?:[.!?؟]+|(?=\n)|$)[ \t]*/gi;
 
 export function scrubMeta(text: string): string {
   // Repeat: each match eats the boundary a following meta sentence needs.

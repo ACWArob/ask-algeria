@@ -238,15 +238,16 @@ const slots = new Map<string, number>();
 export async function acquireSlot(kind: string, ip: string, limit: number): Promise<(() => Promise<void>) | null> {
   const key = `aa:inflight:${kind}:${hashIp(ip)}`;
   const kv = sharedKv();
-  if (kv) {
-    const r = await kv.pipeline([["INCR", key], ["EXPIRE", key, 180]]);
-    const n = Number(r?.[0]);
-    if (!Number.isFinite(n)) return null;
+  const r = kv ? await kv.pipeline([["INCR", key], ["EXPIRE", key, 180]]) : null;
+  const n = Number(r?.[0]);
+  // Redis down: fall back to this server's own count rather than refusing every translation.
+  if (kv && Number.isFinite(n)) {
     let released = false;
     const release = async () => {
       if (released) return;
       released = true;
-      await kv.pipeline([["DECR", key]]);
+      // Never below zero (the key may have expired during a slow request), and never left without an expiry.
+      await kv.pipeline([["EVAL", "local v = redis.call('DECR', KEYS[1]) if v <= 0 then redis.call('DEL', KEYS[1]) end return v", 1, key]]).catch(() => null);
     };
     if (n > limit) {
       await release();
@@ -254,9 +255,9 @@ export async function acquireSlot(kind: string, ip: string, limit: number): Prom
     }
     return release;
   }
-  const n = slots.get(key) ?? 0;
-  if (n >= limit) return null;
-  slots.set(key, n + 1);
+  const here = slots.get(key) ?? 0;
+  if (here >= limit) return null;
+  slots.set(key, here + 1);
   let released = false;
   return async () => {
     if (released) return;

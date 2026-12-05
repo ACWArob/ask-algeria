@@ -145,3 +145,13 @@ describe("translate reservations and concurrency", () => {
     expect(await acquireSlot("translate", "1.2.3.4", 2)).not.toBeNull();
   });
 });
+
+describe("translate slots when Redis fails", () => {
+  it("fall back to this server's count instead of refusing", async () => {
+    const { acquireSlot, resetSpend } = await import("@/lib/spend");
+    resetSpend();
+    setSharedKv({ pipeline: async () => null, get: async () => ({ ok: false }), setEx: async () => false } as never);
+    expect(await acquireSlot("translate", "9.9.9.9", 2)).not.toBeNull();
+    setSharedKv(null);
+  });
+});
