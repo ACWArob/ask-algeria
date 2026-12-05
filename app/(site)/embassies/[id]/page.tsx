@@ -11,6 +11,10 @@ import { MISSION_STRINGS, topicLabel } from "@/lib/i18n-mission";
 import { localCity, localHours, localNote } from "@/lib/mission-i18n";
 import { findMission, groupByTopic, hasLaissezPasser, missionBadge, missionNotes, missionRecords, toPageLink } from "@/lib/mission-page";
 import { missionCountry, missionName, parsePhone, safeUrl } from "@/lib/missions";
+import { pageMeta } from "@/lib/seo-page";
+import { JsonLd } from "@/components/JsonLd";
+import { getUrlLang } from "@/lib/i18n/server";
+import { breadcrumbJsonLd } from "@/lib/seo";
 
 // Rendered per request so the page follows the visitor's language cookie.
 export const dynamic = "force-dynamic";
@@ -31,7 +35,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const name = missionName(m, locale);
   const city = localCity(m.city, locale);
   // Embassies are named after the country, so the tab title adds the city.
-  return { title: city && !name.includes(city) ? `${name} (${city})` : name };
+  const title = city && !name.includes(city) ? `${name} (${city})` : name;
+  return pageMeta(`/embassies/${m.id}`, (_, d) => ({ title, description: fmt(d.seo.mission, { name: title }) }));
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -82,6 +87,7 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="pt-8 sm:pt-12">
+      <JsonLd data={breadcrumbJsonLd([[dict.nav.ask, "/"], [e.heading, "/embassies"], [name, `/embassies/${m.id}`]], await getUrlLang())} />
       <Link href="/embassies" className="link inline-flex min-h-[40px] items-center text-sm">{s.back}</Link>
 
       <header className="mt-4">

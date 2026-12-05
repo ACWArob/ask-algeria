@@ -5,11 +5,12 @@ import { fmt } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { STATUS_STRINGS } from "@/lib/i18n-status";
 import { PORTALS, TIMEOUT_MS, TTL_MS } from "@/lib/portal-status";
+import { pageMeta } from "@/lib/seo-page";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: STATUS_STRINGS[(await getLocale())].heading };
+  return pageMeta("/status", (l, d) => ({ title: STATUS_STRINGS[l].heading, description: d.seo.status }));
 }
 
 export default async function StatusPage() {

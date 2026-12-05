@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { fmt, LOCALES, type Dict, type Locale } from "@/lib/i18n";
+import { fmt, LOCALES } from "@/lib/i18n/core";
+import type { Dict, Locale } from "@/lib/i18n";
 import { redact } from "@/lib/redact";
 import { Markdown } from "./Markdown";
 import { ERROR_MARK, readStream } from "./stream";

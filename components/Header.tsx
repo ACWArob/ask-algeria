@@ -6,9 +6,9 @@ import { NavLinks } from "./NavLinks";
 
 export function IndependenceStrip({ dict }: { dict: Dict }) {
   return (
-    <div className="border-t-[3px] border-accent bg-brand text-brand-ink">
-      <p className="mx-auto max-w-5xl px-4 py-1 text-center text-[0.8125rem] font-semibold">{dict.strip.independent}</p>
-    </div>
+    <aside aria-labelledby="independence" className="border-t-[3px] border-accent bg-brand text-brand-ink">
+      <p id="independence" className="mx-auto max-w-5xl px-4 py-1 text-center text-[0.8125rem] font-semibold">{dict.strip.independent}</p>
+    </aside>
   );
 }
 

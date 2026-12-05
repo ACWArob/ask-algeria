@@ -11,8 +11,11 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: dict.brand.name, template: `%s · ${dict.brand.name}` },
     description: dict.brand.tagline,
     metadataBase: new URL(SITE_URL),
-    // The independence notice goes into link previews too, so a shared link never looks like a government site.
-    openGraph: { type: "website", siteName: dict.brand.name, title: `${dict.brand.name} · ${dict.strip.independent}`, description: dict.brand.tagline, url: "/" },
+    // Pages replace this (lib/seo.ts); kept for the rest. The independence notice goes into link previews too,
+    // so a shared link never looks like a government site.
+    openGraph: { type: "website", siteName: dict.brand.name, title: `${dict.brand.name} · ${dict.strip.independent}`, description: dict.brand.tagline },
+    // Search Console ownership check (the "HTML tag" method): set the token it gives in this variable.
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
     robots: isPublic()
       ? { index: true, follow: true }
       : { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },

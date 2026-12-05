@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { TranslateClient } from "@/components/TranslateClient";
 import { getDict } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { pageMeta } from "@/lib/seo-page";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: getDict((await getLocale())).translate.heading };
+  return pageMeta("/translate", (_, d) => ({ title: d.translate.heading, description: d.seo.translate }));
 }
 
 export default async function TranslatePage() {

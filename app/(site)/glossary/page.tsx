@@ -4,12 +4,13 @@ import { GlossaryClient } from "@/components/GlossaryClient";
 import { GLOSSARY } from "@/lib/glossary";
 import { EXTRA } from "@/lib/i18n-extra";
 import { getLocale } from "@/lib/i18n/server";
+import { pageMeta } from "@/lib/seo-page";
 
 // Reads the language cookie.
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: EXTRA[(await getLocale())].glossary.title };
+  return pageMeta("/glossary", (l, d) => ({ title: EXTRA[l].glossary.title, description: d.seo.glossary }));
 }
 
 export default async function GlossaryPage() {

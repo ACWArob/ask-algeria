@@ -1,17 +1,31 @@
 "use client";
 
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, useSyncExternalStore } from "react";
-import { fmt, LANGUAGE_NAMES, type Dict, type Locale } from "@/lib/i18n";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
+import { fmt, LANGUAGE_NAMES } from "@/lib/i18n/core";
+import type { Dict, Locale } from "@/lib/i18n";
 import { redact } from "@/lib/redact";
 import type { AskMeta } from "@/lib/types";
 import type { InstantResult } from "@/lib/instant";
 import type { Where, WhereOptions } from "@/lib/where";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { formatDate } from "@/lib/dates";
 import { MicIcon, SendIcon } from "./Icon";
 import { listen, speechCtor } from "@/lib/voice";
-import { Markdown } from "./Markdown";
 import { ERROR_MARK, readStream } from "./stream";
+
+// The Markdown renderer is only for written (AI) answers: fetched when one is first asked for.
+const loadMarkdown = () => import("./Markdown");
+// If it can't be fetched (weak connection, new deploy) the answer shows as plain text instead of crashing the page.
+const Markdown = dynamic(() =>
+  loadMarkdown().then(
+    (m) => m.Markdown,
+    () =>
+      function PlainAnswer({ text }: ComponentProps<typeof import("./Markdown").Markdown>) {
+        return <p dir="auto" className="whitespace-pre-wrap">{text}</p>;
+      },
+  ),
+);
 
 const noSubscribe = () => () => {};
 
@@ -94,7 +108,9 @@ export const AskClient = forwardRef<
   };
 
   useEffect(() => () => abortRef.current?.abort(), []);
-  useEffect(() => onActiveChange?.(turns.length > 0), [turns.length, onActiveChange]);
+  // Before paint (and before the scroll below is measured): otherwise the page scrolls as if the home header
+  // were still there, hiding the question and shifting the layout when results arrive.
+  useLayoutEffect(() => onActiveChange?.(turns.length > 0), [turns.length, onActiveChange]);
 
   // Auto-grow the textarea
   useEffect(() => {
@@ -129,6 +145,7 @@ export const AskClient = forwardRef<
   /** Streams Claude's written answer into turn `id`. */
   const runAI = useCallback(
     async (id: number, text: string, prev: string, prevAnswer: string, ac: AbortController) => {
+      void loadMarkdown().catch(() => {});
       // One silent automatic retry when the answer fails before any text arrives (e.g. a brief upstream hiccup).
       for (let attempt = 0; attempt < 2; attempt++) {
         let answered = "";
@@ -243,7 +260,12 @@ export const AskClient = forwardRef<
       const ac = abortCurrent();
       const id = nextId.current++;
       setTurns((ts) => [...ts, { id, kind, question: text, meta: null, answer: "", status: "loading", error: null, feedback: null }]);
-      requestAnimationFrame(() => lastTurnRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      requestAnimationFrame(() => {
+        lastTurnRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        // The first question swaps the whole layout (and a tapped example disappears): don't drop keyboard
+        // users back to the top of the page. The answer itself gets focus, so no phone keyboard pops up.
+        if (!document.activeElement || document.activeElement === document.body) lastTurnRef.current?.focus({ preventScroll: true });
+      });
       if (kind === "search") await runSearch(id, text, ac, "", prev);
       else await runAI(id, text, prev, prevAnswer, ac);
     },
@@ -356,7 +378,7 @@ export const AskClient = forwardRef<
       className="w-full"
     >
       <label htmlFor="question" className="sr-only">{t.label}</label>
-      <div className="flex items-end gap-2 rounded-[1.75rem] border border-line bg-paper p-2 ps-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.18)] transition-colors focus-within:border-brand">
+      <div className="flex items-end gap-2 rounded-[1.75rem] border border-line bg-paper p-2 ps-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.18)] transition-colors focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/25">
         <textarea
           id="question"
           ref={inputRef}
@@ -383,7 +405,7 @@ export const AskClient = forwardRef<
             aria-pressed={listening}
             aria-label={listening ? t.voiceStop : t.voiceStart}
             title={listening ? t.voiceStop : t.voiceStart}
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors disabled:opacity-35 ${listening ? "animate-pulse border-alert bg-alert text-white" : "border-line text-muted hover:border-brand hover:text-brand"}`}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors disabled:opacity-35 ${listening ? "animate-pulse border-alert bg-alert text-paper" : "border-line text-muted hover:border-brand hover:text-brand"}`}
           >
             <MicIcon />
           </button>
@@ -437,8 +459,8 @@ export const AskClient = forwardRef<
   }
 
   return (
-    <div>
-      <ol className="space-y-10" aria-label={t.label}>
+    <div className="flex flex-1 flex-col">
+      <ol className="mb-10 space-y-10" aria-label={t.label}>
         {turns.map((turn, i) => (
           <TurnView
             key={turn.id}
@@ -453,7 +475,7 @@ export const AskClient = forwardRef<
           />
         ))}
       </ol>
-      <div className="sticky bottom-0 z-10 -mx-4 mt-10 bg-gradient-to-t from-paper via-paper to-paper/0 px-4 pb-4 pt-6">
+      <div className="sticky bottom-0 z-10 -mx-4 mt-auto bg-gradient-to-t from-paper via-paper to-paper/0 px-4 pb-4 pt-6">
         {form}
         {where && <WherePicker where={where} onChange={setWhere} places={places} dict={dict} below />}
         <div className="mt-1 flex justify-center">
@@ -500,16 +522,16 @@ const TurnView = forwardRef<
   const reasons = t.reasons as Record<string, string>;
 
   return (
-    <li ref={ref} className="scroll-mt-24">
+    <li ref={ref} tabIndex={-1} className="group scroll-mt-24 focus:outline-none focus-visible:outline-none">
       <div className="flex justify-end">
-        <p dir="auto" className="max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-ee-md bg-surface px-4 py-2.5 text-ink">
+        <p dir="auto" className="max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-ee-md bg-surface px-4 py-2.5 text-ink group-focus-visible:ring-2 group-focus-visible:ring-accent">
           <span className="sr-only">{t.you}: </span>
           {turn.question}
         </p>
       </div>
 
       <article aria-live="polite" aria-busy={busy} className="mt-5 border-s-2 border-accent/70 ps-4 sm:ps-5">
-        <span className="sr-only">{t.assistant}:</span>
+        <h2 className="sr-only">{t.assistant}</h2>
         {meta && answerLang && answerLang !== locale && (
           <p className="mb-2 text-[0.8125rem] text-muted">{fmt(t.answeredIn, { lang: LANGUAGE_NAMES[locale][answerLang] })}</p>
         )}
@@ -540,7 +562,7 @@ const TurnView = forwardRef<
                 disabled={!onChip}
                 onClick={() => onChip?.(c)}
                 dir="auto"
-                className="rounded-full border border-brand/40 bg-surface px-4 py-2 text-sm font-semibold text-brand transition-colors hover:border-brand hover:bg-brand hover:text-white disabled:opacity-50"
+                className="rounded-full border border-brand/40 bg-surface px-4 py-2 text-sm font-semibold text-brand transition-colors hover:border-brand hover:bg-brand hover:text-brand-ink disabled:opacity-50"
               >
                 {c}
               </button>
@@ -631,15 +653,14 @@ const TurnView = forwardRef<
             {askWhy && !turn.feedback && (
               <div className="mt-2 rounded-2xl border border-line p-3">
                 <p className="text-sm font-semibold">{t.whyWrong}</p>
-                <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label={t.whyWrong}>
+                <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t.whyWrong}>
                   {Object.entries(reasons).map(([k, label]) => (
                     <button
                       key={k}
                       type="button"
-                      role="radio"
-                      aria-checked={reason === k}
+                      aria-pressed={reason === k}
                       onClick={() => setReason(k)}
-                      className={`rounded-full border px-3 py-1.5 text-sm ${reason === k ? "border-brand bg-brand text-white" : "border-line bg-paper hover:border-brand"}`}
+                      className={`rounded-full border px-3 py-1.5 text-sm ${reason === k ? "border-brand bg-brand text-brand-ink" : "border-line bg-paper hover:border-brand"}`}
                     >
                       {label}
                     </button>
@@ -765,7 +786,7 @@ function Results({
                 type="button"
                 onClick={() => onPlace(c)}
                 dir="auto"
-                className="rounded-full border border-brand/40 bg-surface px-3.5 py-1.5 text-sm font-semibold text-brand transition-colors hover:border-brand hover:bg-brand hover:text-white"
+                className="rounded-full border border-brand/40 bg-surface px-3.5 py-1.5 text-sm font-semibold text-brand transition-colors hover:border-brand hover:bg-brand hover:text-brand-ink"
               >
                 {c}
               </button>

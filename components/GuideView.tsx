@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExemptionCard } from "@/components/ExemptionCard";
 import { ExternalIcon } from "@/components/Icon";
+import { JsonLd } from "@/components/JsonLd";
 import { corpusById } from "@/lib/corpus";
 import { formatDate } from "@/lib/dates";
 import { EXEMPTION_SLUGS } from "@/lib/exemption";
@@ -8,7 +9,8 @@ import { checkedRange, rangeLabel } from "@/lib/guide-freshness";
 import { GUIDES, type Guide } from "@/lib/guides";
 import { fmt, getDict, type Locale } from "@/lib/i18n";
 import { EXTRA } from "@/lib/i18n-extra";
-import { getLocale } from "@/lib/i18n/server";
+import { getLocale, getUrlLang } from "@/lib/i18n/server";
+import { breadcrumbJsonLd } from "@/lib/seo";
 import { sourceMeta } from "@/lib/source-meta";
 
 /** One page layout for every service guide: cited points, optional fee table, numbered official sources. Server component. */
@@ -49,6 +51,7 @@ export async function GuideView({ guide: G }: { guide: Guide }) {
 
   return (
     <div className="pt-8 sm:pt-12">
+      {slug && <JsonLd data={breadcrumbJsonLd([[dict.nav.ask, "/"], [G.title[locale], `/services/${slug}`]], await getUrlLang())} />}
       <Link href="/#popular" className="link inline-flex min-h-[40px] items-center text-sm">{g.back}</Link>
       <h1 className="display mt-4 text-4xl font-semibold sm:text-5xl">{G.title[locale]}</h1>
       <p className="mt-3 max-w-prose text-lg text-muted">{G.lead[locale]}</p>

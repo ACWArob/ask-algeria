@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { COOKIE } from "@/lib/config";
+import { isLocale } from "@/lib/i18n/core";
+import { LANG_HEADER } from "@/lib/lang-param";
 import { isPublic, SITE_URL } from "@/lib/site";
 
 // /api/health is for the uptime monitor: no password, nothing private in it.
@@ -17,7 +19,7 @@ export async function proxy(req: NextRequest) {
   if (isPublic()) {
     if (pathname === "/robots.txt") return NextResponse.rewrite(new URL("/api/robots", req.url));
     if (pathname === "/login") return NextResponse.redirect(new URL("/", req.url));
-    return NextResponse.next();
+    return pass(req);
   }
 
   if (!PUBLIC_PATHS.has(pathname)) {
@@ -31,11 +33,25 @@ export async function proxy(req: NextRequest) {
       }
       const url = req.nextUrl.clone();
       url.pathname = "/login";
-      url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + search)}`;
+      url.search = pathname === "/" && !search ? "" : `?next=${encodeURIComponent(pathname + search)}`;
       return withNoIndex(NextResponse.redirect(url));
     }
   }
-  return withNoIndex(NextResponse.next());
+  return withNoIndex(pass(req));
+}
+
+/**
+ * Lets the request through, telling the page which language ?lang= asks for, and saves it so the links the
+ * visitor follows next stay in that language. A visitor's own copy of the header is dropped.
+ */
+function pass(req: NextRequest) {
+  const lang = req.nextUrl.searchParams.get("lang");
+  const headers = new Headers(req.headers);
+  headers.delete(LANG_HEADER);
+  if (isLocale(lang)) headers.set(LANG_HEADER, lang);
+  const res = NextResponse.next({ request: { headers } });
+  if (isLocale(lang)) res.cookies.set(COOKIE.lang, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  return res;
 }
 
 function withNoIndex(res: NextResponse) {

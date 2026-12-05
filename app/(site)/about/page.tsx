@@ -3,9 +3,10 @@ import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
 import { getDict } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { pageMeta } from "@/lib/seo-page";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: getDict((await getLocale())).about.title };
+  return pageMeta("/about", (_, d) => ({ title: d.about.title, description: d.seo.about }));
 }
 
 export default async function AboutPage() {

@@ -4,12 +4,13 @@ import { getDict } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { LETTER_LANGS, PREPARE_SLUGS, type LetterLang, type LetterText } from "@/lib/prepare";
 import { prepareProcedures } from "@/lib/prepare-data";
+import { pageMeta } from "@/lib/seo-page";
 
 // Reads the language cookie on every request.
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: getDict((await getLocale())).prepare.heading };
+  return pageMeta("/prepare", (_, d) => ({ title: d.prepare.heading, description: d.seo.prepare }));
 }
 
 export default async function PreparePage(props: { searchParams: Promise<{ p?: string | string[] }> }) {

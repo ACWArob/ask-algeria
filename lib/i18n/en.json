@@ -376,7 +376,7 @@
     "cta": {
       "title": "Prepare my file",
       "text": "Type your details once and get a printable checklist, a cover letter and a details sheet for this procedure. Everything stays in your browser.",
-      "button": "Start"
+      "button": "Start my file"
     },
     "situations": {
       "passport-first": "First passport",
@@ -449,5 +449,18 @@
   "notFound": {
     "title": "Page not found",
     "body": "This page doesn't exist or has moved. Ask your question on the home page, or browse the official sites."
+  },
+  "seo": {
+    "homeTitle": "Algerian passport, civil status and consulate answers",
+    "home": "Ask about Algerian passports, ID cards, birth certificates and consulates. Answers come from official pages, with links. Independent, not a government site.",
+    "about": "What Ask Algeria is, where its answers come from, what happens to your data and how to contact us. An independent project, not a government website.",
+    "translate": "Paste or upload an Algerian letter, form or decision and get a translation or a plain-language summary of what you need to do.",
+    "prepare": "Prepare your Algerian procedure: a document checklist, a cover letter and official links. Your personal details stay in your browser.",
+    "embassies": "Algerian embassies and consulates by country: addresses, phone numbers, opening hours and appointment links, each with its source.",
+    "status": "Which official Algerian government portals open right now, checked from outside Algeria and by a tester inside the country.",
+    "glossary": "Algerian administrative documents and terms explained: 12S, CNIBE, criminal record and more, with their French and Arabic names.",
+    "directory": "A directory of official Algerian government and consulate websites by category, with the date each was last checked.",
+    "legal": "Legal notice, privacy and terms of use of Ask Algeria, an independent project that is not a government website.",
+    "mission": "{name}: contact details, procedures and official sources. Independent site, not a government website."
   }
 }
