@@ -145,3 +145,35 @@ describe("written answer citations", () => {
     expect(text).not.toContain(rejected);
   });
 });
+
+describe("rejected uploads don't eat the daily budget", () => {
+  const rejecting = (status: number) => () => ({
+    async *[Symbol.asyncIterator]() {
+      throw Object.assign(new Error("Could not process image"), { status });
+    },
+    abort: vi.fn(),
+    finalMessage: async () => null,
+  });
+  const upload = () => {
+    const form = new FormData();
+    form.set("file", new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3])], "x.png", { type: "image/png" }));
+    form.set("target", "en");
+    return new Request("http://test/api/translate", { method: "POST", body: form });
+  };
+
+  it("a 4xx rejection before any output releases the hold (Sol review: 9 junk files emptied the $5 budget)", async () => {
+    const { spentToday } = await import("@/lib/spend");
+    const translate = await import("@/app/api/translate/route");
+    stream.mockImplementation(rejecting(400));
+    await (await translate.POST(upload())).text();
+    expect(spentToday()).toBe(0);
+  });
+
+  it("an uncertain failure (5xx) keeps the hold", async () => {
+    const { spentToday } = await import("@/lib/spend");
+    const translate = await import("@/app/api/translate/route");
+    stream.mockImplementation(rejecting(500));
+    await (await translate.POST(upload())).text();
+    expect(spentToday()).toBeGreaterThan(0.4);
+  });
+});
