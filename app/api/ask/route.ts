@@ -145,7 +145,10 @@ export async function POST(req: Request) {
     : null;
   // Saved "where do you live?" (in Algeria → wilaya, abroad → country/city): beats the context and the connection.
   // A country named in the question ("passport for France") still beats the saved place.
-  const where = detectMultiPostCountry(question) ? null : parseWhere(body.where);
+  // Naming their own country ("fi fransa") keeps the saved city; naming another country replaces it.
+  const savedWhere = parseWhere(body.where);
+  const askedCountryNow = detectMultiPostCountry(question);
+  const where = askedCountryNow && askedCountryNow !== whereCountry(savedWhere) ? null : savedWhere;
   const statedPost = detectPost(question) ?? missionPost ?? resolveWhere(where) ?? detectPost(context);
   // Fall back to the approximate location of the connection (e.g. Netlify geo), but say so in the answer.
   // Never when they named a country ("France"): then we ask which city instead of using where the connection is.

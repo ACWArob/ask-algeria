@@ -203,3 +203,17 @@ describe("scholarships abroad (free search miss)", () => {
     }
   });
 });
+
+describe("naming their own country keeps the saved city", () => {
+  it("France + saved Nantes stays Nantes; another country replaces it", async () => {
+    const { instantSearch } = await import("@/lib/instant");
+    const nantes = { in: "abroad", country: "France", city: "Nantes" } as const;
+    const r = instantSearch("transcrire mon mariage célébré en France à l'état civil algérien", "fr", undefined, "", nantes);
+    expect(r.office?.name).toMatch(/Nantes/);
+    expect(r.pages[0]?.url).toMatch(/nantes/);
+    const sn = instantSearch("kifach ndir sursis ta3 service national w ana fi fransa", "dz", undefined, "", nantes);
+    expect(sn.office?.name).toMatch(/Nantes/);
+    const uk = instantSearch("transcrire mon mariage célébré au Canada", "fr", undefined, "", nantes);
+    expect(uk.office?.name ?? "").not.toMatch(/Nantes/);
+  });
+});

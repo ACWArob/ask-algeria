@@ -116,7 +116,8 @@ export function instantSearch(
   const topics = questionTopics(`${context} ${searchText}`);
   // A place named in the question wins over the saved "where do you live?", which wins over the connection.
   const askedCountry = detectMultiPostCountry(question);
-  const saved = askedCountry ? null : where;
+  // Naming their own country ("I'm in France") keeps the saved city; naming another country replaces it.
+  const saved = askedCountry && askedCountry !== whereCountry(where) ? null : where;
   const stated = detectPost(question) ?? resolveWhere(saved) ?? detectPost(context) ?? (askedCountry ? null : detectPost(subject));
   const namedCountry = askedCountry ?? detectMultiPostCountry(context) ?? whereCountry(saved) ?? detectMultiPostCountry(subject);
   const geo = stated || namedCountry || !headers || !locationDependent(topics, question) ? null : postFromGeo(readGeo(headers));
