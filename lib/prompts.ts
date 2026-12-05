@@ -1,3 +1,5 @@
+import missionsJson from "@/data/missions.json";
+import { localCity } from "@/lib/mission-i18n";
 import type { Locale } from "@/lib/i18n";
 import { stripInvisible } from "@/lib/redact";
 
@@ -78,17 +80,31 @@ const NO_HEDGE: Record<Locale, string> = {
 };
 
 /** "Consulate General of Algeria in Lyon" in the answer language (the city stays as written). */
+/** A place or city in Arabic script for ar/dz ("London, United Kingdom" → "لندن، المملكة المتحدة"); else as it is. */
+function arabicPlace(place: string, lang: Locale): string {
+  if (lang !== "ar" && lang !== "dz") return place;
+  return place
+    .split(/,\s*/)
+    .map((part) => localCity(part, "ar") !== part ? localCity(part, "ar") : COUNTRY_AR[part] ?? part)
+    .join("، ");
+}
+const COUNTRY_AR: Record<string, string> = Object.fromEntries(
+  (missionsJson as { country: string; country_ar?: string }[]).filter((m) => m.country_ar).map((m) => [m.country, m.country_ar!]),
+);
+
 export function officeName(post: string, lang: Locale): string {
   const m = post.match(/^(Consulate General|Consulate|Embassy) of Algeria in (.+)$/);
   if (!m || lang === "en") return post;
-  const [, kind, city] = m;
+  const kind = m[1];
+  const city = arabicPlace(m[2], lang);
   if (lang === "fr") return `${kind === "Embassy" ? "Ambassade" : kind === "Consulate General" ? "Consulat général" : "Consulat"} d'Algérie à ${city}`;
   return `${kind === "Embassy" ? "سفارة الجزائر" : kind === "Consulate General" ? "القنصلية العامة للجزائر" : "قنصلية الجزائر"} في ${city}`;
 }
 
 /** First sentence naming the person's office, built here so it is always in the answer language. */
-export function officeSentence(lang: Locale, place: string, post: string): string {
+export function officeSentence(lang: Locale, rawPlace: string, post: string): string {
   const office = officeName(post, lang);
+  const place = arabicPlace(rawPlace, lang);
   switch (lang) {
     case "fr":
       return `Pour ${place}, le poste compétent est : ${office}.`;
@@ -102,7 +118,7 @@ export function officeSentence(lang: Locale, place: string, post: string): strin
 }
 
 /** Bump when the answer prompt changes: it is part of the answer-cache key, so older cached answers are not reused. */
-export const PROMPT_VERSION = "2026-12-05b";
+export const PROMPT_VERSION = "2026-12-05c";
 
 export function answerSystemPrompt(lang: Locale, fallbackSites: string, ctx: AnswerContext = {}): string {
   const h = HEADINGS[lang];

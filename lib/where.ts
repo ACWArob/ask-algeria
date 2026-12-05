@@ -60,7 +60,9 @@ export function resolveWhere(w: Where | null): PostHint | null {
   // Known place tables first (they carry the right consulate for a city / US state), then the mission list.
   // The place tables carry the right office for a region (a US state, a French city), but a city that has its
   // own office in data/missions.json (Frankfurt, Dubai, Rome) must get that office, not the tables' nearest one.
-  const own = w.city ? inCountry.find((x) => x.city === w.city) : undefined;
+  // A city with both an embassy and a consulate (London): consular services are the consulate's.
+  const RANK: Record<string, number> = { "Consulate General": 0, Consulate: 1, Embassy: 2 };
+  const own = w.city ? inCountry.filter((x) => x.city === w.city).sort((a, b) => (RANK[a.type] ?? 9) - (RANK[b.type] ?? 9))[0] : undefined;
   const known = w.city ? detectPost(`I live in ${w.city}`) : null;
   if (known && !known.inAlgeria && (!own || own.name_en === known.post || known.domains.some((d) => missionHosts(own).includes(d)))) return known;
   // Several offices and no city: don't guess one (whereCountry still narrows to the country).
