@@ -77,8 +77,32 @@ const NO_HEDGE: Record<Locale, string> = {
   dz: '"اللي عندي", "الصفحات اللي عندي", "نظن", "على حساب واش عندي", "باين", "المصادر تاعي"',
 };
 
+/** "Consulate General of Algeria in Lyon" in the answer language (the city stays as written). */
+export function officeName(post: string, lang: Locale): string {
+  const m = post.match(/^(Consulate General|Consulate|Embassy) of Algeria in (.+)$/);
+  if (!m || lang === "en") return post;
+  const [, kind, city] = m;
+  if (lang === "fr") return `${kind === "Embassy" ? "Ambassade" : kind === "Consulate General" ? "Consulat général" : "Consulat"} d'Algérie à ${city}`;
+  return `${kind === "Embassy" ? "سفارة الجزائر" : kind === "Consulate General" ? "القنصلية العامة للجزائر" : "قنصلية الجزائر"} في ${city}`;
+}
+
+/** First sentence naming the person's office, built here so it is always in the answer language. */
+export function officeSentence(lang: Locale, place: string, post: string): string {
+  const office = officeName(post, lang);
+  switch (lang) {
+    case "fr":
+      return `Pour ${place}, le poste compétent est : ${office}.`;
+    case "ar":
+      return `${place} تابعة لـ${office}.`;
+    case "dz":
+      return `${place} تابعة لـ${office}.`;
+    default:
+      return `${place} is covered by the ${office}.`;
+  }
+}
+
 /** Bump when the answer prompt changes: it is part of the answer-cache key, so older cached answers are not reused. */
-export const PROMPT_VERSION = "2026-12-05";
+export const PROMPT_VERSION = "2026-12-05b";
 
 export function answerSystemPrompt(lang: Locale, fallbackSites: string, ctx: AnswerContext = {}): string {
   const h = HEADINGS[lang];
@@ -92,7 +116,7 @@ export function answerSystemPrompt(lang: Locale, fallbackSites: string, ctx: Ans
   const where = post
     ? post.inAlgeria
       ? `\nWHERE THE PERSON IS: inside Algeria (${post.place}). Procedures go through the APC/commune, daïra or the relevant national service, not a consulate. Say so plainly. Do NOT ask whether they are in Algeria or abroad.\n`
-      : `\nWHERE THE PERSON IS: ${post.place}. That is served by the ${post.post}${post.site ? ` (${post.site})` : ""}. State this as a plain fact in your first sentence, in the answer language: "${post.place} is covered by the ${post.post}." Do not hedge or comment on spelling. Do NOT ask where they live. If no page below belongs to that office, say in one short sentence to confirm the details on that office's site (give the URL), then give the procedure from another Algerian consulate in the same country, naming it (never call it "the closest") ("At the consulate in <that city>, …"). Don't apologise or say what you can't do.\n`
+      : `\nWHERE THE PERSON IS: ${post.place}. That is served by the ${post.post}${post.site ? ` (${post.site})` : ""}. Start your answer with exactly this sentence: "${officeSentence(lang, post.place, post.post)}" Do not hedge or comment on spelling. Do NOT ask where they live. If no page below belongs to that office, say in one short sentence to confirm the details on that office's site (give the URL), then give the procedure from another Algerian consulate in the same country, naming it (never call it "the closest") ("At the consulate in <that city>, …"). Don't apologise or say what you can't do.\n`
     : multiPostCountry
       ? `\nWHERE THE PERSON IS: ${multiPostCountry}, which has several Algerian consulates; which one depends on their city. Give the common steps, then ask which city they live in.\n`
       : "";

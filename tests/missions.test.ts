@@ -119,3 +119,12 @@ describe("phone links", () => {
     expect(parsePhone("+1 202 265 2800 / +1 202 265 2801").tel).toBe("+12022652800");
   });
 });
+
+describe("hours questions in Darija/Arabic count as contact questions", () => {
+  it("asks where first for Friday/Eid opening", async () => {
+    const { isMissionContactQuestion } = await import("@/lib/missions");
+    expect(isMissionContactQuestion("واش القنصلية محلولة نهار الجمعة؟ و واش يسدّو في العيد؟")).toBe(true);
+    expect(isMissionContactQuestion("Is the consulate closed on Friday?")).toBe(true);
+    expect(isMissionContactQuestion("Le consulat est-il fermé le samedi ?")).toBe(true);
+  });
+});

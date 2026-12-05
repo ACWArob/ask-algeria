@@ -50,8 +50,25 @@ const DZ_RULES: [RegExp, string][] = [
   [/(?<![\p{L}])دابا(?![\p{L}])/gu, "ضرك"],
 ];
 
-export function scrubHedges(text: string, lang?: Locale): string {
+/**
+ * Notes to itself the model sometimes leaks ("The user doesn't say which consulate… I'll answer for…"): drop the
+ * whole sentence. Only sentence starts, so normal text that mentions a user or sources is untouched.
+ */
+const META =
+  /(^|[\n.!?؟]\s*)(?:(?:Since |As )?the user(?:'s)? |I(?:'ll| will) (?:answer|cover|give|assume|provide)|(?:The |These )?(?:official )?(?:sources|pages|excerpts) (?:provided |given )?(?:cover|don't|do not|only)|L['’]utilisateur |Je vais (?:répondre|supposer)|Les (?:sources|extraits) (?:fournis )?(?:couvrent|ne )|المستخدم (?:لم|لا)|سأجيب )[^.!?؟\n]*(?:[.!?؟]+|(?=\n)|$)[ \t]*/gi;
+
+export function scrubMeta(text: string): string {
+  // Repeat: each match eats the boundary a following meta sentence needs.
   let out = text;
+  for (let prev = ""; prev !== out; ) {
+    prev = out;
+    out = out.replace(META, "$1");
+  }
+  return out === text ? text : out.replace(/^\s+/, "");
+}
+
+export function scrubHedges(text: string, lang?: Locale): string {
+  let out = scrubMeta(text);
   for (const [re, to] of lang === "dz" ? [...RULES, ...DZ_RULES] : RULES)
     out = out.replace(re, (m) => (/^[A-ZÀ-Ý]/.test(m) && to ? to[0].toUpperCase() + to.slice(1) : to));
   // Tidy only what a rule touched; French puts a space before ":" and ";" on purpose.

@@ -135,7 +135,7 @@ export function foldText(s: string): string {
 const MISSION_WORD =
   /(embass|consul(?!t)|ambassade|consulat|سفار|قنصل|lqonsoli|l9onsoli|qonsolia|sefara|sifara)/iu;
 const CONTACT_WORD =
-  /(address|phone|telephone|number|call|email|e-mail|contact|hours|opening|open\b|located|location|where is|where's|how (?:do|can) i (?:reach|get to)|adresse|t[ée]l[ée]phone|num[ée]ro|horaire|heures? d'ouverture|ouvert|joindre|contacter|o[uù] (?:se trouve|est)|courriel|عنوان|العنوان|هاتف|الهاتف|رقم|تيليفون|تلفون|نمرو|أوقات|اوقات|ساعات|توقيت|أين|اين|وين|فين|بريد|إيميل|ايميل|الاتصال|نتصل|اتصل|(?<![\p{L}])win(?![\p{L}])|wach l3onwan|numero)/iu;
+  /(address|phone|telephone|number|call|email|e-mail|contact|hours|opening|open\b|located|location|where is|where's|how (?:do|can) i (?:reach|get to)|adresse|t[ée]l[ée]phone|num[ée]ro|horaire|heures? d'ouverture|ouvert|joindre|contacter|o[uù] (?:se trouve|est)|courriel|عنوان|العنوان|هاتف|الهاتف|رقم|تيليفون|تلفون|نمرو|أوقات|اوقات|ساعات|توقيت|أين|اين|وين|فين|بريد|إيميل|ايميل|الاتصال|نتصل|اتصل|(?<![\p{L}])win(?![\p{L}])|wach l3onwan|numero|closed|holiday|friday|saturday|sunday|weekend|ferm[ée]|f[ée]ri[ée]|vendredi|samedi|dimanche|محلول|يحل|يسد|مسدود|مفتوح|تفتح|يفتح|مغلق|يغلق|الجمعة|السبت|الأحد|العيد|عطلة|m7loula|ysedou)/iu;
 
 const WHICH_WORD = /(which|nearest|closest|quel(?:le)?|le plus proche|la plus proche|أي|اي|أقرب|اقرب|واش من|chkoun|wach men)/iu;
 

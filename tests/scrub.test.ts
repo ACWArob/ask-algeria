@@ -163,3 +163,11 @@ describe("browser bundle", () => {
     expect(readFileSync("lib/posts.ts", "utf8")).not.toMatch(/^import /m);
   });
 });
+
+describe("meta-text", () => {
+  it("drops the model's notes to itself but keeps the answer", async () => {
+    const { scrubMeta } = await import("@/lib/scrub");
+    expect(scrubMeta("The user doesn't say which consulate they mean. I'll answer for the consulates whose the official pages. القنصلية تفتح يوم الجمعة [1].")).toBe("القنصلية تفتح يوم الجمعة [1].");
+    expect(scrubMeta("Report the theft to the user support line? No: go to the police [1].")).toBe("Report the theft to the user support line? No: go to the police [1].");
+  });
+});
