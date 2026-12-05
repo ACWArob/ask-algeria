@@ -23,11 +23,19 @@ const TEXT: Record<Key, Record<Locale, string>> = {
 const FOLLOW_UP_TEXT = new Set(Object.values(TEXT).flatMap((translations) => Object.values(translations).map((text) => text.toLowerCase())));
 const FOLLOW_UP_START = /^(?:(?:and|what about|what if|et|qu'en est-il|wa|wach)\s|وماذا عن|ماذا عن|ماذا لو|بالنسبة إلى|و بالنسبة)/iu;
 
+// A short question that opens with a question word and names no service ("how many photos do I need?") is about
+// the service just discussed; on its own, free search matched "photos" on a train-card page.
+const QUESTION_START =
+  /^(?:how (?:many|much|long)|do i|does it|is it|is there|can i|should i|where|when|which|who|what (?:documents|papers|fees|do i)|combien|faut-il|est-ce|dois-je|peut-on|où|quand|quels?|quelles?|كم|هل|أين|متى|ما هي|ماذا|شحال|قداش|واش|وين|وقتاش|lazem|chhal|9adach|wach|win)(?![\p{L}])/iu;
+function isImplicitFollowUp(normalized: string): boolean {
+  return normalized.split(/\s+/).length <= 10 && QUESTION_START.test(normalized);
+}
+
 /** Pull in the most recent service only when the new question clearly refers back to it. */
 export function previousSearchSubject(question: string, previous: string): string {
   if (!previous || questionTopics(question).length) return "";
   const normalized = question.trim().toLowerCase();
-  if (!FOLLOW_UP_TEXT.has(normalized) && !FOLLOW_UP_START.test(normalized)) return "";
+  if (!FOLLOW_UP_TEXT.has(normalized) && !FOLLOW_UP_START.test(normalized) && !isImplicitFollowUp(normalized)) return "";
   return previous.split(" | ").reverse().find((candidate) => questionTopics(candidate).length) ?? "";
 }
 

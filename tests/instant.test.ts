@@ -35,6 +35,23 @@ describe("instant search (no AI)", () => {
     expect(r.quick?.sources.length).toBeGreaterThan(0);
   });
 
+  it("a typed follow-up that names no service stays on the last one (live: photos went to train cards)", () => {
+    const lyon = { in: "abroad" as const, country: "France", city: "Lyon" };
+    const cases: [string, "en" | "fr" | "ar" | "dz"][] = [
+      ["how many photos do I need?", "en"],
+      ["Do I need an appointment?", "en"],
+      ["combien de photos faut-il ?", "fr"],
+      ["كم صورة أحتاج؟", "ar"],
+      ["شحال من تصويرة لازم؟", "dz"],
+    ];
+    for (const [q, lang] of cases) {
+      const r = instantSearch(q, lang, undefined, "", lyon, "how do I renew my passport");
+      expect(r.guides[0]?.slug, q).toBe("passport");
+      const text = [...r.pages.map((p) => `${p.domain} ${p.title}`), ...(r.quick?.sources ?? []).map((x) => JSON.stringify(x))].join(" ");
+      expect(text, q).not.toMatch(/sntf|dual-mesrs/i);
+    }
+  });
+
   it("keeps a new service independent of the previous question", () => {
     const r = instantSearch("What about CNAS registration?", "en", undefined, "", null, "How do I renew my passport in Lyon?");
     expect(r.guides[0]?.slug).toBe("cnas");
