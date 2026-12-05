@@ -26,7 +26,7 @@ import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
 import { count, METRICS, type Metric } from "@/lib/metrics";
 import { allowAi, reserveAiCall, textTokenBound, type Block, type Usage } from "@/lib/spend";
 import { localExpansion, localExpansionDecision } from "@/lib/expand-local";
-import { hostOf, mentionsMission, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
+import { hostOf, isMissionHost, mentionsMission, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
 import { isOfficialUrl } from "@/lib/official-hosts";
 import { coversTopic } from "@/lib/quick-answer";
 
@@ -239,7 +239,11 @@ export async function POST(req: Request) {
   // "passeport") is not a source. Kept when it would leave nothing, so a follow-up still gets its pages.
   const corpusMap = corpusById();
   const onTopic = found.filter((h) => coversTopic(question, h.title, corpusMap.get(h.docId)?.text ?? h.text));
-  const hits = onTopic.length ? onTopic : found;
+  const topical = onTopic.length ? onTopic : found;
+  // Their own office has pages here: another consulate's pages (same country) would only mix offices up.
+  const ownHosts = new Set((post && !post.inAlgeria ? post.domains : []).map((d) => d.replace(/^www\./, "").toLowerCase()));
+  const own = (h: { domain: string }) => ownHosts.has(h.domain.replace(/^www\./, "").toLowerCase());
+  const hits = topical.some(own) ? topical.filter((h) => own(h) || !isMissionHost(h.domain)) : topical;
 
   // Group chunks by page so each page gets one citation number.
   const byDoc = new Map<string, PromptSource>();

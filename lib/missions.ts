@@ -253,6 +253,13 @@ export function otherMissionHosts(postDomains: string[] | null, inAlgeria: boole
   return country && !inAlgeria ? foreignMissionHostsForCountry(country) : [];
 }
 
+let allHosts: Set<string> | null = null;
+/** Is this host an embassy/consulate site (any country)? */
+export function isMissionHost(host: string): boolean {
+  allHosts ??= new Set(MISSIONS.flatMap(missionHosts).filter((h) => h !== "mfa.gov.dz"));
+  return allHosts.has(host.replace(/^www\./, "").toLowerCase());
+}
+
 /** Same as foreignMissionHosts, for a country named without a city ("France", "the United States"). */
 export function foreignMissionHostsForCountry(country: string): string[] {
   const c = country.replace(/^the /, "");

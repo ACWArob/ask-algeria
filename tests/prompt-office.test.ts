@@ -38,3 +38,20 @@ describe("a mission named in a fee question beats the connection's city", () => 
     vi.unstubAllEnvs();
   });
 });
+
+describe("own office's pages present: no other consulate's pages", () => {
+  it("keeps Nantes pages and drops Pontoise for a Nantes resident", async () => {
+    vi.stubEnv("MOCK_LLM", "1");
+    vi.stubEnv("ANSWER_CACHE", "off");
+    const { POST } = await import("@/app/api/ask/route");
+    const res = await POST(new Request("http://test/api/ask", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ question: "Je viens d'arriver à Nantes. Comment faire ma première immatriculation consulaire et combien de temps la carte est-elle valable ?", lang: "fr" }),
+    }));
+    const urls = JSON.parse((await res.text()).split("\n")[0]).sources.map((s: { url: string }) => s.url);
+    expect(urls.some((u: string) => u.includes("consulat-nantes-algerie.fr"))).toBe(true);
+    expect(urls.some((u: string) => u.includes("cpontoise"))).toBe(false);
+    vi.unstubAllEnvs();
+  });
+});
