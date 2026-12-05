@@ -7,10 +7,18 @@ import { sharedKv } from "@/lib/kv";
 import { count } from "@/lib/metrics";
 
 export type AiErrorKind = "credit" | "auth" | "overloaded" | "rate_limit" | "timeout" | "other";
-export interface AiState { lastErrorAt: number | null; lastErrorKind: AiErrorKind | null; lastOkAt: number | null }
+export interface AiState {
+  lastErrorAt: number | null;
+  lastErrorKind: AiErrorKind | null;
+  lastOkAt: number | null;
+  /** Times of recent "no credit" / "bad key" errors (last 24 h): a later success must not hide them. */
+  authErrors?: number[];
+}
+const DAY_MS = 24 * 60 * 60_000;
+const keepRecent = (xs: number[] | undefined, now: number) => (xs ?? []).filter((t) => now - t < DAY_MS).slice(-50);
 
 const KEY = "aa:health:ai";
-const TTL_S = 6 * 60 * 60;
+const TTL_S = 24 * 60 * 60;
 let state: AiState = { lastErrorAt: null, lastErrorKind: null, lastOkAt: null };
 let lastOkWrite = 0;
 
@@ -39,7 +47,8 @@ export function noteAiError(err: unknown, now = Date.now()): AiErrorKind {
   const e = err as { status?: number; error?: { error?: { type?: string } }; message?: string } | null;
   console.warn(`[ai] ${kind} error: status ${e?.status ?? "?"} ${e?.error?.error?.type ?? ""} ${String(e?.message ?? err).slice(0, 200)}`);
   count(`ai_error_${kind}`);
-  state = { ...state, lastErrorAt: now, lastErrorKind: kind };
+  const authErrors = kind === "credit" || kind === "auth" ? [...keepRecent(state.authErrors, now), now] : keepRecent(state.authErrors, now);
+  state = { ...state, lastErrorAt: now, lastErrorKind: kind, authErrors };
   save();
   return kind;
 }
@@ -65,6 +74,7 @@ export async function aiState(): Promise<AiState> {
       lastErrorAt: errFromShared ? s.lastErrorAt : state.lastErrorAt,
       lastErrorKind: errFromShared ? s.lastErrorKind : state.lastErrorKind,
       lastOkAt: Math.max(s.lastOkAt ?? 0, state.lastOkAt ?? 0) || null,
+      authErrors: [...new Set([...(s.authErrors ?? []), ...(state.authErrors ?? [])])].sort((a, b) => a - b).slice(-50),
     };
   } catch {
     return state;
@@ -76,6 +86,8 @@ export async function aiState(): Promise<AiState> {
  * hour, or several minutes of errors with no success since; else "ok" (or "idle" when nothing happened yet).
  */
 export function aiStatus(s: AiState, now = Date.now()): "ok" | "failing" | "idle" {
+  // A credit or key error in the last 15 minutes is failing even if a call succeeded since (e.g. one of two keys).
+  if ((s.authErrors ?? []).some((t) => now - t < 15 * 60_000)) return "failing";
   if (!s.lastErrorAt && !s.lastOkAt) return "idle";
   const errorIsLatest = (s.lastErrorAt ?? 0) > (s.lastOkAt ?? 0);
   if (!errorIsLatest) return "ok";
@@ -113,6 +125,12 @@ export async function checkAiKey(listModels: () => Promise<unknown>, now = Date.
   }
   keyCheck = { at: now, result };
   return result;
+}
+
+/** Recent credit/key errors, for /api/health. */
+export function authErrorCounts(s: AiState, now = Date.now()) {
+  const xs = s.authErrors ?? [];
+  return { lastHour: xs.filter((t) => now - t < 60 * 60_000).length, last24h: xs.filter((t) => now - t < DAY_MS).length };
 }
 
 /** For tests. */

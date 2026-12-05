@@ -79,3 +79,17 @@ describe("active key check (free, no model call)", () => {
     expect(aiStatus(await aiState(), 1_000)).toBe("idle");
   });
 });
+
+describe("recent credit/key errors", () => {
+  it("stay failing for 15 minutes even after a later success, and are counted", async () => {
+    const { noteAiError, noteAiOk, aiState, aiStatus, authErrorCounts, resetHealth } = await import("@/lib/health");
+    resetHealth();
+    const t = 1_800_000_000_000;
+    noteAiError({ status: 401, message: "invalid x-api-key" }, t);
+    noteAiOk(t + 1000);
+    const s = await aiState();
+    expect(aiStatus(s, t + 2000)).toBe("failing");
+    expect(authErrorCounts(s, t + 2000)).toEqual({ lastHour: 1, last24h: 1 });
+    expect(aiStatus(s, t + 16 * 60_000)).toBe("ok");
+  });
+});

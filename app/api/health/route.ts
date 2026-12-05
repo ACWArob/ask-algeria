@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { aiState, aiStatus, checkAiKey } from "@/lib/health";
+import { aiState, aiStatus, authErrorCounts, checkAiKey } from "@/lib/health";
 import { anthropic } from "@/lib/llm";
 import { isMock, MODELS } from "@/lib/config";
 import { sharedKv } from "@/lib/kv";
@@ -51,7 +51,7 @@ export async function GET(req: Request) {
     search: search ? "ok" : "failing",
     pages,
     store,
-    ai: { status: aiNow, access, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, paused },
+    ai: { status: aiNow, access, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, authErrors: ai ? authErrorCounts(ai) : null, paused },
     version: (process.env.VERCEL_GIT_COMMIT_SHA ?? "local").slice(0, 7),
     ms: Date.now() - started,
     ...(metrics !== undefined ? { metrics } : {}),
