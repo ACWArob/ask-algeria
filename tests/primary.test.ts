@@ -61,8 +61,7 @@ describe("primary config", () => {
     const c = primaryConfig({ AI_PRIMARY_PROVIDER: "openrouter", OPENROUTER_API_KEY: "k" })!;
     expect(c.model).toBe("deepseek/deepseek-v4.1-flash");
     expect(c.extra).toMatchObject({ provider: { data_collection: "deny", zdr: true } });
-    expect(primaryConfig({ AI_PRIMARY_PROVIDER: "custom", AI_PRIMARY_API_KEY: "k", AI_PRIMARY_BASE_URL: "http://insecure/v1", AI_PRIMARY_MODEL: "m" })).toBeNull();
-    expect(primaryConfig({ AI_PRIMARY_PROVIDER: "nvidia", NVIDIA_API_KEY: "k", AI_PRIMARY_MODEL: "x/y" })!.model).toBe("x/y");
+    for (const other of ["nvidia", "deepseek", "custom"]) expect(primaryConfig({ AI_PRIMARY_PROVIDER: other, OPENROUTER_API_KEY: "k", NVIDIA_API_KEY: "k", DEEPSEEK_API_KEY: "k", AI_PRIMARY_API_KEY: "k", AI_PRIMARY_BASE_URL: "https://x/v1" })).toBeNull();
   });
 });
 

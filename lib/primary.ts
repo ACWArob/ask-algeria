@@ -2,10 +2,9 @@ import "server-only";
 /**
  * Optional low-cost model (e.g. DeepSeek) for the cheap, low-risk AI steps. Claude stays the main model for
  * written answers. Any OpenAI-compatible chat endpoint works. Everything is server-side and set by env:
- *   AI_PRIMARY_PROVIDER  off (default) | openrouter | nvidia | deepseek | custom
+ *   AI_PRIMARY_PROVIDER  off (default) | openrouter  (only ZDR routing; nothing else is accepted)
  *   AI_PRIMARY_MODEL     model id at that provider (each provider has a DeepSeek default)
- *   key                  OPENROUTER_API_KEY | NVIDIA_API_KEY | DEEPSEEK_API_KEY | AI_PRIMARY_API_KEY (custom)
- *   AI_PRIMARY_BASE_URL  custom provider only (…/v1)
+ *   key                  OPENROUTER_API_KEY
  *   AI_PRIMARY_TIMEOUT_MS               default 12000
  *   AI_PRIMARY_PRICE_IN / _OUT          US$ per million tokens the spending guard reserves (per-provider default)
  *   AI_PRIMARY_STEPS     which steps use it (default "expand,overflow"):
@@ -16,7 +15,8 @@ import "server-only";
  * timeout, rate limit or failed check. Errors here never mark Claude as failing in the health check.
  */
 
-export type ProviderId = "openrouter" | "nvidia" | "deepseek" | "custom";
+/** Only OpenRouter with zero-data-retention routing is allowed (privacy review, 2026-12-05). */
+export type ProviderId = "openrouter";
 
 interface Preset {
   baseUrl: string;
@@ -41,27 +41,6 @@ const PRESETS: Record<ProviderId, Preset> = {
       usage: { include: true },
     }),
   },
-  nvidia: {
-    baseUrl: "https://integrate.api.nvidia.com/v1",
-    keyEnv: "NVIDIA_API_KEY",
-    model: "deepseek-ai/deepseek-v4.1-flash",
-    price: { in: 0, out: 0 },
-    extra: () => ({ chat_template_kwargs: { thinking: false } }),
-  },
-  deepseek: {
-    baseUrl: "https://api.deepseek.com/v1",
-    keyEnv: "DEEPSEEK_API_KEY",
-    model: "deepseek-chat",
-    price: { in: 0.3, out: 1.2 },
-    extra: () => ({}),
-  },
-  custom: {
-    baseUrl: "",
-    keyEnv: "AI_PRIMARY_API_KEY",
-    model: "",
-    price: { in: 5, out: 25 },
-    extra: () => ({}),
-  },
 };
 
 export interface PrimaryConfig {
@@ -84,7 +63,7 @@ export function primaryConfig(env: Record<string, string | undefined> = process.
   if (!(provider in PRESETS)) return null;
   const p = PRESETS[provider as ProviderId];
   const apiKey = env[p.keyEnv]?.trim() ?? "";
-  const baseUrl = (provider === "custom" ? env.AI_PRIMARY_BASE_URL ?? "" : p.baseUrl).replace(/\/+$/, "");
+  const baseUrl = p.baseUrl;
   const model = env.AI_PRIMARY_MODEL?.trim() || p.model;
   if (!apiKey || !baseUrl.startsWith("https://") || !model) return null;
   const price = { in: num(env.AI_PRIMARY_PRICE_IN, p.price.in), out: num(env.AI_PRIMARY_PRICE_OUT, p.price.out) };
