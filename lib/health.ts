@@ -35,6 +35,9 @@ export function noteAiError(err: unknown, now = Date.now()): AiErrorKind {
   const kind = classifyAiError(err);
   // Timeouts from our own deadline and wrong-language retries are normal; only real API problems are tracked.
   if (kind === "timeout") return kind;
+  // The provider's own error (type, status, message) says why, e.g. which permission or model; it never holds the key.
+  const e = err as { status?: number; error?: { error?: { type?: string } }; message?: string } | null;
+  console.warn(`[ai] ${kind} error: status ${e?.status ?? "?"} ${e?.error?.error?.type ?? ""} ${String(e?.message ?? err).slice(0, 200)}`);
   count(`ai_error_${kind}`);
   state = { ...state, lastErrorAt: now, lastErrorKind: kind };
   save();
