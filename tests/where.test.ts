@@ -45,3 +45,12 @@ describe("where do you live", () => {
     expect(france.askPlace?.chips).toContain("Lyon");
   });
 });
+
+describe("a place in Algeria they visit, or where a relative lives, is not where they are", () => {
+  it("reads the person's own city", async () => {
+    const { detectPost } = await import("@/lib/posts");
+    expect(detectPost("My mother lives in Algiers and wants to visit me in California. Can the Algerian consulate in San Francisco issue her a US visa?")?.inAlgeria).toBeFalsy();
+    expect(detectPost("Je suis français et je veux visiter Alger. Quels documents faut-il pour un visa touristique à Nantes ?")?.post).toMatch(/Nantes/);
+    expect(detectPost("I live in Oran, how do I renew my ID card?")?.inAlgeria).toBe(true);
+  });
+});
