@@ -66,3 +66,21 @@ describe("footer credit", () => {
     }
   });
 });
+
+describe("old Vercel address", () => {
+  it("sends ask-algeria.vercel.app to www.algeriagov.online, keeping the path", async () => {
+    for (const pub of ["1", undefined]) {
+      if (pub) process.env.PUBLIC_SITE = pub;
+      else delete process.env.PUBLIC_SITE;
+      const r = await middleware(new NextRequest("https://ask-algeria.vercel.app/about?x=1"));
+      expect(r.status).toBe(308);
+      expect(r.headers.get("location")).toBe("https://www.algeriagov.online/about?x=1");
+    }
+  });
+
+  it("leaves the real domain and preview deployments alone", async () => {
+    process.env.PUBLIC_SITE = "1";
+    expect((await middleware(new NextRequest("https://www.algeriagov.online/about"))).status).toBe(200);
+    expect((await middleware(new NextRequest("https://ask-algeria-git-main-acwarob.vercel.app/about"))).status).toBe(200);
+  });
+});

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { COOKIE } from "@/lib/config";
-import { isPublic } from "@/lib/site";
+import { isPublic, SITE_URL } from "@/lib/site";
 
 // /api/health is for the uptime monitor: no password, nothing private in it.
 const PUBLIC_PATHS = new Set(["/login", "/api/login", "/robots.txt", "/api/health"]);
@@ -9,6 +9,9 @@ const PUBLIC_PATHS = new Set(["/login", "/api/login", "/robots.txt", "/api/healt
 /** Next 16 "proxy" (was middleware.ts): the password gate, robots.txt in public mode and the noindex header. */
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+
+  // We only use www.algeriagov.online: the old Vercel address forwards there (preview deployments keep their own).
+  if (req.nextUrl.hostname === "ask-algeria.vercel.app") return NextResponse.redirect(`${SITE_URL}${pathname}${search}`, 308);
 
   // Public launch (PUBLIC_SITE=1): no password, indexable, robots.txt from /api/robots, no login page.
   if (isPublic()) {
