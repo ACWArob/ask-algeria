@@ -68,14 +68,17 @@ const TOPIC_RULES: [RegExp, string[]][] = [
   [/12\s?s|12\s?خ|s12|ميلاد|naissance|birth/i, ["birth_certificate", "civil_status"]],
   [/زواج|mariage|marriage|طلاق|divorce|وفاة|décès|deces|death|livret|دفتر العائلة|état civil|etat civil|حالة مدنية/i, ["civil_status"]],
   [/كازي|السوابق|casier|criminal|judiciaire/i, ["criminal_record", "justice"]],
-  [/جنسي|nationalit/i, ["nationality"]],
+  [/جنسي|nationalit|citizenship|citoyennet|مواطنة/i, ["nationality"]],
   [/تسجيل قنصلي|التسجيل القنصلي|بطاقة قنصلية|البطاقة القنصلية|(?:أسجل|اسجل|نسجل|نتسجل|تسجيل)\s*(?:نفسي|روحي)?\s*(?:في|ف|فى)\s*(?:ال)?قنصلي|immatricul|consular (?:card|registration)|carte consulaire|regist\w* (?:\w+ ){0,3}(?:at|with) (?:the )?(?:\w+ )?(?:consulate|embassy)|inscri\w* (?:\w+ ){0,2}(?:au |à l'|a l')(?:consulat|ambassade)|ns[ae]jj?el (?:rouhi |rohi )?(?:f |fel )?(?:l)?consulat|karta? consulaire|l?carte consulaire/i, ["consular_registration"]],
   [/توكيل|وكالة|procuration|power of attorney|légalis|legalis|apostil|تصديق|مصادقة|أصادق|اصادق|نصادق|authenticat|certif\w* conforme/i, ["legalization"]],
   [/(?:ال)?خدمة (?:ال)?وطنية|(?:ال)?خدمة (?:ال)?عسكرية|service national|service militaire|national service|military|sarvis|سرفيس|سورسي/i, ["national_service"]],
   [/فيزا|visa|تأشيرة/i, ["consular_visa"]],
   [/permis|رخصة|driving|carte grise|كارط غريز|immatriculation (de|du) v|véhicule|vehicle|car\b|طوموبيل/i, ["driving_vehicle"]],
   [/ضراي?ب|ضرائب|impôt|impot|tax|جبايت|jibayat|nif\b/i, ["tax"]],
-  [/كناس|cnas|casnos|كازنوس|ضمان|شفاء|chifa|retraite|retire|pension|تقاعد|allocation|منحة عائلية/i, ["social_security"]],
+  // Retirement is the CNR's (pension) and a life certificate is a consulate paper: neither is the CNAS card guide.
+  [/كناس|cnas|casnos|كازنوس|ضمان|شفاء|chifa|allocation(?!s? touristique)|منحة عائلية/i, ["social_security"]],
+  [/retraite|retire|pension|تقاعد|cnr\b|certificat de vie|life certificate|شهادة الحياة|شهادة حياة/i, ["pension"]],
+  [/allocation touristique|droit de change|change (?:pour|de) voyage|devises?|منحة السفر|المنحة السياحية|حق الصرف|euros? (?:pour|de) voyage/i, ["banking"]],
   [/chômage|chomage|unemploy|بطالة|anem|minha|منحة البطالة|emploi|job|خدمة/i, ["employment"]],
   [/عدل|aadl|سكن|logement|housing|lpp|lpl/i, ["housing"]],
   [/باك|بكالوريا|\bbac\b|bem|بيام|baccalaur|universit|جامع|étudiant|student|progr[eè]s|bourse|scholar|منحة دراسية/i, ["education"]],
@@ -84,6 +87,10 @@ const TOPIC_RULES: [RegExp, string[]][] = [
   [/santé|sante|health|صحة|vaccin|لقاح|médicament|medicine|دواء/i, ["health"]],
   [/hajj|حج|omra|عمرة/i, ["hajj", "general"]],
 ];
+/** Registering a birth that happened abroad is a civil-status transcription, not a request for a 12S copy. */
+export const BIRTH_REGISTRATION =
+  /regist\w* (?:the |a |my |our )?(?:baby'?s? |child'?s? )?birth|(?:baby|child|son|daughter) (?:was )?born (?:in|abroad)|d[ée]clar\w* (?:la )?naissance|transcri\w* (?:l'acte de )?naissance|n[ée]e? (?:à|en) .{0,40}(?:d[ée]clar|transcri|inscri)|تسجيل (?:ال)?(?:مولود|ولادة|المولود)|تسجيل مولود/i;
+
 export function questionTopics(text: string): string[] {
   const out = new Set<string>();
   for (const [re, topics] of TOPIC_RULES) if (re.test(text)) topics.forEach((t) => out.add(t));

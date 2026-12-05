@@ -1,6 +1,6 @@
 import "server-only";
 import type { Locale } from "@/lib/i18n";
-import { glossaryQueries, questionTopics } from "@/lib/detect";
+import { BIRTH_REGISTRATION, glossaryQueries, questionTopics } from "@/lib/detect";
 import { detectMultiPostCountry, detectPost, LOCATION_FIRST, postFromGeo, readGeo, WILAYAS, type PostHint } from "@/lib/posts";
 import { allMissionHosts, isMissionContactQuestion, locationDependent, matchMissions, MISSIONS, otherMissionHosts } from "@/lib/missions";
 import { coversTopic, guideAnswer, pageOnTopic, quickAnswer, type QuickPage } from "@/lib/quick-answer";
@@ -159,8 +159,11 @@ export function instantSearch(
     if (pages.length >= 6) break;
   }
 
+  // Registering a birth abroad is a civil-status transcription: that guide comes before the 12S copy guide.
+  const birthAbroad = BIRTH_REGISTRATION.test(searchText) && !/12\s?s|12\s?خ|s12/i.test(searchText);
   const guides: InstantGuide[] = Object.entries(GUIDE_TOPICS)
     .filter(([, ts]) => ts.some((t) => topics.includes(t)))
+    .sort(([a], [b]) => (birthAbroad ? Number(b === "civil-status") - Number(a === "civil-status") : 0))
     .map(([slug]) => ({ slug, title: GUIDES[slug].title[locale], lead: GUIDES[slug].lead[locale] }))
     .slice(0, 2);
 
