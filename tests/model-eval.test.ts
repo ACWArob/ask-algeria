@@ -70,6 +70,8 @@ it.skipIf(!RUN)("DeepSeek vs Claude, step by step", async () => {
   // In-memory spending guard for the eval itself (a build has no request context for the shared store).
   vi.stubEnv("VERCEL", "");
   vi.stubEnv("PUBLIC_SITE", "");
+  // Never the shared store from a build: the eval's own guard runs in memory (the first build run was refused there).
+  (await import("@/lib/kv")).setSharedKv(null);
   const real = (await vi.importActual<{ default: new (o: unknown) => { messages: { create: (p: unknown, o?: unknown) => Promise<{ content: { type: string; text?: string }[]; usage: { input_tokens: number; output_tokens: number } }> } } }>("@anthropic-ai/sdk")).default;
   const claude = new real({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 1 });
   const { MODELS, LIMITS } = await import("@/lib/config");
