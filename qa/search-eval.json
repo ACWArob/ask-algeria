@@ -674,5 +674,235 @@
   "q": "appointment for passport at consulate",
   "lang": "en",
   "want": "passport|passeport|rendez|appointment|rdv|جواز"
+ },
+ {
+  "q": "كيف أستخرج شهادة الميلاد 12 خاص",
+  "lang": "ar",
+  "want": "12s|naissance|ميلاد|birth"
+ },
+ {
+  "q": "تجديد بطاقة التعريف البيومترية",
+  "lang": "ar",
+  "want": "cni|identit|تعريف|identity"
+ },
+ {
+  "q": "استخراج صحيفة السوابق العدلية",
+  "lang": "ar",
+  "want": "casier|criminal|السوابق|judiciaire"
+ },
+ {
+  "q": "شهادة الجنسية الجزائرية",
+  "lang": "ar",
+  "want": "nationalit|جنسية"
+ },
+ {
+  "q": "التسجيل في القنصلية",
+  "lang": "ar",
+  "want": "immatriculation|consular registration|تسجيل|registration"
+ },
+ {
+  "q": "بطاقة الشفاء",
+  "lang": "ar",
+  "want": "chifa|شفاء|cnas"
+ },
+ {
+  "q": "التسجيل في سكنات عدل",
+  "lang": "ar",
+  "want": "aadl|عدل|logement"
+ },
+ {
+  "q": "ضياع جواز السفر",
+  "lang": "ar",
+  "want": "passport|passeport|جواز|perte"
+ },
+ {
+  "q": "تصديق الوثائق",
+  "lang": "ar",
+  "want": "légalisation|legalisation|legaliz|تصديق|apostille"
+ },
+ {
+  "q": "نسخ عقد الزواج في القنصلية",
+  "lang": "ar",
+  "want": "mariage|marriage|زواج|transcription"
+ },
+ {
+  "q": "التصريح بالضرائب عبر الانترنت",
+  "lang": "ar",
+  "want": "jibayatic|impot|impôt|tax|ضرائب|mfdgi"
+ },
+ {
+  "q": "منحة التقاعد",
+  "lang": "ar",
+  "want": "cnr|retraite|pension|تقاعد"
+ },
+ {
+  "q": "تسجيل مولود جديد في الخارج",
+  "lang": "ar",
+  "want": "naissance|birth|ميلاد|مولود|état civil|etat civil"
+ },
+ {
+  "q": "منحة للدراسة في الخارج",
+  "lang": "ar",
+  "want": "bourse|scholar|منح|étudiant|etudiant"
+ },
+ {
+  "q": "kifach ndir passeport jdid",
+  "lang": "dz",
+  "want": "passport|passeport|جواز"
+ },
+ {
+  "q": "wach lazem bach ndir carte d'identité",
+  "lang": "dz",
+  "want": "cni|identit|تعريف"
+ },
+ {
+  "q": "kifach njib 12s mn barra",
+  "lang": "dz",
+  "want": "12s|naissance|ميلاد|birth"
+ },
+ {
+  "q": "casier judiciaire kifach njibo",
+  "lang": "dz",
+  "want": "casier|criminal|السوابق"
+ },
+ {
+  "q": "service militaire w ana sakn f france",
+  "lang": "dz",
+  "want": "service national|national service|الخدمة الوطنية|militaire"
+ },
+ {
+  "q": "kifach nsajel f la cnas",
+  "lang": "dz",
+  "want": "cnas|affiliation|ضمان"
+ },
+ {
+  "q": "carte chifa dha3etli",
+  "lang": "dz",
+  "want": "chifa|شفاء|cnas"
+ },
+ {
+  "q": "natija ta3 lbac",
+  "lang": "dz",
+  "want": "bac|بكالوريا|onec"
+ },
+ {
+  "q": "كيفاش نخرج الباسبور",
+  "lang": "dz",
+  "want": "passport|passeport|جواز"
+ },
+ {
+  "q": "واش لازم باش نسجل في القنصلية",
+  "lang": "dz",
+  "want": "immatriculation|consular registration|تسجيل|registration"
+ },
+ {
+  "q": "كيفاش نجيب شهادة الجنسية",
+  "lang": "dz",
+  "want": "nationalit|جنسية"
+ },
+ {
+  "q": "منحة البطالة كيفاش نسجل",
+  "lang": "dz",
+  "want": "chômage|chomage|unemployment|بطالة|anem|minha"
+ },
+ {
+  "q": "سكنات عدل وقتاش",
+  "lang": "dz",
+  "want": "aadl|عدل|logement"
+ },
+ {
+  "q": "نصدق الوراق وين",
+  "lang": "dz",
+  "want": "légalisation|legalisation|legaliz|تصديق|apostille"
+ },
+ {
+  "q": "rendez vous consulat bach ndir passeport",
+  "lang": "dz",
+  "want": "passport|passeport|جواز|rendez"
+ },
+ {
+  "q": "bourse bach nakra f l'étranger",
+  "lang": "dz",
+  "want": "bourse|scholar|منح|étudiant|etudiant"
+ },
+ {
+  "q": "lost my algerian passport abroad",
+  "lang": "en",
+  "want": "passport|passeport|جواز|perte"
+ },
+ {
+  "q": "transcribe my marriage at the consulate",
+  "lang": "en",
+  "want": "mariage|marriage|زواج|transcription"
+ },
+ {
+  "q": "how to legalize documents for algeria",
+  "lang": "en",
+  "want": "légalisation|legalisation|legaliz|تصديق|apostille"
+ },
+ {
+  "q": "register a newborn born in france",
+  "lang": "en",
+  "want": "naissance|birth|ميلاد|état civil|etat civil"
+ },
+ {
+  "q": "algerian pension paid abroad",
+  "lang": "en",
+  "want": "cnr|retraite|pension|تقاعد"
+ },
+ {
+  "q": "pay taxes online algeria",
+  "lang": "en",
+  "want": "jibayatic|impot|impôt|tax|ضرائب|mfdgi"
+ },
+ {
+  "q": "national service exemption for dual nationals",
+  "lang": "en",
+  "want": "service national|national service|الخدمة الوطنية|militaire"
+ },
+ {
+  "q": "scholarships abroad",
+  "lang": "en",
+  "want": "bourse|scholar|منح|boursier"
+ },
+ {
+  "q": "perte du passeport à l'étranger",
+  "lang": "fr",
+  "want": "passport|passeport|جواز|perte"
+ },
+ {
+  "q": "transcription d'acte de mariage au consulat",
+  "lang": "fr",
+  "want": "mariage|marriage|زواج|transcription"
+ },
+ {
+  "q": "légaliser un document",
+  "lang": "fr",
+  "want": "légalisation|legalisation|legaliz|تصديق|apostille"
+ },
+ {
+  "q": "déclarer la naissance de mon enfant né en France",
+  "lang": "fr",
+  "want": "naissance|birth|ميلاد|état civil|etat civil"
+ },
+ {
+  "q": "pension de retraite algérienne à l'étranger",
+  "lang": "fr",
+  "want": "cnr|retraite|pension|تقاعد"
+ },
+ {
+  "q": "payer ses impôts en ligne",
+  "lang": "fr",
+  "want": "jibayatic|impot|impôt|tax|ضرائب|mfdgi"
+ },
+ {
+  "q": "dispense du service national binationaux",
+  "lang": "fr",
+  "want": "service national|national service|الخدمة الوطنية|militaire"
+ },
+ {
+  "q": "bourses d'études pour étudiants algériens",
+  "lang": "fr",
+  "want": "bourse|scholar|منح|boursier"
  }
 ]
