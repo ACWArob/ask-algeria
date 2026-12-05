@@ -44,6 +44,8 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/
 const DRY = Boolean(args["dry-run"]);
 const CONCURRENCY = Number(process.env.CHECK_CONCURRENCY ?? 4);
 const TIMEOUT_MS = 15_000;
+/** Whole-page cap (robots + wait + fetch + body + PDF extraction): one stuck source must not stall the run. */
+const SOURCE_TIMEOUT_MS = Number(process.env.SOURCE_TIMEOUT_MS) || 60_000;
 const MAX_BYTES = 15 * 1024 * 1024;
 const PER_HOST_GAP_MS = Number(process.env.CHECK_HOST_GAP_MS ?? 1000);
 const DAY = today();
@@ -164,6 +166,19 @@ async function check(url) {
   return { kind: "ok", httpStatus: res.status, hash: contentHash(text), text: text.slice(0, 200_000), title };
 }
 
+/** check() with a hard per-source deadline; a timeout counts as unreachable (nothing is dropped). */
+async function checkWithin(url) {
+  let timer;
+  const cap = new Promise((resolve) => {
+    timer = setTimeout(() => resolve({ kind: "unreachable", note: "source-timeout" }), SOURCE_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([check(url).catch((err) => ({ kind: "unreachable", note: String(err?.name ?? err).slice(0, 60) })), cap]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /* ── run ── */
 const results = new Map();
 const queue = [...targets];
@@ -172,7 +187,7 @@ await Promise.all(
   Array.from({ length: Math.min(CONCURRENCY, queue.length) }, async () => {
     while (queue.length) {
       const rec = queue.shift();
-      const r = await check(rec.url);
+      const r = await checkWithin(rec.url);
       results.set(rec.url, r);
       done++;
       if (done % 20 === 0 || done === targets.length) console.log(`  ${done}/${targets.length}`);
