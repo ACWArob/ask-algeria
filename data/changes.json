@@ -1,0 +1,2100 @@
+{
+ "date": "2026-12-05",
+ "changed": [],
+ "gone": [],
+ "unreachable": [
+  {
+   "id": "social-cnas-etudiant",
+   "url": "https://www.cnas.dz/wp-content/uploads/2018/02/etudiant.pdf",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "utilities-poste-edahabia",
+   "url": "https://www.poste.dz/services/particular/carte",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "cgny-passport",
+   "url": "https://algeria-cgny.org/passport",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-emergency-passport",
+   "url": "https://algeria-cgny.org/emergency-passport/",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-laissez-passer",
+   "url": "https://algeria-cgny.org/travel-document/",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-idcard",
+   "url": "https://algeria-cgny.org/idcard/",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-registration",
+   "url": "https://algeria-cgny.org/registration",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-civilstatus",
+   "url": "https://algeria-cgny.org/civilstatus",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-criminal-record",
+   "url": "https://algeria-cgny.org/criminal-record/",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-nationality-certificate",
+   "url": "https://algeria-cgny.org/nationality_certificate/",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-proxy",
+   "url": "https://algeria-cgny.org/proxy/",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-legalization",
+   "url": "https://algeria-cgny.org/legalization-of-documents/",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-national-service",
+   "url": "https://algeria-cgny.org/nationalservice",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-visa",
+   "url": "https://algeria-cgny.org/visa",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-fees",
+   "url": "https://algeria-cgny.org/consular_services_fees/",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-contact",
+   "url": "https://algeria-cgny.org/contactus",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-states-of-jurisdiction",
+   "url": "https://algeria-cgny.org/states-of-jurisdiction/",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-hours-holidays",
+   "url": "https://algeria-cgny.org/vacation/",
+   "note": "http-error"
+  },
+  {
+   "id": "cgny-appointments",
+   "url": "https://algeria-cgny.org/rdv/",
+   "note": "http-error"
+  },
+  {
+   "id": "energy.gov.dz-loi-02-01-electricite-gaz",
+   "url": "https://www.energy.gov.dz/Media/galerie/loi_nd_02-01_du_05_fevrier_2002_relative_a_l%27electricite_et_a_la_distribution_du_gaz_par_canalisations_5b6700d95f092.pdf",
+   "note": "extract-failed: Invalid PDF structure."
+  },
+  {
+   "id": "mdn.dz-national-service-reserve-obligations",
+   "url": "https://www.mdn.dz/site_principal/sommaire/service/reserve_an.php",
+   "note": "ECONNRESET"
+  },
+  {
+   "id": "mdn.dz-national-service-organisation-offices",
+   "url": "https://www.mdn.dz/site_principal/sommaire/service/organisation_an.php",
+   "note": "ECONNRESET"
+  },
+  {
+   "id": "mtatf.gov.dz-home-procedures",
+   "url": "https://mtatf.gov.dz/",
+   "note": "ENOTFOUND"
+  },
+  {
+   "id": "wilayaoran.dz-carte-nationale-identite",
+   "url": "https://wilayaoran.dz/la-carte-nationale-didentite-2/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-passeport",
+   "url": "https://wilayaoran.dz/passeport/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-permis-de-conduire",
+   "url": "https://wilayaoran.dz/permis-de-conduire/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-immatriculation-de-vehicules",
+   "url": "https://wilayaoran.dz/immatriculation-de-vehicules/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-documents-de-residence",
+   "url": "https://wilayaoran.dz/documents-de-residence/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-sortie-des-mineurs-a-letranger",
+   "url": "https://wilayaoran.dz/sortie-des-mineurs-a-letranger/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-inhumation-des-defunts-algeriens",
+   "url": "https://wilayaoran.dz/inhumation-des-defunts-algeriens/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-acte-de-naissance",
+   "url": "https://wilayaoran.dz/acte-de-naissance/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-acte-de-mariage",
+   "url": "https://wilayaoran.dz/acte-de-mariage/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-acte-de-deces",
+   "url": "https://wilayaoran.dz/acte-de-deces/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-etat-civil-livret-de-famille-fiche-familiale",
+   "url": "https://wilayaoran.dz/etat-civil-acte-de-naissance-acte-de-mariage-acte-de-deces-livret-de-famille-fiche-familiale/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-correction-des-actes-detat-civil",
+   "url": "https://wilayaoran.dz/correction-des-actes-detat-civil/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-mariage-mixte",
+   "url": "https://wilayaoran.dz/mariage-mixte/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-mise-en-service-etat-civil-a-distance",
+   "url": "https://wilayaoran.dz/mise-en-service-de-l-obtention-des-documents-d-etat-civil-a-distance-via-le-net/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-certificat-capacite-permis-en-ligne",
+   "url": "https://wilayaoran.dz/nouveau-la-demande-du-certificat-de-capacite-du-permis-de-conduire-est-desormais-en-ligne/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-demande-de-transfert-de-corps",
+   "url": "https://wilayaoran.dz/demande-de-transfert-de-corps-dune-personne-decedee/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-demarches-administratives",
+   "url": "https://wilayaoran.dz/demarches-administratives/",
+   "note": "http-error"
+  },
+  {
+   "id": "wilayaoran.dz-demande-dexhumation",
+   "url": "https://wilayaoran.dz/demande-dexhumation-en-vue-dune-re-inhumation/",
+   "note": "http-error"
+  },
+  {
+   "id": "pasteur.dz-vaccination",
+   "url": "https://www.pasteur.dz/fr/sante-publique/vaccination",
+   "note": "http-error"
+  },
+  {
+   "id": "pasteur.dz-centre-de-vaccination-2023-liste",
+   "url": "https://www.pasteur.dz/images/2023/pdf/Centre-de-Vaccination2023.pdf",
+   "note": "http-error"
+  },
+  {
+   "id": "pasteur.dz-la-tuberculose",
+   "url": "https://www.pasteur.dz/fr/fiches-maladies/580-la-tuberculose",
+   "note": "http-error"
+  },
+  {
+   "id": "pasteur.dz-centres-nationaux-de-reference",
+   "url": "https://www.pasteur.dz/fr/sante-publique/centres-nationaux-de-reference",
+   "note": "http-error"
+  },
+  {
+   "id": "pasteur.dz-nos-missions",
+   "url": "https://www.pasteur.dz/fr/presentation/notre-mission",
+   "note": "http-error"
+  },
+  {
+   "id": "pasteur.dz-annuaire-des-contacts",
+   "url": "https://www.pasteur.dz/fr/contact-institut-pasteur/annuaire-des-contacts",
+   "note": "http-error"
+  },
+  {
+   "id": "pasteur.dz-liste-des-produits",
+   "url": "https://www.pasteur.dz/fr/menu-production/liste-des-produits",
+   "note": "http-error"
+  },
+  {
+   "id": "craag.dz-enquete-macrosismique",
+   "url": "https://www.craag.dz/index.php/enquete-macrosismique/",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "cour-constitutionnelle.dz-exception-inconstitutionnalite-en-questions",
+   "url": "https://cour-constitutionnelle.dz/2022/01/08/lexception-dinconstitutionnalite-en-questions/?print=pdf",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "cour-constitutionnelle.dz-textes-applicables",
+   "url": "https://cour-constitutionnelle.dz/2022/01/08/textes-applicables/?print=pdf",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "cour-constitutionnelle.dz-accueil",
+   "url": "https://cour-constitutionnelle.dz/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "cour-constitutionnelle.dz-composition-2025",
+   "url": "https://cour-constitutionnelle.dz/wp-content/uploads/2025/09/compo_CC_FR.pdf",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "cour-constitutionnelle.dz-decisions-2025",
+   "url": "https://cour-constitutionnelle.dz/2022/01/04/decisions-annee-2025/?print=pdf",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "mdn.dz-gendarmerie-historique",
+   "url": "https://www.mdn.dz/site_cgn/sommaire/presentation/histoire/historique_fr.php",
+   "note": "ECONNRESET"
+  },
+  {
+   "id": "elhanaa.cnas.dz-home",
+   "url": "https://elhanaa.cnas.dz/",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "elhanaa.cnas.dz-inscription",
+   "url": "https://elhanaa.cnas.dz/inscription.xhtml",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "elhanaa.cnas.dz-attestation-non-affiliation",
+   "url": "https://elhanaa.cnas.dz/attestation_no_affiliation.xhtml",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "elhanaa.cnas.dz-verification-affiliation",
+   "url": "https://elhanaa.cnas.dz/affiliation.xhtml",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "teledeclaration.cnas.dz-guide-teledeclaration",
+   "url": "https://teledeclaration.cnas.dz/pdf/Guide%20TELE-DECLARATION.pdf",
+   "note": "timeout"
+  },
+  {
+   "id": "teledeclaration.cnas.dz-affiliation-volontaire-communaute-etranger",
+   "url": "https://teledeclaration.cnas.dz/el_djalya.xhtml",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "teledeclaration.cnas.dz-depliant-affiliation-volontaire",
+   "url": "https://teledeclaration.cnas.dz/pdf/DEPLIANT_AE.pdf",
+   "note": "timeout"
+  },
+  {
+   "id": "cnl.gov.dz-programmes-aide-logement",
+   "url": "https://www.cnl.gov.dz/",
+   "note": "EAI_AGAIN"
+  },
+  {
+   "id": "cnas.dz-presentation-of-cnas",
+   "url": "https://cnas.dz/en/the-presentation-of-cnas/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "cnas.dz-maternity-insurance",
+   "url": "https://cnas.dz/en/maternity-insurance/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "cnas.dz-family-allowances",
+   "url": "https://cnas.dz/en/family-allowances/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "cnas.dz-employer-obligations",
+   "url": "https://cnas.dz/en/employer/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "cnas.dz-at-mp-03-certificat-medical",
+   "url": "https://cnas.dz/wp-content/uploads/2018/02/AT-MP-03.pdf",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "cnas.dz-attending-physician-agreement",
+   "url": "https://cnas.dz/en/attending-physician-agreement/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "teledeclaration.cnas.dz-suivi-demande-communaute-etranger",
+   "url": "https://teledeclaration.cnas.dz/check-foreign-community.xhtml",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "teledeclaration.cnas.dz-verification-attestation-mise-a-jour",
+   "url": "https://teledeclaration.cnas.dz/checkMAJ.jsp",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "startup.dz-label-scale-up",
+   "url": "https://startup.dz/demander-le-label-scale-up/",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "startup.dz-renouvellement-label-incubateur",
+   "url": "https://startup.dz/renouvellement-de-label-incubateur/",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "nesda.dz-creation-extension-micro-entreprise",
+   "url": "https://www.nesda.dz/Home/Activite",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "nesda.dz-extension-activite",
+   "url": "https://www.nesda.dz/Home/NesdaExtension",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "nesda.dz-formules-financement",
+   "url": "https://www.nesda.dz/Home/Financement",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "nesda.dz-formation",
+   "url": "https://www.nesda.dz/Home/Formation",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "nesda.dz-inscription-cnrc",
+   "url": "https://www.nesda.dz/Home/InscriptionCNRC",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "sntf.dz-avantages-tarifaires",
+   "url": "https://www.sntf.dz/index.php/activites/voyageurs/avantages-tarifaires",
+   "note": "not-found-once"
+  },
+  {
+   "id": "creg.gov.dz-tari-tasa",
+   "url": "https://creg.gov.dz/ar/%d8%a7%d9%84%d8%aa%d8%b3%d8%b9%d9%8a%d8%b1%d8%a9/?lang=ar",
+   "note": "CERT_HAS_EXPIRED"
+  },
+  {
+   "id": "creg.gov.dz-taqdim-taan",
+   "url": "https://creg.gov.dz/%d8%a7%d9%84%d9%85%d8%b3%d8%aa%d9%87%d9%84%d9%83%d9%88%d9%86/%d8%a7%d9%84%d8%b7%d8%b9%d9%86/",
+   "note": "CERT_HAS_EXPIRED"
+  },
+  {
+   "id": "poste.dz-ccp-eccp",
+   "url": "https://www.poste.dz/services/particular/ccp-eccp",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "creg.gov.dz-droits-et-obligations",
+   "url": "https://creg.gov.dz/?page_id=6639",
+   "note": "CERT_HAS_EXPIRED"
+  },
+  {
+   "id": "creg.gov.dz-comment-lire-votre-facture",
+   "url": "https://creg.gov.dz/fr/consommateurs/comment-lire-votre-facture/",
+   "note": "CERT_HAS_EXPIRED"
+  },
+  {
+   "id": "creg.gov.dz-demander-une-information-faq",
+   "url": "https://creg.gov.dz/fr/consommateurs/demander-une-information/",
+   "note": "CERT_HAS_EXPIRED"
+  },
+  {
+   "id": "creg.gov.dz-state-support",
+   "url": "https://creg.gov.dz/en/consumers/state-support/",
+   "note": "CERT_HAS_EXPIRED"
+  },
+  {
+   "id": "creg.gov.dz-dangers-of-gas-leaks",
+   "url": "https://creg.gov.dz/en/dangers-of-gas-leaks/",
+   "note": "CERT_HAS_EXPIRED"
+  },
+  {
+   "id": "sntf.dz-contacts",
+   "url": "https://www.sntf.dz/index.php/contacts",
+   "note": "not-found-once"
+  },
+  {
+   "id": "sntf.dz-en-gare",
+   "url": "https://www.sntf.dz/index.php/en-gare",
+   "note": "not-found-once"
+  },
+  {
+   "id": "sntf.dz-a-bord-du-train",
+   "url": "https://www.sntf.dz/index.php/a-bord-du-train",
+   "note": "not-found-once"
+  },
+  {
+   "id": "algerietelecom.dz-idoom-adsl",
+   "url": "https://www.algerietelecom.dz/en/particuliers/idoom-adsl-prod3",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "algerietelecom.dz-espace-client",
+   "url": "https://www.algerietelecom.dz/en/particuliers/service-espace-client-prod94",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "creg.gov.dz-making-an-appeal",
+   "url": "https://creg.gov.dz/en/making-an-appeal/",
+   "note": "CERT_HAS_EXPIRED"
+  },
+  {
+   "id": "www-bank-of-algeria-dz",
+   "url": "https://www.bank-of-algeria.dz/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "algeria-cgny-org",
+   "url": "https://algeria-cgny.org/",
+   "note": "http-error"
+  },
+  {
+   "id": "www-majliselouma-dz",
+   "url": "https://www.majliselouma.dz/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "creg-gov-dz",
+   "url": "https://creg.gov.dz/",
+   "note": "CERT_HAS_EXPIRED"
+  },
+  {
+   "id": "demande12s-interieur-gov-dz",
+   "url": "http://demande12s.interieur.gov.dz/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "marw-dz",
+   "url": "https://marw.dz/",
+   "note": "http-error"
+  },
+  {
+   "id": "www-ministerecommunication-gov-dz",
+   "url": "https://www.ministerecommunication.gov.dz/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "meer-gov-dz",
+   "url": "https://meer.gov.dz/",
+   "note": "ECONNREFUSED"
+  },
+  {
+   "id": "mfdgi-gov-dz",
+   "url": "https://mfdgi.gov.dz/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-commerce-gov-dz",
+   "url": "https://www.commerce.gov.dz/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-safqatic-dz",
+   "url": "https://www.safqatic.dz/",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "www-algex-dz",
+   "url": "https://www.algex.dz/",
+   "note": "EAI_AGAIN"
+  },
+  {
+   "id": "www-mhuv-gov-dz",
+   "url": "https://www.mhuv.gov.dz/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-education-gov-dz",
+   "url": "https://www.education.gov.dz/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-onec-dz",
+   "url": "https://www.onec.dz/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-ons-dz",
+   "url": "https://www.ons.dz/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "asep-dz",
+   "url": "https://asep.dz/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "services-interieur-gov-dz-home-help",
+   "url": "https://services.interieur.gov.dz/Home/Help",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-116-itemid-256",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=116&Itemid=256",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-65-it",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=65&Itemid=257",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-20-it",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=20&Itemid=110",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-156-itemid-112",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=156&Itemid=112",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-65-it-x",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=65&Itemid=258",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-129-itemid-117",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=129&Itemid=117",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-51-itemid-118",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=51&Itemid=118",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-172-itemid-129",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=172&Itemid=129",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-58-itemid-120",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=58&Itemid=120",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-99-itemid-122",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=99&Itemid=122",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-192-itemid-121",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=192&Itemid=121",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-2-ite",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=2&Itemid=449",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-65-itemid-123",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=65&Itemid=123",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-47-itemid-182",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=47&Itemid=182",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-featured-itemid-101",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=featured&Itemid=101",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-55-itemid-196",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=55&Itemid=196",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-6-itemid-107",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=6&Itemid=107",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-7-itemid-108",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=7&Itemid=108",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-85-itemid-225",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=85&Itemid=225",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-2-ite-x",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=2&Itemid=109",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-88-itemid-230",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=88&Itemid=230",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-2-ite-x-x",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=2&Itemid=418",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-95-itemid-240",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=95&Itemid=240",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-104-itemid-246",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=104&Itemid=246",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-2-ite-x-x-x",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=2&Itemid=420",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-13-itemid-407",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=13&Itemid=407",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-135-itemid-130",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=135&Itemid=130",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-21-it",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=21&Itemid=111",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-2-ite-x-x-x-x",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=2&Itemid=422",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-2-ite-x-x-x-x-x",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=2&Itemid=423",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-110-itemid-131",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=110&Itemid=131",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-2-ite-x-x-x-x-x-x",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=2&Itemid=424",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-2-ite-x-x-x-x-x-x-x",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=2&Itemid=425",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-38-itemid-134",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=38&Itemid=134",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-2-ite-x-x-x-x-x-x-x-x",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=2&Itemid=426",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-2-ite-x-x-x-x-x-x-x-x-x",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=2&Itemid=427",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-179-itemid-126",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=179&Itemid=126",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-article-id-580-itemid-437",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=article&id=580&Itemid=437",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-2-ite-x-x-x-x-x-x-x-x-x-x",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=2&Itemid=428",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-2-ite-x-x-x-x-x-x-x-x-x-x-x",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=2&Itemid=429",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "wilaya-bouira-dz-index-php-option-com-content-view-category-layout-blog-id-2-ite-x-x-x-x-x-x-x-x-x-x-x-x",
+   "url": "https://wilaya-bouira.dz/index.php?option=com_content&view=category&layout=blog&id=2&Itemid=431",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-el-mouradia-dz-ar-algeria-texts",
+   "url": "https://www.el-mouradia.dz/ar/algeria/texts",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-el-mouradia-dz-ar-algeria-texts-statement-of-november",
+   "url": "https://www.el-mouradia.dz/ar/algeria/texts/statement-of-november",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-el-mouradia-dz-ar-president-duties",
+   "url": "https://www.el-mouradia.dz/ar/president/duties",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-el-mouradia-dz-ar-president-medals",
+   "url": "https://www.el-mouradia.dz/ar/president/medals",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-el-mouradia-dz-ar-algeria",
+   "url": "https://www.el-mouradia.dz/ar/algeria",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-el-mouradia-dz-ar-algeria-info-heritage",
+   "url": "https://www.el-mouradia.dz/ar/algeria/info/heritage",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-premier-ministre-gov-dz-fr",
+   "url": "https://www.premier-ministre.gov.dz/fr/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "www-premier-ministre-gov-dz-ar",
+   "url": "https://www.premier-ministre.gov.dz/ar/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-ar",
+   "url": "https://interieur.gov.dz/ar/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "m-moudjahidine-dz-politique-de-confidentialite",
+   "url": "https://m-moudjahidine.dz/politique-de-confidentialite/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "m-moudjahidine-dz-d8-a7-d9-84-d9-85-d8-aa-d8-ad-d9-81-d8-a7-d9-84-d9-88-d8-b7-d9",
+   "url": "https://m-moudjahidine.dz/%d8%a7%d9%84%d9%85%d8%aa%d8%ad%d9%81-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a-%d9%84%d9%84%d9%85%d8%ac%d8%a7%d9%87%d8%af/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "m-moudjahidine-dz-d8-a7-d9-84-d9-85-d8-b1-d9-83-d8-b2-d8-a7-d9-84-d9-88-d8-b7-d9",
+   "url": "https://m-moudjahidine.dz/%d8%a7%d9%84%d9%85%d8%b1%d9%83%d8%b2-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a-%d9%84%d9%84%d8%af%d8%b1%d8%a7%d8%b3%d8%a7%d8%aa-%d9%88-%d8%a7%d9%84%d8%a8%d8%ad%d8%ab-%d9%81%d9%8a-%d8%a7%d9%84%d8%ad%d8%b1/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "m-moudjahidine-dz-d8-a7-d9-84-d9-85-d8-b1-d9-83-d8-b2-d8-a7-d9-84-d9-88-d8-b7-d9-x",
+   "url": "https://m-moudjahidine.dz/%d8%a7%d9%84%d9%85%d8%b1%d9%83%d8%b2-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a-%d9%84%d9%84%d8%aa%d8%ac%d9%87%d9%8a%d8%b2-%d8%a7%d9%84%d9%85%d8%b9%d8%b7%d9%88%d8%a8%d9%8a%d9%86/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "m-moudjahidine-dz-d8-b5-d9-84-d8-a7-d8-ad-d9-8a-d8-a7-d8-aa-d9-88-d8-b2-d9-8a-d8",
+   "url": "https://m-moudjahidine.dz/%d8%b5%d9%84%d8%a7%d8%ad%d9%8a%d8%a7%d8%aa-%d9%88%d8%b2%d9%8a%d8%b1-%d8%a7%d9%84%d8%ac%d8%a7%d9%87%d8%af%d9%8a%d9%86-%d9%88-%d8%b0%d9%88%d9%8a-%d8%a7%d9%84%d8%ad%d9%82%d9%88%d9%82/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "m-moudjahidine-dz-d8-a7-d9-84-d8-b3-d9-8a-d8-b1-d8-a9-d8-a7-d9-84-d8-b0-d8-a7-d8",
+   "url": "https://m-moudjahidine.dz/%d8%a7%d9%84%d8%b3%d9%8a%d8%b1%d8%a9-%d8%a7%d9%84%d8%b0%d8%a7%d8%aa%d9%8a%d8%a9/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-mdipi-gov-dz-actualites",
+   "url": "https://www.mdipi.gov.dz/?-Actualites-",
+   "note": "ENOTFOUND"
+  },
+  {
+   "id": "www-mdipi-gov-dz-le-ministre-338",
+   "url": "https://www.mdipi.gov.dz/?Le-Ministre,338",
+   "note": "ENOTFOUND"
+  },
+  {
+   "id": "cnr-dz-organisation",
+   "url": "http://cnr.dz/organisation/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "cnr-dz-le-mot-du-directeur-general",
+   "url": "http://cnr.dz/le-mot-du-directeur-general/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "cnr-dz-chiffres-caracteristiques",
+   "url": "http://cnr.dz/chiffres-caracteristiques/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "cnr-dz-dispositions-communes",
+   "url": "http://cnr.dz/dispositions-communes/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "cnr-dz-conventions-internationales",
+   "url": "http://cnr.dz/conventions-internationales/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "msnfcf-gov-dz-administration-php",
+   "url": "https://msnfcf.gov.dz/administration.php",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "msnfcf-gov-dz-tache-php",
+   "url": "https://msnfcf.gov.dz/tache.php",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-onefd-edu-dz-affaires-educatives1-html",
+   "url": "https://www.onefd.edu.dz/affaires-educatives1.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-onefd-edu-dz-tablette-html",
+   "url": "https://www.onefd.edu.dz/tablette.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-onefd-edu-dz-affaires-educatives2-html",
+   "url": "https://www.onefd.edu.dz/affaires-educatives2.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-onefd-edu-dz-activites-onefd-html",
+   "url": "https://www.onefd.edu.dz/activites-onefd.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-onefd-edu-dz-definition-onefd-html",
+   "url": "https://www.onefd.edu.dz/definition-onefd.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-onefd-edu-dz-soutien-scolaire-index-php",
+   "url": "https://www.onefd.edu.dz/soutien-scolaire/index.php",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-onefd-edu-dz-contact-html",
+   "url": "https://www.onefd.edu.dz/contact.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-angem-dz-d8-aa-d9-82-d8-af-d9-8a-d9-85-d8-a7-d9-84-d9-88-d9-83-d8-a7-d9-84-d",
+   "url": "https://www.angem.dz/%d8%aa%d9%82%d8%af%d9%8a%d9%85-%d8%a7%d9%84%d9%88%d9%83%d8%a7%d9%84%d8%a9/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-angem-dz-d9-83-d9-84-d9-85-d8-a9-d8-a7-d9-84-d9-85-d8-af-d9-8a-d8-b1-d8-a9-d",
+   "url": "https://www.angem.dz/%d9%83%d9%84%d9%85%d8%a9-%d8%a7%d9%84%d9%85%d8%af%d9%8a%d8%b1%d8%a9-%d8%a7%d9%84%d8%b9%d8%a7%d9%85%d8%a9/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-angem-dz-d8-aa-d9-82-d8-af-d9-8a-d9-85-d8-a7-d9-84-d9-88-d9-83-d8-a7-d9-84-d-x",
+   "url": "https://www.angem.dz/%d8%aa%d9%82%d8%af%d9%8a%d9%85-%d8%a7%d9%84%d9%88%d9%83%d8%a7%d9%84%d8%a9/%d8%a7%d9%84%d9%85%d8%b1%d8%b3%d9%88%d9%85-%d8%a7%d9%84%d8%b1%d8%a6%d8%a7%d8%b3%d9%8a-%d8%b1%d9%82%d9%85-11-133/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-angem-dz-d8-aa-d9-82-d8-af-d9-8a-d9-85-d8-a7-d9-84-d9-88-d9-83-d8-a7-d9-84-d-x-x",
+   "url": "https://www.angem.dz/%d8%aa%d9%82%d8%af%d9%8a%d9%85-%d8%a7%d9%84%d9%88%d9%83%d8%a7%d9%84%d8%a9/%d8%a7%d9%84%d9%85%d8%b1%d8%b3%d9%88%d9%85-%d8%a7%d9%84%d8%aa%d9%86%d9%81%d9%8a%d8%b0%d9%8a-%d8%b1%d9%82%d9%85-04-15/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-angem-dz-d8-aa-d9-82-d8-af-d9-8a-d9-85-d8-a7-d9-84-d9-88-d9-83-d8-a7-d9-84-d-x-x-x",
+   "url": "https://www.angem.dz/%d8%aa%d9%82%d8%af%d9%8a%d9%85-%d8%a7%d9%84%d9%88%d9%83%d8%a7%d9%84%d8%a9/%d8%a7%d9%84%d9%85%d8%b1%d8%b3%d9%88%d9%85-%d8%a7%d9%84%d8%b1%d8%a6%d8%a7%d8%b3%d9%8a-%d8%b1%d9%82%d9%85-04-14/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-angem-dz-d8-a7-d9-84-d8-ae-d8-af-d9-85-d8-a7-d8-aa-d8-ba-d9-8a-d8-b1-d8-a7-d",
+   "url": "https://www.angem.dz/%d8%a7%d9%84%d8%ae%d8%af%d9%85%d8%a7%d8%aa-%d8%ba%d9%8a%d8%b1-%d8%a7%d9%84%d9%85%d8%a7%d9%84%d9%8a%d8%a9/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-angem-dz-d8-aa-d9-82-d8-af-d9-8a-d9-85-d8-a7-d9-84-d9-88-d9-83-d8-a7-d9-84-d-x-x-x-x",
+   "url": "https://www.angem.dz/%d8%aa%d9%82%d8%af%d9%8a%d9%85-%d8%a7%d9%84%d9%88%d9%83%d8%a7%d9%84%d8%a9/%d8%a7%d9%84%d9%85%d8%b1%d8%b3%d9%88%d9%85-%d8%a7%d9%84%d8%aa%d9%86%d9%81%d9%8a%d8%b0%d9%8a-%d8%b1%d9%82%d9%85-04-16/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "dual-mesrs-dz-courses-course-v1-mesrs-ehe201-2026-s1-about",
+   "url": "https://dual-mesrs.dz/courses/course-v1:mesrs+EHE201+2026_S1/about",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "ina-elections-dz-d8-a7-d9-84-d8-b3-d9-84-d8-b7-d8-a9",
+   "url": "https://ina-elections.dz/%d8%a7%d9%84%d8%b3%d9%84%d8%b7%d8%a9/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "ina-elections-dz-d8-a7-d9-84-d9-85-d8-b1-d8-a7-d8-b3-d9-8a-d9-85",
+   "url": "https://ina-elections.dz/%d8%a7%d9%84%d9%85%d8%b1%d8%a7%d8%b3%d9%8a%d9%85/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "ina-elections-dz-d9-86-d8-b4-d8-a7-d8-b7-d8-a7-d8-aa-d8-a7-d9-84-d8-b3-d9-84-d8-",
+   "url": "https://ina-elections.dz/%d9%86%d8%b4%d8%a7%d8%b7%d8%a7%d8%aa-%d8%a7%d9%84%d8%b3%d9%84%d8%b7%d8%a9-2024/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "ina-elections-dz-d9-82-d8-b1-d8-a7-d8-b1-d8-a7-d8-aa",
+   "url": "https://ina-elections.dz/%d9%82%d8%b1%d8%a7%d8%b1%d8%a7%d8%aa/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "ina-elections-dz-d9-83-d9-8a-d9-81-d8-a3-d9-86-d8-aa-d8-ae-d8-a8",
+   "url": "https://ina-elections.dz/%D9%83%D9%8A%D9%81-%D8%A3%D9%86%D8%AA%D8%AE%D8%A8/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "ina-elections-dz-d8-a7-d9-84-d9-85-d9-86-d8-b3-d9-82-d9-8a-d8-a7-d8-aa-d8-a7-d9-",
+   "url": "https://ina-elections.dz/%d8%a7%d9%84%d9%85%d9%86%d8%b3%d9%82%d9%8a%d8%a7%d8%aa-%d8%a7%d9%84%d9%88%d9%84%d8%a7%d8%a6%d9%8a%d8%a9/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "ina-elections-dz-d8-a7-d9-84-d9-82-d9-88-d8-a7-d9-86-d9-8a-d9-86-d8-a7-d9-84-d8-",
+   "url": "https://ina-elections.dz/%d8%a7%d9%84%d9%82%d9%88%d8%a7%d9%86%d9%8a%d9%86-%d8%a7%d9%84%d8%b9%d8%b6%d9%88%d9%8a%d8%a9/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-mf-gov-dz-index-php-mod-galerie",
+   "url": "http://www.mf.gov.dz/index.php?mod=galerie",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-mf-gov-dz-index-php-mod-voir-cat-cat-id-article-id-288",
+   "url": "http://www.mf.gov.dz/index.php?mod=voir_cat&cat_id=&article_id=288",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "m-moudjahidine-dz-category-d9-86-d8-b4-d8-a7-d8-b7-d8-a7-d8-aa-d8-a7-d9-84-d8-b3",
+   "url": "https://m-moudjahidine.dz/category/%d9%86%d8%b4%d8%a7%d8%b7%d8%a7%d8%aa-%d8%a7%d9%84%d8%b3%d9%8a%d8%af-%d8%a7%d9%84%d9%88%d8%b2%d9%8a%d8%b1/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "m-moudjahidine-dz-d8-a5-d8-ad-d9-8a-d8-a7-d8-a1-d8-b0-d9-83-d8-b1-d9-89-d9-85-d8",
+   "url": "https://m-moudjahidine.dz/%d8%a5%d8%ad%d9%8a%d8%a7%d8%a1-%d8%b0%d9%83%d8%b1%d9%89/%d9%85%d8%b8%d8%a7%d9%87%d8%b1%d8%a7%d8%aa-27-%d9%81%d9%8a%d9%81%d8%b1%d9%8a-1962-%d8%a8%d9%88%d8%b1%d9%82%d9%84%d8%a9-%d9%87%d8%a8%d8%a9-%d8%b4%d8%b9%d8%a8%d9%8a%d8%a9-%d8%af%d8%b9%d9%85/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "m-moudjahidine-dz-category-d9-85-d9-84-d8-aa-d9-82-d9-8a-d8-a7-d8-aa-d9-88-d9-86",
+   "url": "https://m-moudjahidine.dz/category/%d9%85%d9%84%d8%aa%d9%82%d9%8a%d8%a7%d8%aa-%d9%88-%d9%86%d8%af%d9%88%d8%a7%d8%aa-%d8%aa%d8%a7%d8%b1%d9%8a%d8%ae%d9%8a%d8%a9/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "m-moudjahidine-dz-2026-02",
+   "url": "https://m-moudjahidine.dz/2026/02/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "m-moudjahidine-dz-d9-85-d9-84-d8-aa-d9-82-d9-8a-d8-a7-d8-aa-d9-88-d9-86-d8-af-d9",
+   "url": "https://m-moudjahidine.dz/%d9%85%d9%84%d8%aa%d9%82%d9%8a%d8%a7%d8%aa-%d9%88-%d9%86%d8%af%d9%88%d8%a7%d8%aa-%d8%aa%d8%a7%d8%b1%d9%8a%d8%ae%d9%8a%d8%a9/%d9%88%d8%b2%d9%8a%d8%b1-%d8%a7%d9%84%d9%85%d8%ac%d8%a7%d9%87%d8%af%d9%8a%d9%86-%d9%88-%d8%b0%d9%88%d9%8a-%d8%a7%d9%84%d8%ad%d9%82%d9%88%d9%82-%d9%8a%d9%81%d8%aa%d8%aa%d8%ad-%d9%86%d8%af%d9%88%d8%a9/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "m-moudjahidine-dz-page-163",
+   "url": "https://m-moudjahidine.dz/page/163/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "m-moudjahidine-dz-d8-a5-d9-86-d8-b4-d8-ba-d8-a7-d9-84-d8-a7-d8-aa",
+   "url": "https://m-moudjahidine.dz/%d8%a5%d9%86%d8%b4%d8%ba%d8%a7%d9%84%d8%a7%d8%aa/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "m-moudjahidine-dz-d9-85-d9-84-d9-81-d9-80-d9-80-d9-80-d9-80-d9-80-d9-80-d9-80-d9",
+   "url": "https://m-moudjahidine.dz/%d9%85%d9%84%d9%81%d9%80%d9%80%d9%80%d9%80%d9%80%d9%80%d9%80%d9%80%d9%8a/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "m-moudjahidine-dz-d8-ae-d8-af-d9-85-d8-a7-d8-aa-d9-8a-2-d8-ae-d8-af-d9-85-d8-a7-",
+   "url": "https://m-moudjahidine.dz/%d8%ae%d8%af%d9%85%d8%a7%d8%aa%d9%8a-2/%d8%ae%d8%af%d9%85%d8%a7%d8%aa%d9%8a/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "interieur-gov-dz-2022-04-18-le-passeport-biometrique-et-electronique",
+   "url": "https://interieur.gov.dz/2022/04/18/le-passeport-biometrique-et-electronique/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2020-10-25-demande-du-certificat-de-capacite-du-permi",
+   "url": "https://interieur.gov.dz/2020/10/25/demande-du-certificat-de-capacite-du-permis-de-conduire/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-accueil-fr-la-carte-nationale-didentite",
+   "url": "https://interieur.gov.dz/accueil_fr/la-carte-nationale-didentite/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-accueil-fr-carte-dimmatriculation-des-vehicules",
+   "url": "https://interieur.gov.dz/accueil_fr/carte-dimmatriculation-des-vehicules/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-accueil-fr-permis-de-conduire",
+   "url": "https://interieur.gov.dz/accueil_fr/permis-de-conduire/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2025-03-16-9e58f2",
+   "url": "https://interieur.gov.dz/2025/03/16/%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D8%A5%D9%82%D8%A7%D9%85%D8%A9-%D9%88%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D8%A5%D9%82%D8%A7%D9%85%D8%A9/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-accueil-fr-passeport-biometrique",
+   "url": "https://interieur.gov.dz/accueil_fr/passeport-biometrique/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-accueil-fr-passeport-durgence",
+   "url": "https://interieur.gov.dz/accueil_fr/passeport-durgence/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2023-12-12-procedure-de-creation-dassociation",
+   "url": "https://interieur.gov.dz/2023/12/12/procedure-de-creation-dassociation/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2015-03-20-9c5840",
+   "url": "https://interieur.gov.dz/2015/03/20/%D9%84%D9%85%D8%AD%D8%A9-%D8%B9%D9%86-%D8%A7%D9%84%D8%B4%D8%A8%D8%A7%D9%83-%D8%A7%D9%84%D8%A7%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A-%D9%84%D9%84%D9%88%D8%AB%D8%A7%D8%A6%D9%82-%D8%A7%D9%84%D9%85/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "mjustice-dz-fr-annonce-dans-le-cadre-de-lamelioration-du-service-publi",
+   "url": "https://www.mjustice.dz/fr/annonce-dans-le-cadre-de-lamelioration-du-service-public-et-du-rapprochement-de-la-justice-du-citoyen-le-ministere-de-la-justice-porte-a-la-connaissance-de-tous-les-citoyens-et-citoyennes-souhait/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mjustice-dz-ar",
+   "url": "https://www.mjustice.dz/ar/%D8%AC%D8%AF%D9%8A%D8%AF-%D8%A5%D8%B7%D9%84%D8%A7%D9%82-%D8%AE%D8%AF%D9%85%D8%A9-%D8%B7%D9%84%D8%A8-%D9%88%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%A7%D9%84%D9%86%D8%B3%D8%AE%D8%A9-%D8%A7%D9%84/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mjustice-dz-fr-lancement-du-guichet-electronique-national-destine-a-pe",
+   "url": "https://www.mjustice.dz/fr/lancement-du-guichet-electronique-national-destine-a-permettre-la-consultation-du-cours-des-affaires-et-des-dispositifs-des-jugements-ainsi-que-le-retrait-des-copies-simples-de-jugements-et-arrets/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mjustice-dz-fr-nouveau-lancement-officiel-du-service-de-demande-et-de-",
+   "url": "https://www.mjustice.dz/fr/nouveau-lancement-officiel-du-service-de-demande-et-de-retrait-a-distance-de-la-version-electronique-du-casier-judiciaire-bulletin-n-3-a-partir-du-lundi-15-fevrier-2021/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-professionnels-nouveau-contribuable-fr-creation-dentre",
+   "url": "https://www.mfdgi.gov.dz/fr/professionnels/nouveau-contribuable-fr/creation-dentreprise",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-professionnels-services-pro-regime-forfaitaire-unique-",
+   "url": "https://mfdgi.gov.dz/fr/professionnels/services-pro/regime-forfaitaire-unique/ifu",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mjustice-dz-ar-4d7eae",
+   "url": "https://www.mjustice.dz/ar/%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%A3%D8%B9%D9%85%D8%A7%D9%84-%D8%A7%D9%84%D9%88%D9%84%D8%A7%D8%A6%D9%8A%D8%A9-%D9%88-%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%B1%D9%81/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "interieur-gov-dz-2025-03-17-2-275edf",
+   "url": "https://interieur.gov.dz/2025/03/17/%D8%AC%D9%88%D8%A7%D8%B2-%D8%A7%D9%84%D8%B3%D9%81%D8%B1-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A-2/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2025-03-17-passeport-national",
+   "url": "https://interieur.gov.dz/2025/03/17/passeport-national/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2025-03-17-c7f40f",
+   "url": "https://interieur.gov.dz/2025/03/17/%D8%AA%D8%B1%D9%82%D9%8A%D9%85-%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%A8%D8%A7%D8%AA/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-professionnels-nouveau-contribuable-fr-ouvrir-dossier-",
+   "url": "https://www.mfdgi.gov.dz/fr/professionnels/nouveau-contribuable-fr/ouvrir-dossier-fiscal",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "interieur-gov-dz-2025-03-17-b3ad32",
+   "url": "https://interieur.gov.dz/2025/03/17/%D8%B1%D8%AE%D8%B5-%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D9%82%D8%A9/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2025-03-17-permis-de-conduire",
+   "url": "https://interieur.gov.dz/2025/03/17/permis-de-conduire/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2024-02-29-carte-de-resident-etranger",
+   "url": "https://interieur.gov.dz/2024/02/29/carte-de-resident-etranger/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2024-02-29-3-06f7e4",
+   "url": "https://interieur.gov.dz/2024/02/29/%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D8%AA%D8%B9%D8%B1%D9%8A%D9%81-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A%D8%A9-3/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2024-02-29-prolongation-de-visa-ou-de-sejour-sur-le-t",
+   "url": "https://interieur.gov.dz/2024/02/29/prolongation-de-visa-ou-de-sejour-sur-le-territoire-national/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2025-03-17-carte-dimmatriculation-des-vehicules",
+   "url": "https://interieur.gov.dz/2025/03/17/carte-dimmatriculation-des-vehicules/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2024-02-29-etat-civil",
+   "url": "https://interieur.gov.dz/2024/02/29/etat-civil/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2024-02-29-carte-nationale-didentite-2",
+   "url": "https://interieur.gov.dz/2024/02/29/carte-nationale-didentite-2/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2023-11-19-passeport-durgence",
+   "url": "https://interieur.gov.dz/2023/11/19/passeport-durgence/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2024-03-17-documents-de-residence",
+   "url": "https://interieur.gov.dz/2024/03/17/documents-de-residence/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2023-11-19-certificat-dhebergement",
+   "url": "https://interieur.gov.dz/2023/11/19/certificat-dhebergement/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2023-10-19-la-carte-nationale-didentite-3",
+   "url": "https://interieur.gov.dz/2023/10/19/la-carte-nationale-didentite-3/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2024-02-29-9aa05d",
+   "url": "https://interieur.gov.dz/2024/02/29/%D8%A7%D9%84%D8%AD%D8%A7%D9%84%D8%A9-%D8%A7%D9%84%D9%85%D8%AF%D9%86%D9%8A%D8%A9/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2024-02-29-carte-professionnelle-carte-de-commercant-",
+   "url": "https://interieur.gov.dz/2024/02/29/carte-professionnelle-carte-de-commercant-etranger/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2023-12-10-correction-des-actes-detat-civil",
+   "url": "https://interieur.gov.dz/2023/12/10/correction-des-actes-detat-civil/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2020-10-24-demande-de-certificat-de-naissance-12s-au-",
+   "url": "https://interieur.gov.dz/2020/10/24/demande-de-certificat-de-naissance-12s-au-profit-des-membres-de-la-communaute-a-letranger/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2023-12-13-36cdb9",
+   "url": "https://interieur.gov.dz/2023/12/13/%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D9%85%D9%8A%D9%84%D8%A7%D8%AF/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2023-12-13-acte-de-naissance",
+   "url": "https://interieur.gov.dz/2023/12/13/acte-de-naissance/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-professionnels-services-pro-regime-simplifie-le-regime",
+   "url": "https://mfdgi.gov.dz/fr/professionnels/services-pro/regime-simplifie/le-regime-simplifie",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-particuliers-vignette-sur-les-vehicules-automobiles",
+   "url": "https://mfdgi.gov.dz/fr/particuliers/vignette-sur-les-vehicules-automobiles",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-professionnels-faq-professionnels",
+   "url": "https://mfdgi.gov.dz/fr/professionnels/faq-professionnels",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "interieur-gov-dz-2023-12-11-e4447f",
+   "url": "https://interieur.gov.dz/2023/12/11/%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D9%88%D9%81%D8%A7%D8%A9/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-particuliers-irg-revenu-foncier-provenant-des-propriet",
+   "url": "https://www.mfdgi.gov.dz/fr/particuliers/irg-revenu-foncier-provenant-des-proprietes-baties-et-non-baties-louees",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-particuliers-irg-traitements-et-salaires",
+   "url": "https://www.mfdgi.gov.dz/fr/particuliers/irg-traitements-et-salaires",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-particuliers-fiscalite-ordinaire",
+   "url": "https://mfdgi.gov.dz/fr/particuliers/fiscalite-ordinaire",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-professionnels-avantages-investissement-com-regularisa",
+   "url": "https://www.mfdgi.gov.dz/fr/professionnels/avantages-investissement/com-regularisation-fiscale-volontaire-fr",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-professionnels-demarches-fiscales",
+   "url": "https://www.mfdgi.gov.dz/fr/professionnels/demarches-fiscales",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-a-propos-actu-fr-nouveau-service-numerique-de-paiement",
+   "url": "https://www.mfdgi.gov.dz/fr/a-propos/actu-fr/nouveau-service-numerique-de-paiement-en-ligne-de-la-taxe-sur-les-titres-de-transport-bq",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-about-us-ar-actu-ar-prorogation-des-declarations-annuelle",
+   "url": "https://www.mfdgi.gov.dz/about-us-ar/actu-ar/prorogation-des-declarations-annuelles-2025",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-a-propos-actu-fr-vignettes-auto-2026-fr",
+   "url": "https://www.mfdgi.gov.dz/fr/a-propos/actu-fr/vignettes-auto-2026-fr",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-about-us-ar-actu-ar-facilitation-autoentrepreneur-ar",
+   "url": "https://www.mfdgi.gov.dz/about-us-ar/actu-ar/facilitation-autoentrepreneur-ar",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "cnrcinfo-cnrc-dz-creation-dentreprise-personne-physique",
+   "url": "https://cnrcinfo.cnrc.dz/creation-dentreprise-personne-physique/",
+   "note": "http-error"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-services-num-professionnels-services-de-declaration-et",
+   "url": "https://www.mfdgi.gov.dz/fr/services-num/professionnels-services-de-declaration-et-de-paiement-en-ligne",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "cnrcinfo-cnrc-dz-le-numero-didentification-fiscale-nif",
+   "url": "https://cnrcinfo.cnrc.dz/le-numero-didentification-fiscale-nif/",
+   "note": "http-error"
+  },
+  {
+   "id": "cnrcinfo-cnrc-dz-societe-a-responsabilite-limitee-sarl",
+   "url": "https://cnrcinfo.cnrc.dz/societe-a-responsabilite-limitee-sarl/",
+   "note": "http-error"
+  },
+  {
+   "id": "cnrcinfo-cnrc-dz-acces-aux-formalites",
+   "url": "https://cnrcinfo.cnrc.dz/acces-aux-formalites/",
+   "note": "http-error"
+  },
+  {
+   "id": "cnrcinfo-cnrc-dz-regime-des-non-salaries",
+   "url": "https://cnrcinfo.cnrc.dz/regime-des-non-salaries/",
+   "note": "http-error"
+  },
+  {
+   "id": "mfdgi-gov-dz-about-us-ar-actu-ar-maintenance-nifenligne-ar",
+   "url": "https://mfdgi.gov.dz/about-us-ar/actu-ar/maintenance-nifenligne-ar",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "sidjilcom-cnrc-dz-web-cnrc-reservation-denomination",
+   "url": "https://sidjilcom.cnrc.dz/web/cnrc/reservation-denomination",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "cnrcinfo-cnrc-dz-entreprise-unipersonnelle-a-presentabilite-limitee-eu",
+   "url": "https://cnrcinfo.cnrc.dz/entreprise-unipersonnelle-a-presentabilite-limitee-eurl-pp/",
+   "note": "http-error"
+  },
+  {
+   "id": "sidjilcom-cnrc-dz-fr-guide-des-formalites1",
+   "url": "https://sidjilcom.cnrc.dz/fr/guide-des-formalites1",
+   "note": "not-found-once"
+  },
+  {
+   "id": "sidjilcom-cnrc-dz-web-cnrc-dossier-a-fournir1",
+   "url": "https://sidjilcom.cnrc.dz/web/cnrc/dossier-a-fournir1",
+   "note": "timeout"
+  },
+  {
+   "id": "sidjilcom-cnrc-dz-fr-services-offerts",
+   "url": "https://sidjilcom.cnrc.dz/fr/services-offerts",
+   "note": "not-found-once"
+  },
+  {
+   "id": "ade-dz-reseau-agences-clientele-de-lade",
+   "url": "https://ade.dz/reseau-agences-clientele-de-lade",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "ade-dz-missions",
+   "url": "https://ade.dz/missions",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "sidjilcom-cnrc-dz-fr-tarifs",
+   "url": "https://sidjilcom.cnrc.dz/fr/tarifs",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "interieur-gov-dz-2017-01-02-8556ec",
+   "url": "https://interieur.gov.dz/2017/01/02/%D9%84%D9%85%D8%AD%D8%A9-%D8%B9%D9%86-%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D8%AA%D8%B9%D8%B1%D9%8A%D9%81-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A%D8%A9-%D8%A7%D9%84%D8%A8%D9%8A%D9%88%D9%85%D8%AA/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2023-12-08-demande-de-permis-dinhumation-des-defunts-",
+   "url": "https://interieur.gov.dz/2023/12/08/demande-de-permis-dinhumation-des-defunts-algeriens-2/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2025-01-15-ce2694",
+   "url": "https://interieur.gov.dz/2025/01/15/%D8%B7%D9%84%D8%A8-%D8%B3%D9%83%D9%86-%D8%B1%D9%8A%D9%81%D9%8A/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "cnrcinfo-cnrc-dz-societe-par-actions-spa",
+   "url": "https://cnrcinfo.cnrc.dz/societe-par-actions-spa/",
+   "note": "http-error"
+  },
+  {
+   "id": "interieur-gov-dz-2017-01-02-f88bac",
+   "url": "https://interieur.gov.dz/2017/01/02/%D9%84%D9%85%D8%AD%D8%A9-%D8%B9%D9%86-%D8%B1%D8%AE%D8%B5%D8%A9-%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D8%A7%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A9-%D8%A7%D9%84%D8%A8/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2020-10-25-lecture-automatique-de-la-carte-didentite-",
+   "url": "https://interieur.gov.dz/2020/10/25/lecture-automatique-de-la-carte-didentite-nationale-electronique-et-biometrique/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "cnrcinfo-cnrc-dz-les-formes-juridiques",
+   "url": "https://cnrcinfo.cnrc.dz/les-formes-juridiques/",
+   "note": "http-error"
+  },
+  {
+   "id": "cnrcinfo-cnrc-dz-societe-en-nom-collectif-snc",
+   "url": "https://cnrcinfo.cnrc.dz/societe-en-nom-collectif-snc/",
+   "note": "http-error"
+  },
+  {
+   "id": "cnrcinfo-cnrc-dz-ar",
+   "url": "https://cnrcinfo.cnrc.dz/ar/%D8%B1%D9%82%D9%85-%D8%A7%D9%84%D8%AA%D8%B9%D8%B1%D9%8A%D9%81-%D8%A7%D9%84%D8%B6%D8%B1%D9%8A%D8%A8%D9%8A/",
+   "note": "http-error"
+  },
+  {
+   "id": "cnrcinfo-cnrc-dz-numero-didentification-fiscale-nif",
+   "url": "https://cnrcinfo.cnrc.dz/numero-didentification-fiscale-nif/",
+   "note": "http-error"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-professionnels-services-pro-regime-reel-ibs",
+   "url": "https://mfdgi.gov.dz/fr/professionnels/services-pro/regime-reel/ibs",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-a-propos-actu-fr-assainissement-des-dettes-fiscales-fr",
+   "url": "https://www.mfdgi.gov.dz/fr/a-propos/actu-fr/assainissement-des-dettes-fiscales-fr",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-professionnels-services-pro-regime-reel-la-taxe-sur-la",
+   "url": "https://www.mfdgi.gov.dz/fr/professionnels/services-pro/regime-reel/la-taxe-sur-la-valeur-ajoutee",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-particuliers-irg-plus-values-de-cession-a-titre-onereu",
+   "url": "https://mfdgi.gov.dz/fr/particuliers/irg-plus-values-de-cession-a-titre-onereux-des-immeubles-batis-ou-non-batis",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mfdgi-gov-dz-fr-professionnels-droits-et-garanties-droits-et-obligatio",
+   "url": "https://www.mfdgi.gov.dz/fr/professionnels/droits-et-garanties/droits-et-obligations-lies-au-contentieux-fiscal",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mjustice-dz-fr-au-niveau-des-tribunaux-2-2-2-2",
+   "url": "https://www.mjustice.dz/fr/au-niveau-des-tribunaux-2-2-2-2/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mjustice-dz-fr-extraire-des-documents",
+   "url": "https://www.mjustice.dz/fr/extraire-des-documents/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mjustice-dz-fr-au-niveau-des-representations-judiciaires-2-2",
+   "url": "https://www.mjustice.dz/fr/au-niveau-des-representations-judiciaires-2-2/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mjustice-dz-fr-au-niveau-du-ministere-2-2-2",
+   "url": "https://www.mjustice.dz/fr/au-niveau-du-ministere-2-2-2/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mjustice-dz-ar-c73922",
+   "url": "https://www.mjustice.dz/ar/%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%A7%D9%84%D9%88%D8%AB%D8%A7%D8%A6%D9%82/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mjustice-dz-ar-2-2-2-2",
+   "url": "https://www.mjustice.dz/ar/%D8%B9%D9%84%D9%89-%D9%85%D8%B3%D8%AA%D9%88%D9%89-%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%83%D9%85-2-2-2-2/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mjustice-dz-fr-au-niveau-des-cours-2-2-2-2",
+   "url": "https://www.mjustice.dz/fr/au-niveau-des-cours-2-2-2-2/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mjustice-dz-ar-2-2-2",
+   "url": "https://www.mjustice.dz/ar/%D8%B9%D9%84%D9%89-%D9%85%D8%B3%D8%AA%D9%88%D9%89-%D8%A7%D9%84%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-2-2-2/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "casnos-com-dz-affiliation",
+   "url": "https://casnos.com.dz/affiliation/",
+   "note": "ENOTFOUND"
+  },
+  {
+   "id": "mjustice-dz-ar-2-2-2-8c6f79",
+   "url": "https://www.mjustice.dz/ar/%D8%B9%D9%84%D9%89-%D9%85%D8%B3%D8%AA%D9%88%D9%89-%D8%A7%D9%84%D9%85%D8%AC%D8%A7%D9%84%D8%B3-%D8%A7%D9%84%D9%82%D8%B6%D8%A7%D8%A6%D9%8A%D8%A9-2-2-2/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mjustice-dz-fr-huissier-de-justice-2",
+   "url": "https://www.mjustice.dz/fr/huissier-de-justice-2/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "mjustice-dz-ar-2-2-2-94613b",
+   "url": "https://www.mjustice.dz/ar/%d8%b9%d9%84%d9%89-%d9%85%d8%b3%d8%aa%d9%88%d9%89-%d8%a7%d9%84%d9%85%d9%85%d8%ab%d9%84%d9%8a%d8%a7%d8%aa-%d8%a7%d9%84%d8%af%d8%a8%d9%84%d9%88%d9%85%d8%a7%d8%b3%d9%8a%d8%a9-2-2-2/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "casnos-com-dz-niveaux-de-prestations",
+   "url": "https://casnos.com.dz/niveaux-de-prestations/",
+   "note": "ENOTFOUND"
+  },
+  {
+   "id": "casnos-com-dz-cotisations",
+   "url": "https://casnos.com.dz/cotisations/",
+   "note": "ENOTFOUND"
+  },
+  {
+   "id": "bank-of-algeria-dz-document-explicatif-de-linstruction-n05-2025-du-17-",
+   "url": "https://www.bank-of-algeria.dz/document-explicatif-de-linstruction-n05-2025-du-17-juillet-2025-relative-au-droit-de-change-pour-voyage-a-letranger/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "bank-of-algeria-dz-communique-de-la-banque-dalgerie-relatif-au-droit-d",
+   "url": "https://www.bank-of-algeria.dz/communique-de-la-banque-dalgerie-relatif-au-droit-de-change-pour-voyage-a-letranger/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "bank-of-algeria-dz-echanger-un-billet-usage",
+   "url": "https://www.bank-of-algeria.dz/echanger-un-billet-usage/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "bank-of-algeria-dz-comptes-devises-instruction",
+   "url": "https://www.bank-of-algeria.dz/comptes-devises-instruction/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "bank-of-algeria-dz-cheques-sans-provision-instruction",
+   "url": "https://www.bank-of-algeria.dz/cheques-sans-provision-instruction/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2024-02-29-aa7e1b",
+   "url": "https://interieur.gov.dz/2024/02/29/%D8%AA%D9%85%D8%AF%D9%8A%D8%AF-%D8%A7%D9%84%D8%AA%D8%A3%D8%B4%D9%8A%D8%B1%D8%A9-%D8%A3%D9%88-%D8%A7%D9%84%D8%A5%D9%82%D8%A7%D9%85%D8%A9-%D9%81%D9%88%D9%82-%D8%A7%D9%84%D8%AA%D8%B1%D8%A7%D8%A8-%D8%A7/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2023-11-19-87c666",
+   "url": "https://interieur.gov.dz/2023/11/19/%D8%AC%D9%88%D8%A7%D8%B2-%D8%A7%D9%84%D8%B3%D9%81%D8%B1-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D8%AC%D8%A7%D9%84%D9%8A/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2024-03-17-91dcc9",
+   "url": "https://interieur.gov.dz/2024/03/17/%D9%88%D8%AB%D8%A7%D8%A6%D9%82-%D8%A7%D9%84%D8%A5%D9%82%D8%A7%D9%85%D8%A9/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2023-12-10-45856c",
+   "url": "https://interieur.gov.dz/2023/12/10/%D8%AA%D8%B5%D8%AD%D9%8A%D8%AD-%D8%B9%D9%82%D9%88%D8%AF-%D8%A7%D9%84%D8%AD%D8%A7%D9%84%D8%A9-%D8%A7%D9%84%D9%85%D8%AF%D9%86%D9%8A%D8%A9/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2020-10-24-12-196bb3",
+   "url": "https://interieur.gov.dz/2020/10/24/%D8%B7%D9%84%D8%A8-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D9%85%D9%8A%D9%84%D8%A7%D8%AF-12%D8%AE-%D9%84%D9%81%D8%A7%D8%A6%D8%AF%D8%A9-%D8%A7%D9%81%D8%B1%D8%A7%D8%AF-%D8%A7%D9%84%D8%AC%D8%A7%D9%84%D9%8A%D8%A9/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2024-02-29-46ec48",
+   "url": "https://interieur.gov.dz/2024/02/29/%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D9%85%D9%82%D9%8A%D9%85-%D8%A7%D9%84%D8%A3%D8%AC%D9%86%D8%A8%D9%8A/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2024-02-29-94f5ce",
+   "url": "https://interieur.gov.dz/2024/02/29/%D8%A7%D9%84%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D9%85%D9%87%D9%86%D9%8A%D8%A9-%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D8%AA%D8%A7%D8%AC%D8%B1-%D8%A7%D9%84%D8%A3%D8%AC%D9%86%D8%A8%D9%8A/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2020-10-25-be4b2b",
+   "url": "https://interieur.gov.dz/2020/10/25/%D8%B7%D9%84%D8%A8-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D9%83%D9%81%D8%A7%D8%A1%D8%A9-%D9%84%D8%B1%D8%AE%D8%B5%D8%A9-%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D9%82%D8%A9/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2023-10-19-demande-de-transfert-de-corps-dune-personn",
+   "url": "https://interieur.gov.dz/2023/10/19/demande-de-transfert-de-corps-dune-personne-decedee/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "interieur-gov-dz-2023-12-18-fabrication-et-installation-des-plaques-di",
+   "url": "https://interieur.gov.dz/2023/12/18/fabrication-et-installation-des-plaques-dimmatriculation/",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "sante-gov-dz-contacts-msprh-html",
+   "url": "https://www.sante.gov.dz/contacts-msprh.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "bac-onec-dz-conditions-php",
+   "url": "https://bac.onec.dz/conditions.php",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-visas-visa-transit",
+   "url": "https://consulat-nantes-algerie.fr/visas/visa-transit/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-les-principales-missions-dun-consulat-passeport",
+   "url": "https://consulat-nantes-algerie.fr/les-principales-missions-dun-consulat/passeport/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-3492-declaration-de-perte-vol-ou-deterioration-de-doc",
+   "url": "https://consulat-nantes-algerie.fr/3492/declaration-de-perte-vol-ou-deterioration-de-documents-algeriens/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-visas-visa-travail",
+   "url": "https://consulat-nantes-algerie.fr/visas/visa-travail/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-3527-transcription-de-naissance",
+   "url": "https://consulat-nantes-algerie.fr/3527/transcription-de-naissance/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-visa-de-presse",
+   "url": "https://consulat-nantes-algerie.fr/visa-de-presse/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-tourisme",
+   "url": "https://consulat-nantes-algerie.fr/tourisme/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-monographie-institutions-de-letat",
+   "url": "https://consulat-nantes-algerie.fr/monographie-institutions-de-letat/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-economie",
+   "url": "https://consulat-nantes-algerie.fr/economie/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-les-principales-missions-dun-consulat-certificat-chan",
+   "url": "https://consulat-nantes-algerie.fr/les-principales-missions-dun-consulat/certificat-changement-residence-ccr/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-9583-9583",
+   "url": "https://consulat-nantes-algerie.fr/9583/9583/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-histoire-culture-et-patrimoine",
+   "url": "https://consulat-nantes-algerie.fr/histoire-culture-et-patrimoine/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-12958-d8-a7-d8-ad-d9-8a-d8-a7-d8-a1-d8-a7-d9-84-d8-b0",
+   "url": "https://consulat-nantes-algerie.fr/12958/%d8%a7%d8%ad%d9%8a%d8%a7%d8%a1-%d8%a7%d9%84%d8%b0%d9%83%d8%b1%d9%89-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a%d8%a9-%d9%88%d8%a7%d9%84%d8%b3%d8%a8%d8%b9%d9%8a%d9%86-%d9%84%d8%a7%d9%86%d8%af%d9%84%d8%a7/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-13012-d8-a7-d9-81-d8-aa-d8-aa-d8-a7-d8-ad-d8-a7-d9-84",
+   "url": "https://consulat-nantes-algerie.fr/13012/%d8%a7%d9%81%d8%aa%d8%aa%d8%a7%d8%ad-%d8%a7%d9%84%d8%ac%d9%84%d8%b3%d8%a7%d8%aa-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a%d8%a9-%d9%84%d9%84%d8%b0%d8%a7%d9%83%d8%b1%d8%a9-%d9%88%d8%a7%d9%84%d8%aa%d8%a7/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-etat-civil-divorceexequatur",
+   "url": "https://consulat-nantes-algerie.fr/etat-civil/divorceexequatur/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-12966-permanence-consulaire-a-angers-ce-dimanche-25-o",
+   "url": "https://consulat-nantes-algerie.fr/12966/permanence-consulaire-a-angers-ce-dimanche-25-octobre-2026/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-etat-civil-certificat-celibat-mariage-remariage",
+   "url": "https://consulat-nantes-algerie.fr/etat-civil/certificat-celibat-mariage-remariage/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-etat-civil-attestation-nationalite-algerienne",
+   "url": "https://consulat-nantes-algerie.fr/etat-civil/attestation-nationalite-algerienne/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-legalisation-documents-divers",
+   "url": "https://consulat-nantes-algerie.fr/legalisation-documents-divers/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-12898-ministere-des-affaires-etrangeres-consular-podc",
+   "url": "https://consulat-nantes-algerie.fr/12898/ministere-des-affaires-etrangeres-consular-podcast/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-documents-juridiques",
+   "url": "https://consulat-nantes-algerie.fr/documents-juridiques/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-documents-juridiques-certificat-capacite-permis-condu",
+   "url": "https://consulat-nantes-algerie.fr/documents-juridiques/certificat-capacite-permis-conduire/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-etat-civil-mentions-marginales-les-actes-detat-civil-",
+   "url": "https://consulat-nantes-algerie.fr/etat-civil/mentions-marginales-les-actes-detat-civil-ressortissants-nes-en-algerie/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-etat-civil-certificat-consentement-au-mariage",
+   "url": "https://consulat-nantes-algerie.fr/etat-civil/certificat-consentement-au-mariage/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-12892-m-attaf-recoit-lambassadeure-du-royaume-des-pay",
+   "url": "https://consulat-nantes-algerie.fr/12892/m-attaf-recoit-lambassadeure-du-royaume-des-pays-bas/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-transcription-des-actes-de-letat-civil",
+   "url": "https://consulat-nantes-algerie.fr/transcription-des-actes-de-letat-civil/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-conseils-assistance-sociale",
+   "url": "https://consulat-nantes-algerie.fr/conseils-assistance-sociale/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-etat-civil-rectification-des-actes-detat-civil-transc",
+   "url": "https://consulat-nantes-algerie.fr/etat-civil/rectification-des-actes-detat-civil-transcrits-aupres-des-services-consulaires-algeriens/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-service-national",
+   "url": "https://consulat-nantes-algerie.fr/service-national/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-3579-autorisation-de-representant-legal",
+   "url": "https://consulat-nantes-algerie.fr/3579/autorisation-de-representant-legal/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-legalisation-documents-divers-autorisation-voyage-pat",
+   "url": "https://consulat-nantes-algerie.fr/legalisation-documents-divers/autorisation-voyage-paternelle/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-documents-juridiques-casier-judiciaire",
+   "url": "https://consulat-nantes-algerie.fr/documents-juridiques/casier-judiciaire/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-recueil-legal-denfants-kafala",
+   "url": "https://consulat-nantes-algerie.fr/recueil-legal-denfants-kafala/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-autorisation-transfert-corps",
+   "url": "https://consulat-nantes-algerie.fr/autorisation-transfert-corps/",
+   "note": "http-error"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-documents-juridiques-laisser-passer-consulaire",
+   "url": "https://consulat-nantes-algerie.fr/documents-juridiques/laisser-passer-consulaire/",
+   "note": "http-error"
+  },
+  {
+   "id": "algerian-consulate-org-uk-index-php-51-economy",
+   "url": "https://algerian-consulate.org.uk/index.php/51-economy",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "consulat-nantes-algerie-fr-succession",
+   "url": "https://consulat-nantes-algerie.fr/succession/",
+   "note": "http-error"
+  },
+  {
+   "id": "algerian-consulate-org-uk-civil-status-mariage-divorce",
+   "url": "https://algerian-consulate.org.uk/civil-status/mariage-divorce",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-consulare-registration-non-registered-citiz",
+   "url": "https://algerian-consulate.org.uk/consulaire/consulare-registration/non-registered-citizens",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-consulare-registration-transfer-of-registra",
+   "url": "https://algerian-consulate.org.uk/consulaire/consulare-registration/transfer-of-registration-file",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-civil-status-death-transfer-of-corpse",
+   "url": "https://algerian-consulate.org.uk/civil-status/death-transfer-of-corpse",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-consulare-registration-first-registration",
+   "url": "https://algerian-consulate.org.uk/consulaire/consulare-registration/first-registration",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-passport-how-to-obtain-a-biometric-passport",
+   "url": "https://algerian-consulate.org.uk/consulaire/passport/how-to-obtain-a-biometric-passport",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-visas-visa-to-algeria",
+   "url": "https://algerian-consulate.org.uk/visas/visa-to-algeria",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-contact-us-about-the-consulate",
+   "url": "https://algerian-consulate.org.uk/contact-us/about-the-consulate",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-index-php-50-tourism-and-culture",
+   "url": "https://algerian-consulate.org.uk/index.php/50-tourism-and-culture",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-consulare-registration-registration-renewal",
+   "url": "https://algerian-consulate.org.uk/consulaire/consulare-registration/registration-renewal",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-passport-tracking-biometric-card",
+   "url": "https://algerian-consulate.org.uk/consulaire/passport/tracking-biometric-card",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-index-php-49-useful-links",
+   "url": "https://algerian-consulate.org.uk/index.php/49-useful-links",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-social-legal-affairs-child-kafala",
+   "url": "https://algerian-consulate.org.uk/consulaire/social-legal-affairs/child-kafala",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-social-legal-affairs-criminal-record-casier",
+   "url": "https://algerian-consulate.org.uk/consulaire/social-legal-affairs/criminal-record-casier-judiciaire",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-contact-us-opening-hours-holidays",
+   "url": "https://algerian-consulate.org.uk/contact-us/opening-hours-holidays",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-social-legal-affairs-travel-document-laisse",
+   "url": "https://algerian-consulate.org.uk/consulaire/social-legal-affairs/travel-document-laissez-passer",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-45-online-application-for-the-special-birth-certificat",
+   "url": "https://algerian-consulate.org.uk/45-online-application-for-the-special-birth-certificate-12s",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-component-content-article-2-uncategorised-21-biometric",
+   "url": "https://algerian-consulate.org.uk/component/content/article/2-uncategorised/21-biometric-passport?Itemid=136",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-others-services-parental-authorisation-for-",
+   "url": "https://algerian-consulate.org.uk/consulaire/others-services/parental-authorisation-for-travel",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-2-uncategorised-169-renewall-biometric-passport",
+   "url": "https://algerian-consulate.org.uk/2-uncategorised/169-renewall-biometric-passport",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-index-php-48-photo-gallery",
+   "url": "https://algerian-consulate.org.uk/index.php/48-photo-gallery",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-others-services-power-of-attorney-procurati",
+   "url": "https://algerian-consulate.org.uk/consulaire/others-services/power-of-attorney-procuration",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-others-services-legalisation-of-commercial-",
+   "url": "https://algerian-consulate.org.uk/consulaire/others-services/legalisation-of-commercial-documents",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-elections",
+   "url": "https://algerian-consulate.org.uk/consulaire/elections",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-others-services-driving-qualification-certi",
+   "url": "https://algerian-consulate.org.uk/consulaire/others-services/driving-qualification-certificate",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-transfer-of-properties",
+   "url": "https://algerian-consulate.org.uk/consulaire/transfer-of-properties",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "www-algerian-consulate-org-uk-index-php-option-com-quix-view-page-id-97",
+   "url": "https://www.algerian-consulate.org.uk/index.php?option=com_quix&view=page&id=97",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "www-algerian-consulate-org-uk-index-php-option-com-quix-view-page-id-94",
+   "url": "https://www.algerian-consulate.org.uk/index.php?option=com_quix&view=page&id=94",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-consulaire-consular-services-fees",
+   "url": "https://algerian-consulate.org.uk/consulaire/consular-services-fees",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "www-algerian-consulate-org-uk-index-php-option-com-quix-view-page-id-71",
+   "url": "https://www.algerian-consulate.org.uk/index.php?option=com_quix&view=page&id=71",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-civil-status-12s",
+   "url": "https://algerian-consulate.org.uk/civil-status/12s",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "algerian-consulate-org-uk-civil-status-b-i-r-t-h",
+   "url": "https://algerian-consulate.org.uk/civil-status/b-i-r-t-h",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "www-algerian-consulate-org-uk-index-php-option-com-quix-view-page-id-98",
+   "url": "https://www.algerian-consulate.org.uk/index.php?option=com_quix&view=page&id=98",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "www-algerian-consulate-org-uk-index-php-option-com-quix-view-page-id-91",
+   "url": "https://www.algerian-consulate.org.uk/index.php?option=com_quix&view=page&id=91",
+   "note": "blocked-or-empty"
+  },
+  {
+   "id": "www-consulatalgeriemontreal-com-v1-0-index-html",
+   "url": "http://www.consulatalgeriemontreal.com/v1.0/index.html",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "www-consulatalgeriemontreal-com-v1-0-services-aux-algeriens-caissederetraite-htm",
+   "url": "https://www.consulatalgeriemontreal.com/v1.0/services_aux_algeriens/Caissederetraite.html",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "www-consulatalgeriemontreal-com-v1-0-services-aux-etrangers-index-html",
+   "url": "http://www.consulatalgeriemontreal.com/v1.0/services_aux_etrangers/index.html",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "www-wilayadeblida-dz-daira-apc-d-bld-html",
+   "url": "http://www.wilayadeblida.dz/daira-apc/D_BLD.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-wilayadeblida-dz",
+   "url": "http://www.wilayadeblida.dz/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-wilayadeblida-dz-daira-apc-d-bouinan-html",
+   "url": "http://www.wilayadeblida.dz/daira-apc/D_Bouinan.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-wilayadeblida-dz-daira-apc-d-elaf-html",
+   "url": "http://www.wilayadeblida.dz/daira-apc/D_ELAF.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-wilayadeblida-dz-daira-apc-d-meftah-html",
+   "url": "http://www.wilayadeblida.dz/daira-apc/D_MEFTAH.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-wilayadeblida-dz-daira-apc-d-larbaa-html",
+   "url": "http://www.wilayadeblida.dz/daira-apc/D_LARBAA.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-wilayadeblida-dz-daira-apc-d-oyaich-html",
+   "url": "http://www.wilayadeblida.dz/daira-apc/D_OYAICH.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-wilayadeblida-dz-daira-apc-d-oea-html",
+   "url": "http://www.wilayadeblida.dz/daira-apc/D_OEA.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-wilayadeblida-dz-daira-apc-d-bfk-html",
+   "url": "http://www.wilayadeblida.dz/daira-apc/D_BFK.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-wilayadeblida-dz-daira-apc-d-mouzaia-html",
+   "url": "http://www.wilayadeblida.dz/daira-apc/D_MOUZAIA.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-wilayadeblida-dz-daira-apc-d-bougara-html",
+   "url": "http://www.wilayadeblida.dz/daira-apc/D_Bougara.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-wilayadeblida-dz-acceuil-appeloffr-html",
+   "url": "http://www.wilayadeblida.dz/acceuil/appeloffr.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-wilayadeblida-dz-acceuil-projetw-html",
+   "url": "http://www.wilayadeblida.dz/acceuil/projetw.html",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-wilayasetif-dz-category-actualites-visites-et-sorties-sur-le-terrain",
+   "url": "http://www.wilayasetif.dz/category/actualites/visites-et-sorties-sur-le-terrain/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "www-wilayasetif-dz-2016-10-d8-a7-d9-84-d9-88-d8-a7-d9-84-d9-8a-d9-8a-d8-aa-d9-81",
+   "url": "http://www.wilayasetif.dz/2016/10/%d8%a7%d9%84%d9%88%d8%a7%d9%84%d9%8a-%d9%8a%d8%aa%d9%81%d9%82%d8%af-%d8%a9-%d9%85%d8%b4%d8%a7%d8%b1%d9%8a%d8%b9-%d8%a7%d9%84%d8%a3%d8%b4%d8%ba%d8%a7%d9%84-%d8%a7%d9%84%d8%b9%d9%85%d9%88%d9%85%d9%8a/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "pdf-demande12s-interieur-gov-dz",
+   "url": "https://demande12s.interieur.gov.dz/Ar/default.aspx",
+   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "id": "pdf-etatcivil-interieur-gov-dz-actenaissance",
+   "url": "https://etatcivil.interieur.gov.dz/ActeNaissance/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "pdf-tabioucom-mf-gov-dz-acheter",
+   "url": "https://tabioucom.mf.gov.dz/acheter",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "pdf-progres-mesrs-dz-webetu-login",
+   "url": "https://progres.mesrs.dz/webetu/login.xhtml",
+   "note": "UND_ERR_SOCKET"
+  },
+  {
+   "id": "pdf-bac-onec-dz-results-2026",
+   "url": "https://bac.onec.dz/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "pdf-bem-onec-dz-results-2026",
+   "url": "https://bem.onec.dz/",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "id": "pdf-minha-anem-dz-pre-inscription",
+   "url": "https://minha.anem.dz/pre_inscription",
+   "note": "UND_ERR_CONNECT_TIMEOUT"
+  }
+ ],
+ "baseline": 731,
+ "unchanged": 0,
+ "discovered": 0
+}
