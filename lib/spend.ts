@@ -220,8 +220,56 @@ export function overBudget(env: Record<string, string | undefined> = process.env
   return total() >= num(env.AI_DAILY_BUDGET_USD, 5);
 }
 
+/**
+ * Input tokens to reserve for an uploaded file, instead of the model's whole context: a PDF page costs about
+ * 1.5–3k tokens of text plus an image, an image at most ~1.6k. A PDF whose pages can't be counted is assumed to
+ * have the most pages allowed. The real usage settles the hold afterwards.
+ */
+export function fileTokenBound(kind: "pdf" | "image", pages: number, maxPages: number): number {
+  if (kind === "image") return 5_000;
+  return (Math.min(pages > 0 ? pages : maxPages, maxPages) * 5_000) + 2_000;
+}
+
+const slots = new Map<string, number>();
+/**
+ * At most `limit` paid requests of one kind running at once per visitor (shared across servers through Redis,
+ * with a 3-minute safety expiry). Returns a release function, or null when the visitor is at the limit.
+ */
+export async function acquireSlot(kind: string, ip: string, limit: number): Promise<(() => Promise<void>) | null> {
+  const key = `aa:inflight:${kind}:${hashIp(ip)}`;
+  const kv = sharedKv();
+  if (kv) {
+    const r = await kv.pipeline([["INCR", key], ["EXPIRE", key, 180]]);
+    const n = Number(r?.[0]);
+    if (!Number.isFinite(n)) return null;
+    let released = false;
+    const release = async () => {
+      if (released) return;
+      released = true;
+      await kv.pipeline([["DECR", key]]);
+    };
+    if (n > limit) {
+      await release();
+      return null;
+    }
+    return release;
+  }
+  const n = slots.get(key) ?? 0;
+  if (n >= limit) return null;
+  slots.set(key, n + 1);
+  let released = false;
+  return async () => {
+    if (released) return;
+    released = true;
+    const left = (slots.get(key) ?? 1) - 1;
+    if (left > 0) slots.set(key, left);
+    else slots.delete(key);
+  };
+}
+
 /** For tests. */
 export function resetSpend() {
+  slots.clear();
   day = "";
   spent = 0;
   held = 0;

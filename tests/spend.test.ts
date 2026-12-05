@@ -122,3 +122,26 @@ describe("abuse hardening", () => {
     expect(p).toContain("2 < 3"); // ordinary text keeps its signs
   });
 });
+
+describe("translate reservations and concurrency", () => {
+  it("reserves by pages, not the model's whole context, so ten PDFs fit a $5 day", async () => {
+    const { fileTokenBound, costUsd } = await import("@/lib/spend");
+    expect(fileTokenBound("pdf", 3, 10)).toBe(17_000);
+    expect(fileTokenBound("pdf", 0, 10)).toBe(52_000);
+    expect(fileTokenBound("image", 0, 10)).toBe(5_000);
+    const hold = costUsd("claude-haiku-5-5", { input_tokens: fileTokenBound("pdf", 0, 10), output_tokens: 1800 });
+    expect(hold * 10).toBeLessThan(0.1);
+  });
+
+  it("lets one visitor run at most two at once", async () => {
+    const { acquireSlot, resetSpend } = await import("@/lib/spend");
+    resetSpend();
+    const a = await acquireSlot("translate", "1.2.3.4", 2);
+    const b = await acquireSlot("translate", "1.2.3.4", 2);
+    expect(a && b).toBeTruthy();
+    expect(await acquireSlot("translate", "1.2.3.4", 2)).toBeNull();
+    expect(await acquireSlot("translate", "5.6.7.8", 2)).not.toBeNull();
+    await a!();
+    expect(await acquireSlot("translate", "1.2.3.4", 2)).not.toBeNull();
+  });
+});

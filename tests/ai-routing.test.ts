@@ -174,6 +174,7 @@ describe("rejected uploads don't eat the daily budget", () => {
     const translate = await import("@/app/api/translate/route");
     stream.mockImplementation(rejecting(500));
     await (await translate.POST(upload())).text();
-    expect(spentToday()).toBeGreaterThan(0.4);
+    // The whole hold (sized by the upload, not the model context) stays charged.
+    expect(spentToday()).toBeGreaterThan(0.001);
   });
 });

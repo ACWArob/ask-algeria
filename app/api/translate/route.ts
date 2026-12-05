@@ -7,7 +7,7 @@ import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { translateSystemPrompt } from "@/lib/prompts";
 import { anthropic } from "@/lib/llm";
 import { mockTranslation, streamText } from "@/lib/mock";
-import { allowAi, pdfAllowed, reserveAiCall, textTokenBound, unbilledRejection, type Usage } from "@/lib/spend";
+import { acquireSlot, allowAi, fileTokenBound, pdfAllowed, pdfPageCount, reserveAiCall, textTokenBound, unbilledRejection, type Usage } from "@/lib/spend";
 import { untag } from "@/lib/prompts";
 import { noteAiError, noteAiOk } from "@/lib/health";
 import { count } from "@/lib/metrics";
@@ -42,10 +42,12 @@ export async function POST(req: Request) {
 
   const content: Anthropic.ContentBlockParam[] = [];
   const hasFile = file instanceof File && file.size > 0;
+  let fileInfo: { kind: "pdf" | "image"; pages: number } | null = null;
   if (hasFile) {
     if (file.size > LIMITS.uploadMaxBytes) return NextResponse.json({ error: "too_large" }, { status: 413 });
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (file.type === "application/pdf" && !pdfAllowed(bytes, MAX_PDF_PAGES)) return NextResponse.json({ error: "too_many_pages" }, { status: 413 });
+    fileInfo = file.type === "application/pdf" ? { kind: "pdf", pages: pdfPageCount(bytes) } : { kind: "image", pages: 0 };
     const data = Buffer.from(bytes).toString("base64");
     if (file.type === "application/pdf") {
       content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data } });
@@ -71,9 +73,17 @@ export async function POST(req: Request) {
 
   const system = translateSystemPrompt(target, mode);
   // Binary documents and images can expand during decoding. Reserve against Haiku/Sonnet's 1M-token context.
-  const inputLimit = hasFile ? 1_000_000 : textTokenBound(system, rawText + instruction);
+  // Reserve by what was sent (pages, image), not the model's whole context: ten PDFs used to hold the day's budget.
+  const fileBound = fileInfo ? fileTokenBound(fileInfo.kind, fileInfo.pages, MAX_PDF_PAGES) : 0;
+  const inputLimit = textTokenBound(system, rawText + instruction) + fileBound;
+  // At most two translations running at once per visitor.
+  const release = await acquireSlot("translate", clientIp(req.headers), Number(process.env.TRANSLATE_CONCURRENCY_PER_IP) || 2);
+  if (!release) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   const ticket = await reserveAiCall(MODELS.answer, inputLimit, LIMITS.translateMaxTokens);
-  if (!ticket.ok) return NextResponse.json({ error: "paused" }, { status: 429 });
+  if (!ticket.ok) {
+    await release();
+    return NextResponse.json({ error: "paused" }, { status: 429 });
+  }
 
   const enc = new TextEncoder();
   const out = new ReadableStream<Uint8Array>({
@@ -110,6 +120,7 @@ export async function POST(req: Request) {
         controller.enqueue(enc.encode("\n\n\u0000ERROR"));
       } finally {
         await ticket.finish(usage);
+        await release().catch(() => undefined);
         controller.close();
       }
     },
