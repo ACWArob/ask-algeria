@@ -194,12 +194,12 @@ export const AskClient = forwardRef<
 
   /** Free results from official pages into turn `id` (no AI call). */
   const runSearch = useCallback(
-    async (id: number, text: string, ac: AbortController, context = "") => {
+    async (id: number, text: string, ac: AbortController, context = "", previous = "") => {
       try {
         const res = await fetch("/api/search", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: text, lang: locale, context, where: whereRef.current }),
+          body: JSON.stringify({ question: text, lang: locale, context, previous, where: whereRef.current }),
           signal: ac.signal,
         });
         if (res.status === 401) {
@@ -236,15 +236,15 @@ export const AskClient = forwardRef<
       setNotice(removed > 0 ? fmt(t.redacted, { n: removed }) : null);
       setQ("");
 
-      // The opening question gets free results from official pages; follow-ups (and chips) get a written answer.
-      const kind: Turn["kind"] = opts.ai || turnsRef.current.length > 0 ? "ai" : "search";
+      // Typed questions use free search. The written-answer button and AI clarification can request Claude.
+      const kind: Turn["kind"] = opts.ai ? "ai" : "search";
       const prev = contextOf(turnsRef.current);
       const prevAnswer = (turnsRef.current.at(-1)?.answer ?? "").slice(0, 700);
       const ac = abortCurrent();
       const id = nextId.current++;
       setTurns((ts) => [...ts, { id, kind, question: text, meta: null, answer: "", status: "loading", error: null, feedback: null }]);
       requestAnimationFrame(() => lastTurnRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
-      if (kind === "search") await runSearch(id, text, ac);
+      if (kind === "search") await runSearch(id, text, ac, "", prev);
       else await runAI(id, text, prev, prevAnswer, ac);
     },
     [t, runAI, runSearch, abortCurrent],
@@ -256,7 +256,8 @@ export const AskClient = forwardRef<
       const place = turn.place ? `${turn.place} ${chip}` : chip;
       const ac = abortCurrent(turn.id);
       patch(turn.id, { place, status: "loading", error: null, results: null });
-      void runSearch(turn.id, turn.question, ac, place);
+      const idx = turnsRef.current.findIndex((x) => x.id === turn.id);
+      void runSearch(turn.id, turn.question, ac, place, contextOf(turnsRef.current, idx));
     },
     [runSearch, abortCurrent],
   );
@@ -269,7 +270,8 @@ export const AskClient = forwardRef<
       const prev = [contextOf(turnsRef.current, idx), turn.place ?? ""].filter(Boolean).join(" | ");
       const ac = abortCurrent(turn.id);
       patch(turn.id, { kind: "ai", status: "loading", error: null });
-      void runAI(turn.id, turn.question, prev, "", ac);
+      const prevAnswer = (turnsRef.current[idx - 1]?.answer ?? "").slice(0, 700);
+      void runAI(turn.id, turn.question, prev, prevAnswer, ac);
     },
     [runAI, abortCurrent],
   );
@@ -445,7 +447,7 @@ export const AskClient = forwardRef<
             dict={dict}
             locale={locale}
             onFeedback={(r, reason, comment) => sendFeedback(turn, r, reason, comment)}
-            onChip={i === turns.length - 1 ? (c) => void ask(c, { ai: true }) : undefined}
+            onChip={i === turns.length - 1 ? (c) => void ask(c, { ai: Boolean(turn.meta?.chips?.length) }) : undefined}
             onWriteAnswer={() => writeAnswer(turn)}
             onPlace={(c) => refine(turn, c)}
           />

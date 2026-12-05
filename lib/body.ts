@@ -12,7 +12,10 @@ export async function readText(req: Request, max: number): Promise<string> {
   return text;
 }
 export async function readJson<T = unknown>(req: Request, max: number): Promise<T> {
-  return JSON.parse(await readText(req, max)) as T;
+  const v: unknown = JSON.parse(await readText(req, max));
+  // Every route expects an object; `null`, arrays and plain values would crash on `body.question`.
+  if (typeof v !== "object" || v === null || Array.isArray(v)) throw new SyntaxError("JSON body must be an object");
+  return v as T;
 }
 
 /** The error response for a body that couldn't be read. */

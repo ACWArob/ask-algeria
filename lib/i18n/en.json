@@ -212,7 +212,7 @@
         "body": [
           "We regularly read official Algerian government websites, mostly .gov.dz and .dz domains, including the PDF guides and forms they publish.",
           "When you ask a question, the system searches that collection in French, Arabic and English and picks the most relevant passages.",
-          "Your first answer is free search: the matching lines of those pages, quoted with their source. If you ask for a written answer, an AI model writes it using only those passages, and every fact links to the page it came from.",
+          "Search is free and shows matching lines from those pages with their sources. If you ask for a written answer, an AI model writes it using only those passages, and every fact links to the page it came from.",
           "If the official pages we have don't cover your question, the answer says so and points you to the most relevant official site."
         ]
       },

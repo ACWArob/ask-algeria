@@ -16,6 +16,17 @@ describe("request body size", () => {
     vi.unstubAllEnvs();
   });
 
+  it("search and written answers answer 400, not a crash, when the body is JSON but not an object", async () => {
+    vi.stubEnv("MOCK_LLM", "1");
+    const search = await import("@/app/api/search/route");
+    const ask = await import("@/app/api/ask/route");
+    for (const body of ["null", "[1,2]", "42", '"text"', "true"]) {
+      expect((await search.POST(req("http://x/api/search", body))).status, body).toBe(400);
+      expect((await ask.POST(req("http://x/api/ask", body))).status, body).toBe(400);
+    }
+    vi.unstubAllEnvs();
+  });
+
   it("feedback refuses an oversized body", async () => {
     const fb = await import("@/app/api/feedback/route");
     vi.spyOn(console, "log").mockImplementation(() => {});

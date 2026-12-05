@@ -26,6 +26,28 @@ describe("instant search (no AI)", () => {
     expect(text).not.toMatch(/consulate|abroad|London|Washington/i);
   });
 
+  it("uses the latest service and office for a contextual follow-up without AI", () => {
+    const earlier = "How do I get an AADL apartment? | How do I renew my passport in Algiers?";
+    const r = instantSearch("What about a minor?", "en", undefined, "", null, earlier);
+    expect(r.office?.place).toBe("Alger");
+    expect(r.guides[0]?.slug).toBe("passport");
+    expect(r.quick?.sections.flatMap((section) => section.points.map((point) => point.text)).join(" ")).toMatch(/minor|child/i);
+    expect(r.quick?.sources.length).toBeGreaterThan(0);
+  });
+
+  it("keeps a new service independent of the previous question", () => {
+    const r = instantSearch("What about CNAS registration?", "en", undefined, "", null, "How do I renew my passport in Lyon?");
+    expect(r.guides[0]?.slug).toBe("cnas");
+    expect(r.office?.place).not.toBe("Lyon");
+  });
+
+  it("prioritizes passport pages when newborn describes the applicant", () => {
+    const r = instantSearch("passport for newborn baby", "en");
+    expect(r.pages.slice(0, 3).some((page) => /passport|passeport|mineur|minor|جواز/i.test(`${page.title} ${page.url}`))).toBe(true);
+    const birth = instantSearch("register birth of my newborn in London", "en");
+    expect(birth.pages.slice(0, 3).some((page) => /birth|naissance/i.test(`${page.title} ${page.url}`))).toBe(true);
+  });
+
   it("returns the guide and official pages for a passport question, without wilaya pages for someone abroad", () => {
     const r = instantSearch("I live in Lyon, how do I renew my passport?", "en");
     expect(r.guides.map((g) => g.slug)).toContain("passport");

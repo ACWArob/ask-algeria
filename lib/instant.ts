@@ -12,6 +12,7 @@ import sourcesJson from "@/data/sources.json";
 import { resolveWhere, whereCountry, type Where } from "@/lib/where";
 import { askCity, askCountry } from "@/lib/clarify";
 import { localHours } from "@/lib/mission-i18n";
+import { previousSearchSubject } from "@/lib/followups";
 
 /** The "Another country / city" chips: free search can't use them (the AI answer handles that case). */
 const ANOTHER = /another|autre|آخر|أخرى/i;
@@ -102,13 +103,22 @@ function localPlace(post: PostHint, locale: Locale): string {
   return post.place;
 }
 
-export function instantSearch(question: string, locale: Locale, headers?: Headers, context = "", where: Where | null = null): InstantResult {
-  const topics = questionTopics(`${context} ${question}`);
+export function instantSearch(
+  question: string,
+  locale: Locale,
+  headers?: Headers,
+  context = "",
+  where: Where | null = null,
+  previous = "",
+): InstantResult {
+  const subject = previousSearchSubject(question, previous);
+  const searchText = subject ? `${question} ${subject}` : question;
+  const topics = questionTopics(`${context} ${searchText}`);
   // A place named in the question wins over the saved "where do you live?", which wins over the connection.
   const askedCountry = detectMultiPostCountry(question);
   const saved = askedCountry ? null : where;
-  const stated = detectPost(question) ?? resolveWhere(saved) ?? detectPost(context);
-  const namedCountry = askedCountry ?? detectMultiPostCountry(context) ?? whereCountry(saved);
+  const stated = detectPost(question) ?? resolveWhere(saved) ?? detectPost(context) ?? (askedCountry ? null : detectPost(subject));
+  const namedCountry = askedCountry ?? detectMultiPostCountry(context) ?? whereCountry(saved) ?? detectMultiPostCountry(subject);
   const geo = stated || namedCountry || !headers || !locationDependent(topics, question) ? null : postFromGeo(readGeo(headers));
   const post: PostHint | null = stated ?? geo;
   const country = post ? null : namedCountry;
@@ -119,9 +129,9 @@ export function instantSearch(question: string, locale: Locale, headers?: Header
   const otherMissions = otherMissionHosts(post?.domains ?? null, Boolean(post?.inAlgeria), country ?? namedCountry);
   const excludeDomains = [...otherMissions, ...(abroad ? WILAYA_PORTALS : [])];
   // Synonyms across en/fr/ar/Darija (lib/synonyms), so the page's language doesn't have to match the question's.
-  const exp = expandQuery(question);
-  const queries = [...new Set([question, exp.query, ...glossaryQueries(`${context} ${question}`)].filter(Boolean))];
-  if (post && !post.inAlgeria) queries.push(`${question} ${post.place}`);
+  const exp = expandQuery(searchText);
+  const queries = [...new Set([searchText, exp.query, ...glossaryQueries(`${context} ${searchText}`)].filter(Boolean))];
+  if (post && !post.inAlgeria) queries.push(`${searchText} ${post.place}`);
   const hits = searchChunks(queries, 12, { boostDomains: post?.domains ?? [], topics, excludeDomains, groups: exp.groups, conceptCount: exp.conceptCount, minCoverage: 0.4 });
 
   const corpus = corpusById();
@@ -137,13 +147,13 @@ export function instantSearch(question: string, locale: Locale, headers?: Header
     seen.add(h.docId);
     const rec = corpus.get(h.docId);
     // Off-topic pages that only share a word like "renew" are left out (the question names a subject, they don't).
-    if (!coversTopic(question, h.title, rec?.text ?? h.text)) continue;
+    if (!coversTopic(searchText, h.title, rec?.text ?? h.text)) continue;
     if (rec) quickPages.push({ title: h.title, url: h.url, domain: h.domain.replace(/^www\./, ""), text: rec.text, office: officeHosts.has(h.domain.replace(/^www\./, "")) });
     pages.push({
       title: h.title,
       url: h.url,
       domain: h.domain.replace(/^www\./, ""),
-      snippet: snippet(h.text, `${question} ${queries.slice(1).join(" ")}`),
+      snippet: snippet(h.text, `${searchText} ${queries.slice(1).join(" ")}`),
       ...(rec?.extraction === "archived" ? { archived: rec.fetched || "" } : {}),
     });
     if (pages.length >= 6) break;
@@ -161,14 +171,14 @@ export function instantSearch(question: string, locale: Locale, headers?: Header
   // for residents and for Algerians abroad on one page, in two languages).
   const gslug0 = guides[0]?.slug;
   const guideForAlgeria = Boolean(post?.inAlgeria && gslug0 && GUIDES[gslug0].sections.some((x) => /in-algeria/.test(x.id)));
-  const officePages = guideForAlgeria ? [] : quickPages.filter((p) => p.office && pageOnTopic(question, p));
+  const officePages = guideForAlgeria ? [] : quickPages.filter((p) => p.office && pageOnTopic(searchText, p));
   // The office's own facts in another language than the reader's: kept in case the guide has nothing for them.
   let officeFallback: InstantQuick | undefined;
   if (officePages.length) {
     // The question's own words first; a question in another language than the pages (Arabic question, English
     // consulate pages) also tries the cross-language synonyms (lib/synonyms), so the office's facts are still found.
-    const direct = quickAnswer(question, officePages, 6);
-    const qa = direct && direct.facts.length >= 2 ? direct : quickAnswer(`${question} ${exp.query}`, officePages, 6) ?? direct;
+    const direct = quickAnswer(searchText, officePages, 6);
+    const qa = direct && direct.facts.length >= 2 ? direct : quickAnswer(`${searchText} ${exp.query}`, officePages, 6) ?? direct;
     // Facts in another script than the reader's (French page, Arabic reader) lose to a guide in their language.
     const arabicShare = qa ? (qa.facts.map((f) => f.text).join(" ").match(/[\u0600-\u06FF]/g) ?? []).length / Math.max(1, qa.facts.map((f) => f.text).join(" ").length) : 0;
     // English readers: French page text (most official pages) also loses to a guide in English; the office's own
@@ -214,7 +224,7 @@ export function instantSearch(question: string, locale: Locale, headers?: Header
     // Same inside Algeria: another wilaya's portal (Oran's page for someone in Algiers) is not quoted.
     const notMine = post ? (post.inAlgeria ? new Set(WILAYA_PORTALS) : allMissionHosts()) : null;
     const fallbackPages = notMine ? quickPages.filter((p) => p.office || !notMine.has(p.domain)) : quickPages;
-    const qa = quickAnswer(question, fallbackPages);
+    const qa = quickAnswer(searchText, fallbackPages);
     if (qa) quick = { from: "pages", sections: [{ points: qa.facts.map((f) => ({ text: f.text, sources: [f.source] })) }], sources: qa.sources };
   }
 

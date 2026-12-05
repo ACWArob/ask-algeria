@@ -153,3 +153,7 @@ npm run index && npm test && npm run build
 ```
 Pages are stored under their official URL as live pages. Existing corpus records with the same URL are kept, so remove an archived duplicate first if the live copy should win.
 </details>
+
+## Security check
+
+`npm run security` scans git history and committed files for leaked API keys (Gitleaks, values redacted) and runs `npm audit` on production packages. Needs `brew install gitleaks`. Run it before every push, since this repo is public.

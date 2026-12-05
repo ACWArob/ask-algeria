@@ -3,10 +3,10 @@
  * quotas and the answer cache are shared by every serverless instance instead of each keeping its own.
  *
  * Configured by UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN, or the Vercel KV / Marketplace names
- * KV_REST_API_URL + KV_REST_API_TOKEN. Not configured → sharedKv() is null and everything stays in memory.
+ * KV_REST_API_URL + KV_REST_API_TOKEN. Not configured → sharedKv() is null. Hosted and public deployments then pause paid AI calls.
  *
  * Fail-safe: every call has a short timeout (KV_TIMEOUT_MS, default 300 ms) and never throws. A failure (timeout,
- * network, HTTP or command error) returns { ok: false } / null and callers use their in-memory logic; after a
+ * network, HTTP or command error) returns { ok: false } / null and each caller handles the failure; after a
  * failure the store is skipped for 15 s so a dead store doesn't add the timeout to every request.
  */
 
@@ -73,7 +73,7 @@ export class Kv {
     } catch (err) {
       this.downUntil = this.now() + SKIP_AFTER_FAILURE_MS;
       const why = ac.signal.aborted ? `timeout after ${limit} ms` : err instanceof Error ? err.message : String(err);
-      console.warn(`[kv] shared store unavailable (${why}); using in-memory counters for ${SKIP_AFTER_FAILURE_MS / 1000}s`);
+      console.warn(`[kv] shared store unavailable (${why}); skipping store calls for ${SKIP_AFTER_FAILURE_MS / 1000}s`);
       return null;
     } finally {
       clearTimeout(timer);

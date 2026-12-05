@@ -1,17 +1,14 @@
 /**
  * Spending guard for Claude calls. Three layers, all free to run:
  *   1. Kill switch: AI_DISABLED=1 → no model calls at all (free search, guides and cached answers keep working).
- *   2. Daily budget: AI_DAILY_BUDGET_USD (default $5) of estimated spend per UTC day (all instances with a shared store, else per instance), computed
- *      from the real token usage the API returns. Over it → AI pauses until midnight UTC.
- *   3. Per-visitor daily quotas: AI_DAILY_PER_IP (default 40 written answers) and TRANSLATE_DAILY_PER_IP (default 10).
- * Counters live in memory (per serverless instance). When a shared store is configured (lib/kv.ts, Upstash Redis),
- * the daily total and the per-visitor counts are also kept there, so the budget and quotas hold across instances;
- * if the store can't be reached, the in-memory counters decide (still limited, never unlimited). The hard ceiling is
- * the monthly spend limit set on the API workspace in the Claude Console (see docs/cost.md). Prices are per million
- * tokens (MTok).
+ *   2. Daily budget: reserve room for each call before it starts, then settle with provider usage.
+ *   3. Per-visitor daily quotas for written answers and document translations.
+ * Hosted and public deployments require shared Redis for paid calls. Local development can use memory.
+ * The provider workspace's own billing limit remains the final ceiling (see docs/cost.md).
  */
 import { createHmac } from "node:crypto";
 import { sharedKv } from "@/lib/kv";
+import { isPublic } from "@/lib/site";
 
 type Price = { in: number; out: number; inLong?: number; outLong?: number };
 const PRICES: Record<string, Price> = {
@@ -45,15 +42,39 @@ const today = (now: number) => new Date(now).toISOString().slice(0, 10);
 let day = "";
 /** This instance's spend today (always counted, also when a shared store is used). */
 let spent = 0;
+let held = 0;
 /** Last known all-instances total for `day` from the shared store (0 without one). */
 let shared = 0;
 const perIp = new Map<string, number>();
-/** Shared-store writes still in flight (recordSpend doesn't wait for them). */
-const pending = new Set<Promise<void>>();
-
 /** Shared keys live two days, so a day's key is still there just after midnight UTC and then disappears. */
 const KEY_TTL_S = 2 * 24 * 60 * 60;
 const spendKey = (d: string) => `aa:spend:${d}`;
+const holdKey = (d: string) => `aa:held:${d}`;
+
+// Keep settled spend and active holds separate. Both transitions are atomic across app instances.
+const SPEND_RESERVATION = `
+local hold = tonumber(ARGV[1])
+local ttl = tonumber(ARGV[3])
+if ARGV[4] then
+  local total = redis.call("INCRBYFLOAT", KEYS[1], ARGV[4])
+  redis.call("EXPIRE", KEYS[1], ttl)
+  redis.call("INCRBYFLOAT", KEYS[2], -hold)
+  redis.call("EXPIRE", KEYS[2], ttl)
+  return total
+end
+local spent = tonumber(redis.call("GET", KEYS[1]) or "0")
+local held = tonumber(redis.call("GET", KEYS[2]) or "0")
+if math.floor((spent + held + hold) * 1e8 + 0.5) > tonumber(ARGV[2]) then
+  return 0
+end
+redis.call("INCRBYFLOAT", KEYS[2], ARGV[1])
+redis.call("EXPIRE", KEYS[2], ttl)
+return 1
+`;
+
+function needsSharedStore(env: Record<string, string | undefined>): boolean {
+  return Boolean(env.VERCEL || env.NETLIFY || isPublic(env));
+}
 /**
  * Visitor IPs are hashed with a secret before they go to the shared store: a plain hash of an IPv4 address can be
  * reversed by trying all 4 billion of them. The key is AUTH_SECRET (or SITE_PASSWORD, or IP_HASH_SECRET).
@@ -67,38 +88,13 @@ function roll(now: number) {
   if (d !== day) {
     day = d;
     spent = 0;
+    held = 0;
     shared = 0;
     perIp.clear();
   }
 }
 
 const total = () => Math.max(spent, shared);
-
-/**
- * Add the cost of one finished call (any model) to today's total. Returns the call's cost. Synchronous: the
- * shared-store update (one INCRBYFLOAT + EXPIRE request) runs in the background; await spendSettled() before the
- * response ends so it isn't cut off.
- */
-export function recordSpend(model: string, usage: Usage | null | undefined, now = Date.now()): number {
-  roll(now);
-  const c = costUsd(model, usage);
-  spent += c;
-  const kv = sharedKv();
-  if (kv && c > 0) {
-    const d = day;
-    const p: Promise<void> = kv.incrByFloatEx(spendKey(d), c, KEY_TTL_S).then((r) => {
-      if (r.ok && d === day) shared = Math.max(shared, r.value);
-    });
-    pending.add(p);
-    void p.finally(() => pending.delete(p));
-  }
-  return c;
-}
-
-/** Resolves once recordSpend's shared-store writes are done (each is bounded by the store timeout; never rejects). */
-export async function spendSettled(): Promise<void> {
-  await Promise.all([...pending]);
-}
 
 export function spentToday(now = Date.now()): number {
   roll(now);
@@ -107,12 +103,7 @@ export function spentToday(now = Date.now()): number {
 
 export type Block = "disabled" | "budget" | "quota";
 
-/**
- * May this visitor trigger a model call now? Counts the call against their daily quota when allowed.
- * `kind` keeps written answers and document translations on separate quotas.
- * With a shared store: one request (GET today's total + INCR/EXPIRE the visitor's count); if the store fails, the
- * in-memory counters decide. Already blocked in memory → blocked without asking the store.
- */
+/** Admit a visitor request and count it once, even when it leads to several provider calls. */
 export async function allowAi(
   ip: string,
   kind: "ask" | "translate",
@@ -133,26 +124,22 @@ export async function allowAi(
 
   let count = n + 1;
   const kv = sharedKv();
+  if (!kv && needsSharedStore(env)) return { ok: false, reason: "disabled" };
   if (kv) {
     const asked = day;
     const qk = quotaKey(kind, asked, ip);
     const r = await kv.pipeline([["GET", spendKey(asked)], ["INCR", qk], ["EXPIRE", qk, KEY_TTL_S]]);
-    if (r) {
-      const all = Number(r[0] ?? 0);
-      // Midnight UTC may have passed during the call: never carry yesterday's total into today.
-      if (Number.isFinite(all) && asked === day) shared = Math.max(shared, all);
-      const global = Number(r[1]);
-      if (Number.isFinite(global)) count = Math.max(count, global);
-      if (total() >= budget) {
-        console.warn(`[spend] daily budget reached: $${total().toFixed(4)} (all instances)`);
-        return { ok: false, reason: "budget" };
-      }
-      if (count > limit) {
-        perIp.set(key, limit); // later requests from this visitor are refused without a store call
-        return { ok: false, reason: "quota" };
-      }
+    if (!r || r[1] === null || !Number.isFinite(Number(r[1]))) return { ok: false, reason: "disabled" };
+    const all = Number(r[0] ?? 0);
+    if (Number.isFinite(all) && asked === day) shared = Math.max(shared, all);
+    if (total() >= budget) return { ok: false, reason: "budget" };
+    count = Math.max(count, Number(r[1]));
+    if (asked !== day) return count > limit ? { ok: false, reason: "quota" } : { ok: true };
+    if (count > limit) {
+      perIp.set(key, limit);
+      return { ok: false, reason: "quota" };
     }
-    // r === null: store unreachable → the in-memory count below decides (limited, never unlimited).
+    count = Math.max(count, perIp.get(key) ?? 0);
   }
   if (perIp.size > 50_000) {
     // Bound memory under a flood of addresses: drop the oldest entries only, never everyone's count.
@@ -166,10 +153,58 @@ export async function allowAi(
   return { ok: true };
 }
 
-/**
- * True once today's estimated spend has reached the budget (checked again before retry attempts). Uses the last
- * total seen from the shared store (from allowAi / recordSpend), so it costs no store command.
- */
+/** Text input bound in UTF-8 bytes plus room for the provider's message framing. */
+export function textTokenBound(system: string, message: string): number {
+  return Buffer.byteLength(system) + Buffer.byteLength(message) + 1024;
+}
+
+/** Holds budget for one provider call, including retries. Missing usage keeps the whole hold charged. */
+export async function reserveAiCall(
+  model: string,
+  inputLimit: number,
+  outputLimit: number,
+  env: Record<string, string | undefined> = process.env,
+  now = Date.now(),
+): Promise<{ ok: true; finish: (usage?: Usage) => Promise<void> } | { ok: false; reason: Block }> {
+  if (env.AI_DISABLED === "1" || env.AI_DISABLED === "true") return { ok: false, reason: "disabled" };
+  roll(now);
+  const date = day;
+  const budget = num(env.AI_DAILY_BUDGET_USD, 5);
+  const cost = costUsd(model, { input_tokens: inputLimit, output_tokens: outputLimit });
+  const units = (usd: number) => Math.round(usd * 1e8);
+  const kv = sharedKv();
+  const command = ["EVAL", SPEND_RESERVATION, 2, spendKey(date), holdKey(date), cost.toFixed(8), units(budget), KEY_TTL_S];
+  if (kv) {
+    const result = await kv.pipeline([command]);
+    if (result?.[0] === 0) return { ok: false, reason: "budget" };
+    if (result?.[0] !== 1) return { ok: false, reason: "disabled" };
+  } else {
+    if (needsSharedStore(env)) return { ok: false, reason: "disabled" };
+    if (units(spent + held + cost) > units(budget)) return { ok: false, reason: "budget" };
+    held += cost;
+  }
+
+  let finished = false;
+  return {
+    ok: true,
+    async finish(usage) {
+      if (finished) return;
+      finished = true;
+      const actual = usage ? costUsd(model, usage) : cost;
+      if (date === day) spent += actual;
+      if (kv) {
+        // If settlement is lost, Redis keeps the original hold until the day's key expires.
+        const result = await kv.pipeline([[...command, actual.toFixed(8)]]);
+        const all = Number(result?.[0]);
+        if (Number.isFinite(all) && date === day) shared = Math.max(shared, all);
+      } else if (date === day) {
+        held -= cost;
+      }
+    },
+  };
+}
+
+/** Last known settled daily spend, with no Redis round trip on the health route. */
 export function overBudget(env: Record<string, string | undefined> = process.env, now = Date.now()): boolean {
   roll(now);
   return total() >= num(env.AI_DAILY_BUDGET_USD, 5);
@@ -179,9 +214,9 @@ export function overBudget(env: Record<string, string | undefined> = process.env
 export function resetSpend() {
   day = "";
   spent = 0;
+  held = 0;
   shared = 0;
   perIp.clear();
-  pending.clear();
 }
 
 /** Rough page count of a PDF (counts page objects); 0 if it can't tell. */

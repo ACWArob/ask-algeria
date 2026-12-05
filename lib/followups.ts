@@ -1,3 +1,4 @@
+import { questionTopics } from "@/lib/detect";
 import type { Locale } from "@/lib/i18n";
 
 /**
@@ -18,6 +19,17 @@ const TEXT: Record<Key, Record<Locale, string>> = {
   lost: { en: "What if it was lost or stolen?", fr: "Et en cas de perte ou de vol ?", ar: "وماذا لو ضاع أو سُرق؟", dz: "و إذا ضاع ولا تسرق؟" },
   deferment: { en: "How do I get a deferment or exemption?", fr: "Comment obtenir un sursis ou une dispense ?", ar: "كيف أحصل على تأجيل أو إعفاء؟", dz: "كيفاش ندير السورسي ولا الإعفاء؟" },
 };
+
+const FOLLOW_UP_TEXT = new Set(Object.values(TEXT).flatMap((translations) => Object.values(translations).map((text) => text.toLowerCase())));
+const FOLLOW_UP_START = /^(?:(?:and|what about|what if|et|qu'en est-il|wa|wach)\s|وماذا عن|ماذا عن|ماذا لو|بالنسبة إلى|و بالنسبة)/iu;
+
+/** Pull in the most recent service only when the new question clearly refers back to it. */
+export function previousSearchSubject(question: string, previous: string): string {
+  if (!previous || questionTopics(question).length) return "";
+  const normalized = question.trim().toLowerCase();
+  if (!FOLLOW_UP_TEXT.has(normalized) && !FOLLOW_UP_START.test(normalized)) return "";
+  return previous.split(" | ").reverse().find((candidate) => questionTopics(candidate).length) ?? "";
+}
 
 /** Already asked about this → don't offer it again. */
 // Whole words only (Unicode-aware), so "person" doesn't count as "son" or "within" as "win".

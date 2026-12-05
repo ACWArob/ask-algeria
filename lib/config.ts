@@ -1,11 +1,18 @@
 /** Central configuration: model names and limits live here only. */
+const HAIKU = "claude-haiku-5-5";
+const SONNET = "claude-sonnet-5-5";
+
+function configuredModel(value: string | undefined, fallback: typeof HAIKU | typeof SONNET) {
+  return value === HAIKU || value === SONNET ? value : fallback;
+}
+
 export const MODELS = {
   /** Writes answers and translations. */
-  answer: process.env.ANSWER_MODEL || "claude-haiku-5-5",
+  answer: configuredModel(process.env.ANSWER_MODEL, HAIKU),
   /** Language detection + multilingual query expansion. */
-  expand: "claude-haiku-5-5",
+  expand: HAIKU,
   /** Used if the answer model errors twice in a row. */
-  fallback: process.env.FALLBACK_MODEL || "claude-sonnet-5-5",
+  fallback: configuredModel(process.env.FALLBACK_MODEL, SONNET),
 };
 
 export const LIMITS = {

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { allowAi, costUsd, pdfPageCount, recordSpend, resetSpend, spentToday } from "@/lib/spend";
+import { allowAi, costUsd, pdfPageCount, reserveAiCall, resetSpend, spentToday } from "@/lib/spend";
 import { setSharedKv } from "@/lib/kv";
 
 const NOON = Date.parse("2026-11-03T12:00:00Z");
@@ -26,7 +26,12 @@ describe("spending guard", () => {
   it("pauses AI for the day once the budget is spent, and resets at midnight UTC", async () => {
     const env = { AI_DAILY_BUDGET_USD: "0.01" };
     expect((await allowAi("1.1.1.1", "ask", env, NOON)).ok).toBe(true);
-    for (let i = 0; i < 10; i++) recordSpend("claude-haiku-5-5", { input_tokens: 7000, output_tokens: 600 }, NOON);
+    const reserve = () => reserveAiCall("claude-haiku-5-5", 7000, 600, env, NOON);
+    for (let i = 0; i < 10; i++) {
+      const ticket = await reserve();
+      if (!ticket.ok) throw new Error("expected a reservation");
+      await ticket.finish({ input_tokens: 7000, output_tokens: 600 });
+    }
     expect(spentToday(NOON)).toBeCloseTo(0.01, 3);
     expect(await allowAi("2.2.2.2", "ask", env, NOON)).toEqual({ ok: false, reason: "budget" });
     expect((await allowAi("2.2.2.2", "ask", env, NOON + 24 * 3600_000)).ok).toBe(true);

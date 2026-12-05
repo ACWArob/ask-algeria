@@ -141,7 +141,13 @@ async function check(url) {
   const len = Number(res.headers.get("content-length") ?? 0);
   if (len > MAX_BYTES) return { kind: "unreachable", httpStatus: res.status, note: "too-large" };
   const type = res.headers.get("content-type") ?? "";
-  const buf = new Uint8Array(await res.arrayBuffer());
+  let buf;
+  try {
+    buf = new Uint8Array(await res.arrayBuffer());
+  } catch (err) {
+    const note = err?.name === "TimeoutError" ? "timeout" : "body-read-failed";
+    return { kind: "unreachable", httpStatus: res.status, note };
+  }
   let text = "";
   let title = "";
   try {

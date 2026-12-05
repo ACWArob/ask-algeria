@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Kv, kvConfig, setSharedKv, sharedKv } from "@/lib/kv";
-import { allowAi, overBudget, recordSpend, resetSpend, spendSettled, spentToday } from "@/lib/spend";
+import { allowAi, overBudget, reserveAiCall, resetSpend, spentToday } from "@/lib/spend";
 import { KvAnswerStore, MemoryAnswerStore, answerStore, resetAnswerStore, type CachedAnswer } from "@/lib/answer-cache";
 import type { AskMeta } from "@/lib/types";
 
@@ -29,6 +29,22 @@ function fakeUpstash() {
       case "INCRBYFLOAT":
         data.set(k, String(Number(data.get(k) ?? 0) + Number(a[0])));
         return data.get(k); // Upstash returns the float as a string
+      case "EVAL": {
+        const [, settledKey, heldKey, costArg, limitArg, secondsArg, actualArg] = a;
+        const held = Number(data.get(heldKey) ?? 0);
+        const settled = Number(data.get(settledKey) ?? 0);
+        const cost = Number(costArg);
+        if (actualArg === undefined) {
+          if (Math.round((settled + held + cost) * 1e8) > Number(limitArg)) return 0;
+          data.set(heldKey, String(held + cost));
+          ttl.set(heldKey, Number(secondsArg));
+          return 1;
+        }
+        data.set(settledKey, String(settled + Number(actualArg)));
+        data.set(heldKey, String(held - cost));
+        ttl.set(settledKey, Number(secondsArg));
+        return data.get(settledKey);
+      }
       case "EXPIRE":
         ttl.set(k, Number(a[0]));
         return 1;
@@ -153,15 +169,32 @@ describe("spending guard with a shared store", () => {
     expect(f.requests).toHaveLength(1);
   });
 
-  it("adds each call's cost to the shared daily key (expires in 2 days)", async () => {
+  it("reserves the shared daily budget before the provider can start a call", async () => {
     const f = fakeUpstash();
     setSharedKv(f.kv);
-    recordSpend("claude-haiku-5-5", { input_tokens: 7000, output_tokens: 600 }, NOON);
-    recordSpend("claude-haiku-5-5", { input_tokens: 7000, output_tokens: 600 }, NOON);
-    await spendSettled();
-    expect(Number(f.data.get("aa:spend:2026-11-03"))).toBeCloseTo(0.002, 6);
+    const env = { AI_DAILY_BUDGET_USD: "0.015" };
+    const reserve = () => reserveAiCall("claude-sonnet-5-5", 4_000, 400, env, NOON);
+    const [first, second] = await Promise.all([reserve(), reserve()]);
+    expect(first.ok).toBe(true);
+    expect(second).toEqual({ ok: false, reason: "budget" });
+    if (!first.ok) throw new Error("expected the first reservation");
+    await first.finish({ input_tokens: 1_000, output_tokens: 100 });
+    expect(Number(f.data.get("aa:spend:2026-11-03"))).toBeCloseTo(0.003, 6);
     expect(f.ttl.get("aa:spend:2026-11-03")).toBe(172800);
-    expect(spentToday(NOON)).toBeCloseTo(0.002, 6);
+    expect(spentToday(NOON)).toBeCloseTo(0.003, 6);
+    expect((await reserve()).ok).toBe(true);
+  });
+
+  it("keeps the full reservation when provider usage is unknown", async () => {
+    const f = fakeUpstash();
+    setSharedKv(f.kv);
+    const env = { AI_DAILY_BUDGET_USD: "0.012" };
+    const ticket = await reserveAiCall("claude-sonnet-5-5", 4_000, 400, env, NOON);
+    if (!ticket.ok) throw new Error("expected a reservation");
+    await ticket.finish();
+    await ticket.finish(); // accounting is idempotent
+    expect(Number(f.data.get("aa:spend:2026-11-03"))).toBeCloseTo(0.012, 6);
+    expect(await allowAi("other", "translate", env, NOON)).toEqual({ ok: false, reason: "budget" });
   });
 
   it("counts the per-visitor quota across instances, with hashed IPs", async () => {
@@ -180,15 +213,28 @@ describe("spending guard with a shared store", () => {
     expect(f.requests.length).toBe(before); // already blocked in memory → no store call
   });
 
-  it("store unreachable → falls back to the in-memory counters (still limited)", async () => {
+  it("admits only one simultaneous request when a visitor has one slot left", async () => {
+    setSharedKv(fakeUpstash().kv);
+    const admit = () => allowAi("same visitor", "ask", { AI_DAILY_PER_IP: "1" }, NOON);
+    const results = await Promise.all([admit(), admit(), admit()]);
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    expect(results.filter((result) => !result.ok)).toEqual([
+      { ok: false, reason: "quota" }, { ok: false, reason: "quota" },
+    ]);
+  });
+
+  it("pauses paid calls when a configured store is unreachable", async () => {
     setSharedKv(new Kv({ url: URL_, token: "t", timeoutMs: 20, fetch: hangingFetch }));
-    const env = { AI_DAILY_PER_IP: "2", AI_DAILY_BUDGET_USD: "0.01" };
-    expect((await allowAi("7.7.7.7", "ask", env, NOON)).ok).toBe(true);
-    expect((await allowAi("7.7.7.7", "ask", env, NOON)).ok).toBe(true);
-    expect(await allowAi("7.7.7.7", "ask", env, NOON)).toEqual({ ok: false, reason: "quota" });
-    for (let i = 0; i < 10; i++) recordSpend("claude-haiku-5-5", { input_tokens: 7000, output_tokens: 600 }, NOON);
-    await spendSettled();
-    expect(await allowAi("6.6.6.6", "ask", env, NOON)).toEqual({ ok: false, reason: "budget" });
+    expect(await allowAi("visitor", "ask", {}, NOON)).toEqual({ ok: false, reason: "disabled" });
+    expect(await reserveAiCall("claude-haiku-5-5", 1_000, 100, {}, NOON)).toEqual({ ok: false, reason: "disabled" });
+  });
+
+  it("requires a shared store on hosted and public deployments", async () => {
+    setSharedKv(null);
+    for (const env of [{ VERCEL: "1" }, { NETLIFY: "true" }, { PUBLIC_SITE: "1" }]) {
+      expect(await allowAi("visitor", "ask", env, NOON)).toEqual({ ok: false, reason: "disabled" });
+      expect(await reserveAiCall("claude-haiku-5-5", 1_000, 100, env, NOON)).toEqual({ ok: false, reason: "disabled" });
+    }
   });
 
   it("kill switch needs no store command", async () => {

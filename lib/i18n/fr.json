@@ -212,7 +212,7 @@
         "body": [
           "Nous lisons régulièrement les sites officiels du gouvernement algérien, principalement en .gov.dz et .dz, y compris les guides et formulaires PDF qu'ils publient.",
           "Quand vous posez une question, le système cherche dans cette collection en français, en arabe et en anglais, et retient les passages les plus pertinents.",
-          "La première réponse est une recherche gratuite : les lignes utiles de ces pages, citées avec leur source. Si vous demandez une réponse rédigée, un modèle d'IA l'écrit uniquement à partir de ces passages, et chaque information renvoie à sa page.",
+          "La recherche est gratuite et affiche les passages pertinents de ces pages avec leurs sources. Si vous demandez une réponse rédigée, un modèle d'IA l'écrit uniquement à partir de ces passages, et chaque information renvoie à sa page.",
           "Si les pages officielles dont nous disposons ne couvrent pas votre question, la réponse le dit clairement et vous oriente vers le site officiel le plus pertinent."
         ]
       },

@@ -8,7 +8,7 @@ import { searchChunks } from "@/lib/search";
 import { SOURCES } from "@/lib/sources";
 import { answerSystemPrompt, answerUserPrompt, type PromptSource } from "@/lib/prompts";
 import { chooseAnswerLang, detectLanguage, glossaryQueries, questionTopics } from "@/lib/detect";
-import { anthropic, expandQuery } from "@/lib/llm";
+import { anthropic, expandQuery, type Expansion } from "@/lib/llm";
 import { MODELS } from "@/lib/config";
 import { mockAnswer, streamText } from "@/lib/mock";
 import type { AskMeta } from "@/lib/types";
@@ -24,9 +24,10 @@ import { followUps } from "@/lib/followups";
 import { answerCacheKey, answerStore, corpusVersion, isCacheable } from "@/lib/answer-cache";
 import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
 import { count, METRICS, type Metric } from "@/lib/metrics";
-import { allowAi, overBudget, recordSpend, spendSettled, type Block } from "@/lib/spend";
+import { allowAi, reserveAiCall, textTokenBound, type Block, type Usage } from "@/lib/spend";
 import { localExpansion, localExpansionDecision } from "@/lib/expand-local";
 import { hostOf, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
+import { isOfficialUrl } from "@/lib/official-hosts";
 import { coversTopic } from "@/lib/quick-answer";
 
 export const runtime = "nodejs";
@@ -175,7 +176,8 @@ export async function POST(req: Request) {
   const cacheKey = cache ? answerCacheKey({ question, lang: quickLang, office, version: `${corpusVersion()}${mock ? ":mock" : ""}` }) : "";
   if (cache) {
     const hit = await cache.get(cacheKey).catch(() => null);
-    if (hit) {
+    // A stale entry may predate source validation. Rebuild it so inline citation numbers stay aligned.
+    if (hit && Array.isArray(hit.meta.sources) && hit.meta.sources.every((source) => isOfficialUrl(source?.url))) {
       logAsk("hit", "none", 0);
       const meta: AskMeta = { ...hit.meta, redactedServer: removed };
       return new Response(`${JSON.stringify(meta)}\n${hit.text}`, { headers });
@@ -201,7 +203,7 @@ export async function POST(req: Request) {
   // Skip the expansion model call for short questions the synonym list/glossary already understands (lib/expand-local.ts).
   const decision = localExpansionDecision(question, context);
   const expandMode: "llm" | "local" = decision.local ? "local" : "llm";
-  const expansion: { lang: Locale | null; queries: string[]; topic: string; fellBack?: boolean } = decision.local
+  const expansion: Expansion = decision.local
     ? localExpansion(question, decision)
     : mock
       ? {
@@ -210,7 +212,7 @@ export async function POST(req: Request) {
           topic: "",
         }
       : await expandQuery(question, context);
-  const expandCalls = expandMode === "llm" && !mock ? 1 : 0;
+  const expandCalls = expandMode === "llm" && !mock && !expansion.skipped ? 1 : 0;
   const answerLang = chooseAnswerLang(selected, expansion.lang, question);
 
   const base = [...new Set([...expansion.queries, ...glossaryQueries(`${context} ${question}`)])];
@@ -256,6 +258,14 @@ export async function POST(req: Request) {
       .map((p, i) => ({ ...p, n: i + 1 }));
   }
 
+  // Apply the official-host rules before sources reach the model or the response.
+  const beforeFilter = promptSources.length;
+  promptSources = promptSources.filter((s) => isOfficialUrl(s.url));
+  if (promptSources.length < beforeFilter) {
+    console.warn(`[ask] citation-guard: dropped ${beforeFilter - promptSources.length} non-official source URL(s)`);
+    promptSources = promptSources.map((p, i) => ({ ...p, n: i + 1 }));
+  }
+
   // Freshness + cross-source accuracy notes from the weekly refresh job (optional files).
   const { state, report } = freshness();
   const corpus = corpusById();
@@ -289,7 +299,7 @@ export async function POST(req: Request) {
   const enc = new TextEncoder();
   // Cache only answers in the key's language, built on a successful expansion.
   const mayStore = Boolean(cache) && answerLang === quickLang && !expansion.fellBack;
-  // Shared-store writes (cache set, spend totals) are awaited before the stream closes, so the platform doesn't
+  // Cache writes are awaited before the stream closes, so the platform doesn't
   // freeze the function with them unsent; each is bounded by the store's short timeout (lib/kv.ts).
   const writes: Promise<unknown>[] = [];
   const store = (text: string, finishedNormally: boolean): boolean => {
@@ -299,7 +309,7 @@ export async function POST(req: Request) {
     writes.push(cache.set(cacheKey, { meta, text }).catch((err) => console.error("[ask] cache set failed:", err instanceof Error ? err.message : err)));
     return true;
   };
-  const settle = () => Promise.all([...writes, spendSettled()]).catch(() => undefined);
+  const settle = () => Promise.all(writes).catch(() => undefined);
 
   if (mock) {
     const answer = streamText(mockAnswer(answerLang, promptSources.length));
@@ -378,16 +388,27 @@ export async function POST(req: Request) {
       let langRetry = false;
       try {
         for (let attempt = 0; attempt < models.length; attempt++) {
+          if (DEADLINE_MS - (Date.now() - started) < 2500) break;
+          const message = langRetry ? `${userPrompt}\n\n${LANG_RETRY[answerLang]}` : userPrompt;
+          const model = models[attempt];
+          const ticket = await reserveAiCall(model, textTokenBound(system, message), LIMITS.answerMaxTokens);
+          if (!ticket.ok) {
+            emit(PAUSED[ticket.reason][answerLang]);
+            return;
+          }
           const remaining = DEADLINE_MS - (Date.now() - started);
-          if (remaining < 2500) break;
-          if (attempt > 0 && overBudget()) break; // no retries (or Sonnet fallback) once today's budget is spent
+          if (remaining < 2500 || req.signal.aborted) {
+            await ticket.finish({});
+            break;
+          }
+          let usage: Usage | undefined;
           const stream = anthropic().messages.stream(
             {
-              model: models[attempt],
+              model,
               max_tokens: LIMITS.answerMaxTokens,
               thinking: { type: "disabled" },
               system,
-              messages: [{ role: "user", content: langRetry ? `${userPrompt}\n\n${LANG_RETRY[answerLang]}` : userPrompt }],
+              messages: [{ role: "user", content: message }],
             },
             { maxRetries: 0, timeout: remaining },
           );
@@ -426,16 +447,13 @@ export async function POST(req: Request) {
             send(scrub.flush());
             flushHeld();
             const fin = await stream.finalMessage().catch(() => null);
-            // Real usage when the API returns it; otherwise a rough estimate (~3 characters per token).
-            recordSpend(models[attempt], fin?.usage ?? { input_tokens: Math.ceil((system.length + userPrompt.length) / 3), output_tokens: Math.ceil(wrote / 3) });
+            usage = fin?.usage;
             noteAiOk();
             if (fin?.stop_reason === "max_tokens") emit(SHORTENED[answerLang]);
             else finishedNormally = true;
             return; // finished normally
           } catch (err) {
             clearTimeout(timer);
-            // A failed or aborted attempt is still billed for its prompt (and whatever was generated).
-            recordSpend(models[attempt], { input_tokens: Math.ceil((system.length + userPrompt.length) / 3), output_tokens: Math.ceil(Math.max(wrote, 120) / 3) });
             if (err instanceof WrongLanguage) {
               stream.abort();
               langRetry = true;
@@ -464,6 +482,8 @@ export async function POST(req: Request) {
             }
             if (timedOut) break;
             await new Promise((r) => setTimeout(r, 250));
+          } finally {
+            await ticket.finish(usage);
           }
         }
         emit("\n\n\u0000ERROR");

@@ -8,11 +8,13 @@
  */
 import { normalizeTerm } from "@/lib/search-core.mjs";
 
+const BABY_TERMS = ["nouveau-né", "newborn", "baby", "enfant né", "bébé"];
+
 export const CONCEPTS: Record<string, string[]> = {
   passport: ["passport", "passeport", "جواز السفر", "جواز", "باسبور", "الباسبور", "passpor", "pasport", "paspor"],
   id_card: ["identity card", "id card", "carte d'identité", "carte nationale d'identité", "cni", "cnibe", "بطاقة التعريف", "لاكارط", "ديدونتيتي"],
   birth_12s: ["12s", "12 s", "s12", "12 خ", "12خ", "acte de naissance spécial", "extrait de naissance", "birth certificate", "شهادة الميلاد", "شهادة ميلاد", "milad"],
-  birth_registration: ["register birth", "birth registration", "déclaration de naissance", "transcription de naissance", "تسجيل المولود", "تسجيل الازدياد", "زيادة", "nouveau-né", "newborn", "baby", "enfant né", "bébé", "inscrire mon enfant", "inscrire un enfant", "déclarer la naissance"],
+  birth_registration: ["register birth", "birth registration", "déclaration de naissance", "transcription de naissance", "تسجيل المولود", "تسجيل الازدياد", "زيادة", ...BABY_TERMS, "inscrire mon enfant", "inscrire un enfant", "déclarer la naissance"],
   marriage: ["marriage", "mariage", "زواج", "عقد الزواج", "transcription de mariage", "acte de mariage", "zwaj"],
   divorce: ["divorce", "طلاق", "jugement de divorce"],
   death: ["death", "décès", "deces", "وفاة", "repatriation", "rapatriement", "dépouille", "corps", "جثمان", "نقل الجثمان", "funeral", "obsèques"],
@@ -25,7 +27,7 @@ export const CONCEPTS: Record<string, string[]> = {
   residence_cert: ["residence certificate", "certificat de résidence", "شهادة الإقامة"],
   laissez_passer: ["laissez-passer", "laissez passer", "emergency travel document", "emergency passport", "passeport d'urgence", "جواز مرور", "رخصة مرور", "جواز السفر الاستعجالي", "الجواز الاستعجالي"],
   parental_auth: ["parental authorization", "autorisation parentale", "autorisation de sortie", "إذن أبوي", "ترخيص أبوي"],
-  minors: ["child", "children", "minor", "minors", "enfant", "enfants", "mineur", "mineurs", "قاصر", "قصر", "أطفال", "صغار", "wlidi", "weldi"],
+  minors: ["child", "children", "minor", "minors", "enfant", "enfants", "mineur", "mineurs", "قاصر", "قصر", "أطفال", "صغار", "wlidi", "weldi", ...BABY_TERMS],
   power_attorney: ["power of attorney", "procuration", "توكيل", "وكالة", "wakala"],
   legalization: ["legalization", "legalisation", "légalisation", "apostille", "authentication", "certification conforme", "copie conforme", "تصديق", "مصادقة", "مطابقة للأصل"],
   national_service: ["national service", "military service", "service national", "service militaire", "الخدمة الوطنية", "الخدمة العسكرية", "سرفيس", "sarvis", "recensement", "régularisation militaire"],
@@ -93,6 +95,8 @@ const GROUPS: Group[] = Object.entries(CONCEPTS).map(([id, terms]) => ({
   terms: [...new Set(terms.map((t) => tokens(t).join(" ")).filter(Boolean))].map((t) => t.split(" ")),
 }));
 
+const BABY_TOKENS = new Set(BABY_TERMS.map((term) => tokens(term).join(" ")));
+
 function containsSeq(hay: string[], seq: string[]): boolean {
   outer: for (let i = 0; i + seq.length <= hay.length; i++) {
     for (let j = 0; j < seq.length; j++) if (hay[i + j] !== seq[j]) continue outer;
@@ -120,9 +124,12 @@ export function expandQuery(text: string): Expansion {
   const toks = tokens(text);
   const covered = new Set<number>();
   const found: Group[] = [];
+  const passport = GROUPS.find((group) => group.id === "passport")!.terms.some((term) => containsSeq(toks, term));
   for (const g of GROUPS) {
     let hit = false;
     for (const seq of g.terms) {
+      // In a passport question, "newborn" is the applicant's age. Explicit birth-registration terms still count.
+      if (passport && g.id === "birth_registration" && BABY_TOKENS.has(seq.join(" "))) continue;
       for (let i = 0; i + seq.length <= toks.length; i++) {
         if (seq.every((s, j) => toks[i + j] === s)) {
           hit = true;

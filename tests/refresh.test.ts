@@ -1,3 +1,8 @@
+import { execFile } from "node:child_process";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import * as core from "../scripts/lib/refresh-core.mjs";
 
@@ -122,4 +127,38 @@ describe("nextState", () => {
     const un = nextState({ hash: "h", goneCount: 1 }, { kind: "unreachable", note: "timeout" }, day);
     expect(un).toMatchObject({ action: "unreachable", state: { status: "unreachable", hash: "h", goneCount: 1, note: "timeout" } });
   });
+});
+
+it("continues refreshing and preserves a page whose response body times out", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "ask-algeria-refresh-"));
+  const slow = { id: "slow", url: "https://fixture.invalid/slow", title: "Slow page", text: "Previously verified text" };
+  const fast = { id: "fast", url: "https://fixture.invalid/fast", title: "Fast page", text: "Previously verified summary" };
+  const mockFetch = join(directory, "fetch.mjs");
+  try {
+    await writeFile(join(directory, "corpus.json"), JSON.stringify([slow, fast]));
+    await writeFile(mockFetch, `
+      globalThis.fetch = async (url) => {
+        const { pathname } = new URL(url);
+        if (pathname === "/robots.txt") return new Response(null, { status: 404 });
+        if (pathname === "/slow") return new Response(new ReadableStream({
+          start(controller) { controller.error(new DOMException("Fixture body timed out", "TimeoutError")); },
+        }));
+        if (pathname === "/fast") return new Response(
+          "<article><h1>Official instructions</h1><p>" +
+            "Bring a copy of the application form and proof of your current address. ".repeat(5) + "</p></article>",
+          { headers: { "content-type": "text/html" } },
+        );
+        throw new Error("Unexpected URL");
+      };
+    `);
+    await promisify(execFile)(process.execPath, ["--import", mockFetch, "scripts/check-updates.mjs", "--no-crawl"], {
+      env: { NODE_ENV: "test", DATA_DIR: directory, CHECK_HOST_GAP_MS: "0" },
+      timeout: 5_000,
+    });
+    const changes = JSON.parse(await readFile(join(directory, "changes.json"), "utf8"));
+    expect(changes).toMatchObject({ baseline: 1, unreachable: [{ id: slow.id, note: "timeout" }] });
+    expect(JSON.parse(await readFile(join(directory, "corpus.json"), "utf8"))).toEqual([slow, fast]);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });

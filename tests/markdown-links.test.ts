@@ -28,6 +28,27 @@ describe("official links in answers", () => {
   });
 });
 
+describe("server-side citation-guard (isOfficialUrl used in ask route)", () => {
+  it("passes all existing corpus and mission URLs (data-sync check)", () => {
+    const list = (Array.isArray(missions) ? missions : (missions as { missions: unknown[] }).missions) as Record<string, string>[];
+    const missionUrls = list.flatMap((m) => [m.website, m.source_url].filter(Boolean));
+    const sourceUrls = (sources as { url: string }[]).map((s) => s.url);
+    for (const u of [...missionUrls, ...sourceUrls]) {
+      if (u) expect(isOfficialUrl(u), u).toBe(true);
+    }
+  });
+
+  it("rejects scheme-confusion and subdomain attacks", () => {
+    const cases = [
+      ["https://www.interieur.gov.dz.attacker.net/", false],
+      ["http://consulat-paris-algerie.fr.evil.com/", false],
+      ["ftp://mjustice.dz/file", false],
+      ["//mjustice.dz/x", false],
+    ] as const;
+    for (const [url, expected] of cases) expect(isOfficialUrl(url), url).toBe(expected);
+  });
+});
+
 describe("answer rendering can't run code", () => {
   it("raw HTML and javascript: links in a model answer render as plain text, never as markup", async () => {
     const React = await import("react");
