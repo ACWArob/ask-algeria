@@ -37,6 +37,15 @@ export function costUsd(model: string, u: Usage | null | undefined): number {
 }
 
 const num = (v: string | undefined, d: number) => (v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Number(v) : d);
+/**
+ * Daily budget in US$ (default 5). A typo like "500" must not lift the ceiling: values above $20 are capped unless
+ * AI_BUDGET_OVERRIDE=1 is set as well.
+ */
+export function budgetUsd(env: Record<string, string | undefined> = process.env): number {
+  const v = num(env.AI_DAILY_BUDGET_USD, 5);
+  const max = env.AI_BUDGET_OVERRIDE === "1" ? Infinity : 20;
+  return Math.max(0, Math.min(v, max));
+}
 const today = (now: number) => new Date(now).toISOString().slice(0, 10);
 
 let day = "";
@@ -111,8 +120,13 @@ export async function allowAi(
   now = Date.now(),
 ): Promise<{ ok: true } | { ok: false; reason: Block }> {
   if (env.AI_DISABLED === "1" || env.AI_DISABLED === "true") return { ok: false, reason: "disabled" };
+  // Public without a secret: visitor IPs would be hashed with a constant anyone can read in the repo. No paid calls.
+  if (isPublic(env) && !env.IP_HASH_SECRET && !env.AUTH_SECRET) {
+    console.warn("[spend] public site without IP_HASH_SECRET or AUTH_SECRET: written answers are off");
+    return { ok: false, reason: "disabled" };
+  }
   roll(now);
-  const budget = num(env.AI_DAILY_BUDGET_USD, 5);
+  const budget = budgetUsd(env);
   if (total() >= budget) {
     console.warn(`[spend] daily budget reached: $${total().toFixed(4)}${shared ? " (all instances)" : " (this instance)"}`);
     return { ok: false, reason: "budget" };
@@ -179,7 +193,7 @@ export async function reserveAiCall(
   if (env.AI_DISABLED === "1" || env.AI_DISABLED === "true") return { ok: false, reason: "disabled" };
   roll(now);
   const date = day;
-  const budget = num(env.AI_DAILY_BUDGET_USD, 5);
+  const budget = budgetUsd(env);
   const cost = costUsd(model, { input_tokens: inputLimit, output_tokens: outputLimit });
   const units = (usd: number) => Math.round(usd * 1e8);
   const kv = sharedKv();
@@ -217,7 +231,7 @@ export async function reserveAiCall(
 /** Last known settled daily spend, with no Redis round trip on the health route. */
 export function overBudget(env: Record<string, string | undefined> = process.env, now = Date.now()): boolean {
   roll(now);
-  return total() >= num(env.AI_DAILY_BUDGET_USD, 5);
+  return total() >= budgetUsd(env);
 }
 
 /**

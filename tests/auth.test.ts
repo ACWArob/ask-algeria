@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { safeEqual, signToken, verifyToken } from "@/lib/auth";
 
 const DAY = 86400;
@@ -40,5 +40,23 @@ describe("auth tokens", () => {
     expect(await safeEqual("abc", "abc")).toBe(true);
     expect(await safeEqual("abc", "abd")).toBe(false);
     expect(await safeEqual("abc", "abcd")).toBe(false);
+  });
+});
+
+describe("shared login attempt limit", () => {
+  it("refuses when the shared store has seen 21 attempts from this visitor", async () => {
+    const { setSharedKv } = await import("@/lib/kv");
+    const seen: unknown[] = [];
+    setSharedKv({ pipeline: async (cmds: unknown[]) => (seen.push(cmds), [21, 1, 21, 1]) } as never);
+    vi.stubEnv("SITE_PASSWORD", "unit-test-only");
+    const { POST } = await import("@/app/api/login/route");
+    const res = await POST(new Request("http://t/api/login", { method: "POST", headers: { "content-type": "application/json", "x-real-ip": "10.8.0.1" }, body: JSON.stringify({ password: "unit-test-only" }) }));
+    expect(res.status).toBe(429);
+    expect(JSON.stringify(seen)).toMatch(/aa:login:\d+:/);
+    setSharedKv({ pipeline: async () => [1, 1, 1, 1] } as never);
+    const ok = await POST(new Request("http://t/api/login", { method: "POST", headers: { "content-type": "application/json", "x-real-ip": "10.8.0.2" }, body: JSON.stringify({ password: "unit-test-only" }) }));
+    expect(ok.status).toBe(200);
+    setSharedKv(undefined);
+    vi.unstubAllEnvs();
   });
 });

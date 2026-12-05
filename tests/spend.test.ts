@@ -155,3 +155,17 @@ describe("translate slots when Redis fails", () => {
     setSharedKv(null);
   });
 });
+
+describe("budget and public-mode guards", () => {
+  it("caps the daily budget at $20 unless overridden", async () => {
+    const { budgetUsd } = await import("@/lib/spend");
+    expect(budgetUsd({})).toBe(5);
+    expect(budgetUsd({ AI_DAILY_BUDGET_USD: "500" })).toBe(20);
+    expect(budgetUsd({ AI_DAILY_BUDGET_USD: "500", AI_BUDGET_OVERRIDE: "1" })).toBe(500);
+    expect(budgetUsd({ AI_DAILY_BUDGET_USD: "-3" })).toBe(0);
+  });
+  it("refuses paid calls on a public site with no secret for hashing IPs", async () => {
+    resetSpend();
+    expect(await allowAi("1.1.1.1", "ask", { PUBLIC_SITE: "1" })).toEqual({ ok: false, reason: "disabled" });
+  });
+});

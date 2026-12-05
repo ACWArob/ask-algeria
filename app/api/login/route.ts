@@ -3,9 +3,23 @@ import { NextResponse } from "next/server";
 import { COOKIE } from "@/lib/config";
 import { safeEqual, signToken } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { sharedKv } from "@/lib/kv";
+import { hashIp } from "@/lib/spend";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+/** Login attempts per 10 minutes, counted in the shared store: 20 per visitor, 300 for everyone together. */
+async function loginAllowed(ip: string): Promise<boolean> {
+  const kv = sharedKv();
+  if (!kv) return true;
+  const bucket = Math.floor(Date.now() / 600_000);
+  const mine = `aa:login:${bucket}:${hashIp(ip)}`;
+  const all = `aa:login:${bucket}:all`;
+  const r = await kv.pipeline([["INCR", mine], ["EXPIRE", mine, 900], ["INCR", all], ["EXPIRE", all, 900]]);
+  if (!r) return true; // store down: the per-server limit still applies
+  return Number(r[0]) <= 20 && Number(r[2]) <= 300;
+}
 
 function safeNext(v: unknown): string {
   const s = typeof v === "string" ? v : "/";
@@ -38,8 +52,11 @@ export async function POST(req: Request) {
       ? NextResponse.redirect(new URL(`/login?error=${code}&next=${encodeURIComponent(next)}`, req.url), 303)
       : NextResponse.json({ ok: false, error: code }, { status });
 
-  const rl = rateLimit(`login:${clientIp(req.headers)}`, 10);
+  const ip = clientIp(req.headers);
+  const rl = rateLimit(`login:${ip}`, 10);
   if (!rl.ok) return fail("tooMany", 429);
+  // The per-minute limit above is per server; this one is shared across all of them (Upstash).
+  if (!(await loginAllowed(ip))) return fail("tooMany", 429);
 
   const expected = process.env.SITE_PASSWORD;
   if (!expected) return fail("notConfigured", 500);

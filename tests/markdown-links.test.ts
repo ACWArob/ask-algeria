@@ -68,3 +68,12 @@ describe("answer rendering can't run code", () => {
     expect(hrefs).toEqual(["/services/passport", "mailto:a@b.dz"]);
   });
 });
+
+describe("archived copies", () => {
+  it("are official only when the archived page is", async () => {
+    const { isOfficialUrl } = await import("@/lib/official-hosts");
+    expect(isOfficialUrl("https://web.archive.org/web/20250101000000/https://interieur.gov.dz/passeport/")).toBe(true);
+    expect(isOfficialUrl("https://web.archive.org/web/20250101000000/https://evil.example/phish")).toBe(false);
+    expect(isOfficialUrl("https://web.archive.org/")).toBe(false);
+  });
+});

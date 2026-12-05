@@ -9,5 +9,5 @@ function logout(req: Request) {
   return res;
 }
 
+// POST only: a GET logout could be triggered by any other site (a link or an image).
 export const POST = logout;
-export const GET = logout;

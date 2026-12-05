@@ -11,6 +11,7 @@ import { acquireSlot, allowAi, fileTokenBound, pdfAllowed, pdfPageCount, reserve
 import { untag } from "@/lib/prompts";
 import { noteAiError, noteAiOk } from "@/lib/health";
 import { count } from "@/lib/metrics";
+import { looksLike } from "@/lib/upload";
 
 /** Longer PDFs cost much more (each page is billed as text + image); ask people to send only the pages they need. */
 const MAX_PDF_PAGES = Number(process.env.TRANSLATE_MAX_PDF_PAGES) || 10;
@@ -46,6 +47,8 @@ export async function POST(req: Request) {
   if (hasFile) {
     if (file.size > LIMITS.uploadMaxBytes) return NextResponse.json({ error: "too_large" }, { status: 413 });
     const bytes = new Uint8Array(await file.arrayBuffer());
+    // The browser's file type is only a claim: the first bytes must match it.
+    if (!looksLike(bytes, file.type)) return NextResponse.json({ error: "bad_type" }, { status: 415 });
     if (file.type === "application/pdf" && !pdfAllowed(bytes, MAX_PDF_PAGES)) return NextResponse.json({ error: "too_many_pages" }, { status: 413 });
     fileInfo = file.type === "application/pdf" ? { kind: "pdf", pages: pdfPageCount(bytes) } : { kind: "image", pages: 0 };
     const data = Buffer.from(bytes).toString("base64");

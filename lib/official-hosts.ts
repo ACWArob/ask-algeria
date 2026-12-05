@@ -48,5 +48,10 @@ export function isOfficialUrl(url: string): boolean {
   } catch {
     return false;
   }
+  // An archived copy is official only when the page it archives is ("web.archive.org/web/2025…/https://x.gov.dz/…").
+  if (h === "web.archive.org") {
+    const inner = url.match(/web\.archive\.org\/web\/[^/]+\/(https?:\/\/.+)$/i)?.[1];
+    return inner ? isOfficialUrl(inner) : false;
+  }
   return h.endsWith(".dz") || OFFICIAL_NON_DZ_HOSTS.some((o) => h === o || h.endsWith(`.${o}`));
 }

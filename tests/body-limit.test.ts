@@ -57,3 +57,14 @@ describe("translate upload size", () => {
     expect(r.status).toBe(413);
   });
 });
+
+describe("upload magic bytes", () => {
+  it("must match the declared type", async () => {
+    const { looksLike } = await import("@/lib/upload");
+    expect(looksLike(new TextEncoder().encode("%PDF-1.7 ..."), "application/pdf")).toBe(true);
+    expect(looksLike(new TextEncoder().encode("<html>"), "application/pdf")).toBe(false);
+    expect(looksLike(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1]), "image/png")).toBe(true);
+    expect(looksLike(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]), "image/jpeg")).toBe(true);
+    expect(looksLike(new Uint8Array([0x89, 0x50, 0x4e, 0x47]), "image/jpeg")).toBe(false);
+  });
+});
