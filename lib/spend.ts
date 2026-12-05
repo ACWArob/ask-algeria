@@ -158,6 +158,16 @@ export function textTokenBound(system: string, message: string): number {
   return Buffer.byteLength(system) + Buffer.byteLength(message) + 1024;
 }
 
+/**
+ * The provider refused the request before generating anything (HTTP 4xx: bad file, bad key, rate limit, no credit).
+ * Such requests aren't billed, so the hold can be released. Timeouts, 5xx and anything after output started stay
+ * charged, because billing is uncertain.
+ */
+export function unbilledRejection(err: unknown, outputStarted: boolean): boolean {
+  const status = (err as { status?: unknown } | null)?.status;
+  return !outputStarted && typeof status === "number" && status >= 400 && status < 500;
+}
+
 /** Holds budget for one provider call, including retries. Missing usage keeps the whole hold charged. */
 export async function reserveAiCall(
   model: string,

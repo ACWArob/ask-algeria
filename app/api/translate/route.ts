@@ -7,7 +7,7 @@ import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { translateSystemPrompt } from "@/lib/prompts";
 import { anthropic } from "@/lib/llm";
 import { mockTranslation, streamText } from "@/lib/mock";
-import { allowAi, pdfAllowed, reserveAiCall, textTokenBound, type Usage } from "@/lib/spend";
+import { allowAi, pdfAllowed, reserveAiCall, textTokenBound, unbilledRejection, type Usage } from "@/lib/spend";
 import { untag } from "@/lib/prompts";
 import { noteAiError, noteAiOk } from "@/lib/health";
 import { count } from "@/lib/metrics";
@@ -79,6 +79,7 @@ export async function POST(req: Request) {
   const out = new ReadableStream<Uint8Array>({
     async start(controller) {
       let usage: Usage | undefined;
+      let wrote = false;
       try {
         if (req.signal.aborted) {
           usage = {};
@@ -95,6 +96,7 @@ export async function POST(req: Request) {
         for await (const ev of stream) {
           if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
             controller.enqueue(enc.encode(ev.delta.text));
+            wrote = true;
           }
         }
         usage = (await stream.finalMessage().catch(() => null))?.usage;
@@ -103,6 +105,8 @@ export async function POST(req: Request) {
       } catch (err) {
         console.error("[translate] failed:", err instanceof Error ? err.message : err);
         noteAiError(err);
+        // Refused before any output (e.g. a file the provider can't read): not billed, so release the hold.
+        if (unbilledRejection(err, wrote)) usage = {};
         controller.enqueue(enc.encode("\n\n\u0000ERROR"));
       } finally {
         await ticket.finish(usage);
