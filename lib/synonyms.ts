@@ -28,7 +28,8 @@ export const CONCEPTS: Record<string, string[]> = {
   laissez_passer: ["laissez-passer", "laissez passer", "emergency travel document", "emergency passport", "passeport d'urgence", "جواز مرور", "رخصة مرور", "جواز السفر الاستعجالي", "الجواز الاستعجالي"],
   parental_auth: ["parental authorization", "autorisation parentale", "autorisation de sortie", "إذن أبوي", "ترخيص أبوي"],
   minors: ["child", "children", "minor", "minors", "enfant", "enfants", "mineur", "mineurs", "قاصر", "قصر", "أطفال", "صغار", "wlidi", "weldi", ...BABY_TERMS],
-  power_attorney: ["power of attorney", "procuration", "توكيل", "وكالة", "wakala"],
+  // Bare "وكالة" also means "agency" (news agency, employment agency): only proxy phrases count.
+  power_attorney: ["power of attorney", "procuration", "توكيل", "وكالة خاصة", "وكالة عامة", "عقد وكالة", "أعمل وكالة", "اعمل وكالة", "نعمل وكالة", "ندير وكالة", "نديرو وكالة", "عمل وكالة", "wakala"],
   legalization: ["legalization", "legalisation", "légalisation", "apostille", "authentication", "certification conforme", "copie conforme", "تصديق", "مصادقة", "مطابقة للأصل", "legalize", "legalise", "légaliser", "legaliser", "تصديق الوثائق", "نصدق", "nsadda9"],
   national_service: ["national service", "military service", "service national", "service militaire", "الخدمة الوطنية", "الخدمة العسكرية", "سرفيس", "sarvis", "recensement", "régularisation militaire"],
   visa: ["visa", "تأشيرة", "فيزا", "entry visa", "visa d'entrée"],

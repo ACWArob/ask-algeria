@@ -5,7 +5,7 @@
 import raw from "@/data/missions.json";
 import type { Locale } from "@/lib/i18n";
 import { localCity } from "@/lib/mission-i18n";
-import { LOCATION_FIRST } from "@/lib/posts";
+import { LOCATION_FIRST, type PostHint } from "@/lib/posts";
 
 export type MissionType = "Embassy" | "Consulate General" | "Consulate" | "Permanent Mission";
 export type MissionStatus = "verified" | "website-only" | "unverified";
@@ -138,6 +138,25 @@ const CONTACT_WORD =
   /(address|phone|telephone|number|call|email|e-mail|contact|hours|opening|open\b|located|location|where is|where's|how (?:do|can) i (?:reach|get to)|adresse|t[ée]l[ée]phone|num[ée]ro|horaire|heures? d'ouverture|ouvert|joindre|contacter|o[uù] (?:se trouve|est)|courriel|عنوان|العنوان|هاتف|الهاتف|رقم|تيليفون|تلفون|نمرو|أوقات|اوقات|ساعات|توقيت|أين|اين|وين|فين|بريد|إيميل|ايميل|الاتصال|نتصل|اتصل|(?<![\p{L}])win(?![\p{L}])|wach l3onwan|numero|closed|holiday|friday|saturday|sunday|weekend|ferm[ée]|f[ée]ri[ée]|vendredi|samedi|dimanche|محلول|يحل|يسد|مسدود|مفتوح|تفتح|يفتح|مغلق|يغلق|الجمعة|السبت|الأحد|العيد|عطلة|m7loula|ysedou)/iu;
 
 const WHICH_WORD = /(which|nearest|closest|quel(?:le)?|le plus proche|la plus proche|أي|اي|أقرب|اقرب|واش من|chkoun|wach men)/iu;
+
+/**
+ * A city with an Algerian mission named as where they are ("on holiday in Barcelona", "à Alicante", "في دبي"),
+ * for cities the place tables (lib/posts) don't list. Needs a locative before it, so a name used otherwise isn't read
+ * as a place. Returns that mission as the person's office.
+ */
+export function missionPostFromText(text: string): PostHint | null {
+  for (const m of MISSIONS) {
+    const names = [m.city, localCity(m.city, "fr"), localCity(m.city, "ar")].filter((x, i, a) => x && x.length > 2 && a.indexOf(x) === i);
+    for (const n of names) {
+      const esc = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (new RegExp(`(?:^|[\\s,(])(?:in|at|à|a|au|en|near|from|de|fi|f|في|ب)\\s+${esc}(?![\\p{L}])|(?:^|\\s)(?:في|ب)${esc}(?![\\p{L}])`, "iu").test(text)) {
+        const site = m.website || undefined;
+        return { place: m.city, post: m.name_en, site, domains: missionHosts(m) };
+      }
+    }
+  }
+  return null;
+}
 
 /** The question mentions an embassy/consulate at all ("the embassy in Washington", "القنصلية"). */
 export function mentionsMission(text: string): boolean {

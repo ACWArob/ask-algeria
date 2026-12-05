@@ -62,3 +62,11 @@ describe("relative/visit patterns need whole words", () => {
     expect(detectPost("the person I'm helping is in Algiers")?.inAlgeria).toBe(true);
   });
 });
+
+describe("cities with a mission but not in the place tables", () => {
+  it("are read after a locative", async () => {
+    const { missionPostFromText } = await import("@/lib/missions");
+    expect(missionPostFromText("I lost my passport while on holiday in Barcelona, what do I do")?.post).toMatch(/Barcelona/);
+    expect(missionPostFromText("Barcelona football club")).toBeNull();
+  });
+});

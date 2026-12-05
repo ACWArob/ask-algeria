@@ -26,7 +26,7 @@ import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
 import { count, METRICS, type Metric } from "@/lib/metrics";
 import { allowAi, reserveAiCall, textTokenBound, type Block, type Usage } from "@/lib/spend";
 import { localExpansion, localExpansionDecision } from "@/lib/expand-local";
-import { hostOf, isMissionHost, mentionsMission, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
+import { hostOf, isMissionHost, mentionsMission, missionPostFromText, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
 import { isOfficialUrl } from "@/lib/official-hosts";
 import { coversTopic } from "@/lib/quick-answer";
 
@@ -149,7 +149,7 @@ export async function POST(req: Request) {
   const savedWhere = parseWhere(body.where);
   const askedCountryNow = detectMultiPostCountry(question);
   const where = askedCountryNow && askedCountryNow !== whereCountry(savedWhere) ? null : savedWhere;
-  const statedPost = detectPost(question) ?? missionPost ?? resolveWhere(where) ?? detectPost(context);
+  const statedPost = detectPost(question) ?? missionPost ?? missionPostFromText(question) ?? resolveWhere(where) ?? detectPost(context);
   // Fall back to the approximate location of the connection (e.g. Netlify geo), but say so in the answer.
   // Never when they named a country ("France"): then we ask which city instead of using where the connection is.
   const namedCountry = detectMultiPostCountry(`${context} ${question}`) ?? whereCountry(where);
