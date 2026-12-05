@@ -139,14 +139,46 @@ const CONTACT_WORD =
 
 const WHICH_WORD = /(which|nearest|closest|quel(?:le)?|le plus proche|la plus proche|أي|اي|أقرب|اقرب|واش من|chkoun|wach men)/iu;
 
+/** French (and common Darija/Arabizi) names of mission cities that differ from the English one. */
+const EXONYMS: Record<string, string[]> = {
+  London: ["Londres", "Londra", "Lndn"],
+  Brussels: ["Bruxelles", "Brussel"],
+  Geneva: ["Genève", "Geneve"],
+  Bern: ["Berne"],
+  Frankfurt: ["Francfort"],
+  "The Hague": ["La Haye", "Den Haag"],
+  Montreal: ["Montréal"],
+  Barcelona: ["Barcelone"],
+  Moscow: ["Moscou"],
+  Beijing: ["Pékin", "Pekin"],
+  Cairo: ["Le Caire"],
+  Warsaw: ["Varsovie"],
+  Vienna: ["Vienne"],
+  Lisbon: ["Lisbonne"],
+  Athens: ["Athènes", "Athenes"],
+  Riyadh: ["Riyad"],
+  Jeddah: ["Djeddah", "Jedda"],
+  Copenhagen: ["Copenhague"],
+  Dubai: ["Dubaï"],
+  Tunis: ["Tounes"],
+  Seville: ["Séville"],
+  Naples: ["Napoli"],
+  Milan: ["Milano"],
+};
+
 /**
  * A city with an Algerian mission named as where they are ("on holiday in Barcelona", "à Alicante", "في دبي"),
  * for cities the place tables (lib/posts) don't list. Needs a locative before it, so a name used otherwise isn't read
  * as a place. Returns that mission as the person's office.
  */
+/** Consulates first: in a city with both, consular services are the consulate's. Permanent missions last. */
+const RANK: Record<string, number> = { "Consulate General": 0, Consulate: 1, Embassy: 2, "Permanent Mission": 3 };
+let byService: Mission[] | null = null;
+
 export function missionPostFromText(text: string): PostHint | null {
-  for (const m of MISSIONS) {
-    const names = [m.city, localCity(m.city, "fr"), localCity(m.city, "ar")].filter((x, i, a) => x && x.length > 2 && a.indexOf(x) === i);
+  byService ??= [...MISSIONS].sort((a, b) => (RANK[a.type] ?? 9) - (RANK[b.type] ?? 9));
+  for (const m of byService) {
+    const names = [m.city, ...(EXONYMS[m.city] ?? []), localCity(m.city, "ar")].filter((x, i, a) => x && x.length > 2 && a.indexOf(x) === i);
     for (const n of names) {
       const esc = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       if (new RegExp(`(?:^|[\\s,(])(?:in|at|à|a|au|en|near|from|de|fi|f|في|ب)\\s+${esc}(?![\\p{L}])|(?:^|\\s)(?:في|ب)${esc}(?![\\p{L}])`, "iu").test(text)) {

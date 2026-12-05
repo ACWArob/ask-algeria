@@ -4,6 +4,7 @@ import { getLocale } from "@/lib/i18n/server";
 import { getDict } from "@/lib/i18n";
 import { LEGAL_STRINGS } from "@/lib/i18n-legal";
 import { pageMeta } from "@/lib/seo-page";
+import { deepseekInUse } from "@/lib/primary";
 
 // Reads the language cookie on every request.
 export const dynamic = "force-dynamic";
@@ -25,6 +26,7 @@ export default async function LegalPage() {
           <h2 id={`legal-${i}`} className="display text-2xl font-semibold">{s.title}</h2>
           <ul className="mt-4 list-disc space-y-3 ps-5 marker:text-brand">
             {s.body.map((p, j) => <li key={j}>{p}</li>)}
+            {s === L.privacy && deepseekInUse() ? <li>{L.openrouter}</li> : null}
           </ul>
         </section>
       ))}

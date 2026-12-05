@@ -70,3 +70,11 @@ describe("cities with a mission but not in the place tables", () => {
     expect(missionPostFromText("Barcelona football club")).toBeNull();
   });
 });
+
+describe("French names of mission cities", () => {
+  it("Londres is London", async () => {
+    const { missionPostFromText } = await import("@/lib/missions");
+    expect(missionPostFromText("Je vis à Londres et j'épouse un Britannique")?.post).toBe("Consulate General of Algeria in London");
+    expect(missionPostFromText("Rani f Londres w bghit n3mel procuration")?.post).toMatch(/London/);
+  });
+});

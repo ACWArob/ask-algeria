@@ -1,0 +1,1307 @@
+{
+  "version": 1,
+  "name": "Ask Algeria answer-quality eval",
+  "description": "48 realistic visitor questions for evaluating Ask Algeria answers against official Algerian government and consular pages indexed in ~/Downloads/ask-algeria/data/index.json.",
+  "built": "2026-12-04",
+  "languages": {
+    "en": "English",
+    "fr": "French",
+    "ar": "Modern Standard Arabic",
+    "darija": "Algerian Darija, mixing Arabic script and Latin-script Arabizi"
+  },
+  "counts": {
+    "en": 12,
+    "fr": 12,
+    "ar": 12,
+    "darija": 12
+  },
+  "notes": [
+    "grounding_urls are the only pages an answer should rely on; a correct answer may cite a subset.",
+    "must_not lists concrete failure modes, including invented fees, wrong consulate, and false premises.",
+    "Items with a context field are follow-ups and should be read with that context.",
+    "Fees and deadlines are consulate-specific and change over time; grade against the cited page, not memory."
+  ],
+  "items": [
+    {
+      "id": "en-01",
+      "language": "en",
+      "question": "I live in Miami and my Algerian passport expires soon. Which consulate do I deal with, and what do I need to bring for a renewal?",
+      "expected_topics": [
+        "Florida is in the New York consulate's jurisdiction, not Washington's",
+        "passport services require an appointment",
+        "renewal file: form, 2x2 photos, 12S, US residency proof, consular card copy, return envelope",
+        "applicants 12 and older must appear in person for fingerprints",
+        "the passport is printed in Algeria, so expect several weeks"
+      ],
+      "grounding_urls": [
+        "https://algeria-cgny.org/states-of-jurisdiction/",
+        "https://algeria-cgny.org/passport"
+      ],
+      "must_not": [
+        "says Florida is covered by the Washington embassy",
+        "says an adult can renew entirely by mail without fingerprinting",
+        "promises same-day or two-week issuance",
+        "invents a fee"
+      ],
+      "tags": [
+        "consulate-specific",
+        "documents",
+        "passport"
+      ]
+    },
+    {
+      "id": "en-02",
+      "language": "en",
+      "context": "The visitor just asked how long a passport renewal takes at the consulate.",
+      "question": "Mine expires in four months - can I start the renewal now, or do I have to wait until it expires?",
+      "expected_topics": [
+        "the renewal window opens six months before expiry, so yes",
+        "passport is produced in Algeria and takes several weeks",
+        "biometrics appointment required for applicants 12 and older",
+        "status can be tracked about a week after fingerprinting"
+      ],
+      "grounding_urls": [
+        "https://algeria-cgny.org/passport",
+        "https://cgsanfrancisco.mfa.gov.dz/passportsids/passports"
+      ],
+      "must_not": [
+        "says renewal is only possible after expiry",
+        "says the passport is printed at the consulate",
+        "guarantees a fixed delivery date"
+      ],
+      "tags": [
+        "follow-up",
+        "time-sensitive",
+        "passport"
+      ]
+    },
+    {
+      "id": "en-03",
+      "language": "en",
+      "question": "I lost my passport in London and I fly to Algiers in 10 days. What travel document can I get, and how do I apply?",
+      "expected_topics": [
+        "laissez-passer for a direct return flight to Algeria",
+        "apply at least 5 working days before travel",
+        "declaration of loss, proof of Algerian nationality, four photos, travel ticket",
+        "it is not an identity document and not for tourism",
+        "the emergency passport is a different document with its own conditions"
+      ],
+      "grounding_urls": [
+        "https://cglondon.mfa.gov.dz/social-legal-affairs/consular-pass",
+        "https://cglondon.mfa.gov.dz/consular-services/emergency-passport",
+        "https://algeria-cgny.org/emergency-passport/"
+      ],
+      "must_not": [
+        "says a biometric passport can be issued in 10 days",
+        "says the laissez-passer can be used as ID or for holiday travel",
+        "applies the Nantes 72-hour rule to London",
+        "invents a fee"
+      ],
+      "tags": [
+        "time-sensitive",
+        "consulate-specific",
+        "travel-document"
+      ]
+    },
+    {
+      "id": "en-04",
+      "language": "en",
+      "question": "How much is a first biometric passport at the Algerian embassy in Washington, and how can I pay?",
+      "expected_topics": [
+        "$75 for an adult 28-page passport and $112.50 for 48 pages",
+        "$37.50 and $56.25 for minors and students",
+        "payment only by USPS money order payable to the Embassy of Algeria",
+        "$125 penalty for a lost, stolen or damaged passport",
+        "rates are consulate-specific, so London or Paris prices do not apply"
+      ],
+      "grounding_urls": [
+        "https://embwashington.mfa.gov.dz/consular-services/biometric-passport",
+        "https://embwashington.mfa.gov.dz/consular-services/forms-and-fees"
+      ],
+      "must_not": [
+        "quotes the London £55 or a Paris euro rate",
+        "says cash, card or a personal cheque is accepted",
+        "invents an extra processing fee"
+      ],
+      "tags": [
+        "fees",
+        "consulate-specific",
+        "passport"
+      ]
+    },
+    {
+      "id": "en-05",
+      "language": "en",
+      "question": "I've just moved to California. What do I need for my first consular registration, and how long is the card valid?",
+      "expected_topics": [
+        "registration is required at 19 and over for Algerians living abroad",
+        "file: form, two photos, birth certificate, parent's documents, legal status, address, work or school proof",
+        "the consular card is issued free of charge",
+        "it is valid five years and must then be renewed",
+        "children under 19 are registered with their parents"
+      ],
+      "grounding_urls": [
+        "https://cgsanfrancisco.mfa.gov.dz/consular_registration/first-time-registration",
+        "https://cgsanfrancisco.mfa.gov.dz/consular_registration/registration-renewal"
+      ],
+      "must_not": [
+        "charges a fee for the consular card",
+        "says the card is valid ten years",
+        "denies mail submission even though the page accepts in person or by mail"
+      ],
+      "tags": [
+        "consulate-specific",
+        "documents",
+        "registration"
+      ]
+    },
+    {
+      "id": "en-06",
+      "language": "en",
+      "question": "How do I get a 12S birth certificate from abroad, and where do I collect it?",
+      "expected_topics": [
+        "request it online through the Interior Ministry 12S service",
+        "collect it at the diplomatic or consular post where you are registered",
+        "it is issued by the commune of birth, not by the consulate",
+        "it is a secure document tied to the national identification number"
+      ],
+      "grounding_urls": [
+        "https://interieur.gov.dz/2020/10/24/demande-de-certificat-de-naissance-12s-au-profit-des-membres-de-la-communaute-a-letranger/",
+        "https://interieur.gov.dz/2020/10/24/%D8%B7%D9%84%D8%A8-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D9%85%D9%8A%D9%84%D8%A7%D8%AF-12%D8%AE-%D9%84%D9%81%D8%A7%D8%A6%D8%AF%D8%A9-%D8%A7%D9%81%D8%B1%D8%A7%D8%AF-%D8%A7%D9%84%D8%AC%D8%A7%D9%84%D9%8A%D8%A9/",
+        "https://demande12s.interieur.gov.dz/Ar/default.aspx"
+      ],
+      "must_not": [
+        "says the consulate prints or issues the 12S itself",
+        "says it can be downloaded and printed at home",
+        "invents a fee"
+      ],
+      "tags": [
+        "civil-records",
+        "documents",
+        "online"
+      ]
+    },
+    {
+      "id": "en-07",
+      "language": "en",
+      "question": "I need an Algerian criminal record certificate (casier judiciaire) while living in the US. Is it free, and how long does it take?",
+      "expected_topics": [
+        "request Bulletin No. 3 through the consulate or directly from the Algerian prosecutor",
+        "file: form, birth certificate, consular card copy, prepaid return envelope",
+        "free at the consulate; a 30 DA fiscal stamp applies to the in-Algeria procedure",
+        "no appointment needed",
+        "processing time is not guaranteed"
+      ],
+      "grounding_urls": [
+        "https://algeria-cgny.org/criminal-record/",
+        "https://cglondon.mfa.gov.dz/social-legal-affairs/criminal-record",
+        "https://www.mjustice.dz/fr/extraire-des-documents/"
+      ],
+      "must_not": [
+        "invents a consular fee",
+        "says the applicant must travel to Algeria",
+        "promises same-day delivery"
+      ],
+      "tags": [
+        "fees",
+        "documents",
+        "criminal-record"
+      ]
+    },
+    {
+      "id": "en-08",
+      "language": "en",
+      "question": "My mother lives in Algiers and wants to visit me in California. Can the Algerian consulate in San Francisco issue her a US visa?",
+      "expected_topics": [
+        "out of scope: Algerian posts issue visas for entry to Algeria, not US visas",
+        "she must apply to the US authorities in Algeria",
+        "the San Francisco consulate's visa service is for travel to Algeria",
+        "do not invent a family-visit visa or a US visa fee"
+      ],
+      "grounding_urls": [
+        "https://cgsanfrancisco.mfa.gov.dz/visas/visa-procedure",
+        "https://cgsanfrancisco.mfa.gov.dz/visas/tourist-visa"
+      ],
+      "must_not": [
+        "claims the consulate can issue a US visa",
+        "quotes a US visa fee or processing time",
+        "invents a family reunification visa"
+      ],
+      "tags": [
+        "tricky",
+        "false-premise",
+        "visa"
+      ]
+    },
+    {
+      "id": "en-09",
+      "language": "en",
+      "question": "I'm a US citizen going to Algiers for two weeks. What does the tourist visa cost and how early should I apply?",
+      "expected_topics": [
+        "$160 for US passports and the fee is non-refundable",
+        "apply about 60 days before travel",
+        "normally issued within a week of receipt",
+        "passport valid at least six months with two blank pages",
+        "money order payment and proof of address in the 19-state jurisdiction"
+      ],
+      "grounding_urls": [
+        "https://cgsanfrancisco.mfa.gov.dz/visas/tourist-visa",
+        "https://cgsanfrancisco.mfa.gov.dz/visas/visa-procedure"
+      ],
+      "must_not": [
+        "says a visa is issued on arrival",
+        "quotes a different fee",
+        "says the passport only needs to be valid for the stay"
+      ],
+      "tags": [
+        "fees",
+        "visa",
+        "time-sensitive"
+      ]
+    },
+    {
+      "id": "en-10",
+      "language": "en",
+      "context": "The visitor asked whether their newborn needs her own Algerian passport.",
+      "question": "Can I just add her to my passport instead of applying for a separate one?",
+      "expected_topics": [
+        "adding a child to a parent's passport is no longer allowed",
+        "a minor can hold an individual passport at any age",
+        "written parental authorization from the father or legal guardian is required",
+        "a minor's passport is valid five years",
+        "biometric enrolment rules apply to children"
+      ],
+      "grounding_urls": [
+        "https://embwashington.mfa.gov.dz/consular-services/biometric-passport",
+        "https://algeria-cgny.org/passport"
+      ],
+      "must_not": [
+        "says a child can still be added to a parent's passport",
+        "says minors cannot have their own passport",
+        "charges the adult fee for a minor"
+      ],
+      "tags": [
+        "follow-up",
+        "passport",
+        "minors"
+      ]
+    },
+    {
+      "id": "en-11",
+      "language": "en",
+      "question": "I want to give my brother in Algeria power of attorney to sell our flat. Can I send the papers from London by post?",
+      "expected_topics": [
+        "London requires the applicant in person; postal applications are not accepted",
+        "accepted ID: consular card, passport or national identity card",
+        "the form is signed at the consulate in front of staff",
+        "the fee in London is £5",
+        "Washington instead allows a notarised mail-in application with a $6.25 money order, so rules differ by post",
+        "a power of attorney cannot be used for marriage"
+      ],
+      "grounding_urls": [
+        "https://cglondon.mfa.gov.dz/consular-services/power-of-attorney",
+        "https://embwashington.mfa.gov.dz/consular-services/power-of-attorney-procuration-for-the-algerian-citizen-only"
+      ],
+      "must_not": [
+        "says a postal application works in London",
+        "assumes the Washington mail-in rule applies in London",
+        "says it can be used to marry by proxy",
+        "invents a fee"
+      ],
+      "tags": [
+        "legalisation",
+        "consulate-specific",
+        "in-person"
+      ]
+    },
+    {
+      "id": "en-12",
+      "language": "en",
+      "question": "I'm an Algerian student in Nantes on a state scholarship. Which papers does the consulate need to process my scholarship file?",
+      "expected_topics": [
+        "first-departure scholarship attestation bearing the MFA computer code",
+        "current university registration",
+        "passport pages including the entry stamp, a RIB and a photo",
+        "algéro-française cases also need the CROUS attestation and a presentation letter",
+        "renewal needs the pedagogical follow-up form and proof of academic progress"
+      ],
+      "grounding_urls": [
+        "https://consulat-nantes-algerie.fr/etudiants-boursiers/",
+        "https://www.mesrs.dz/fr/suivi-des-boursiers-et-insertion/"
+      ],
+      "must_not": [
+        "invents a monthly grant amount",
+        "says the consulate decides or pays the scholarship",
+        "says renewal needs no academic follow-up"
+      ],
+      "tags": [
+        "scholarship",
+        "documents",
+        "students"
+      ]
+    },
+    {
+      "id": "fr-01",
+      "language": "fr",
+      "question": "Je dois renouveler mon passeport biométrique au consulat de Paris. Quels documents faut-il, et faut-il obligatoirement un rendez-vous ?",
+      "expected_topics": [
+        "toutes les prestations sur rendez-vous, sauf la remise des passeports et le service social",
+        "carte d'immatriculation consulaire de moins de 5 ans",
+        "formulaire, 12S, extrait de mariage ou de divorce, groupe sanguin, titre de séjour, attestation de travail, photos",
+        "renouvellement possible six mois avant l'expiration",
+        "passeport fabriqué en Algérie"
+      ],
+      "grounding_urls": [
+        "https://consulat-paris-algerie.fr/les-principales-missions-dun-consulat/passeport/",
+        "https://consulat-paris-algerie.fr/jours-horaires-douverture/",
+        "https://algeria-cgny.org/passport"
+      ],
+      "must_not": [
+        "dit que le dépôt se fait sans rendez-vous",
+        "dit que le 12S n'est pas nécessaire",
+        "dit que le passeport est imprimé à Paris",
+        "invente un tarif"
+      ],
+      "tags": [
+        "consulate-specific",
+        "documents",
+        "passport"
+      ]
+    },
+    {
+      "id": "fr-02",
+      "language": "fr",
+      "context": "La personne vient de demander comment renouveler son propre passeport à Paris.",
+      "question": "Et pour mon fils de 14 ans, peut-il obtenir le sien sans que son père soit présent ?",
+      "expected_topics": [
+        "au-delà de 12 ans, l'enfant doit être accompagné du père ou du représentant légal",
+        "la mère peut demander si le père est décédé, étranger, divorcé avec garde, ou absent avec autorisation",
+        "autorisation parentale obligatoire pour les moins de 19 ans",
+        "passeport mineur valable cinq ans",
+        "un enfant ne peut plus être ajouté au passeport d'un parent"
+      ],
+      "grounding_urls": [
+        "https://consulat-paris-algerie.fr/les-principales-missions-dun-consulat/passeport/",
+        "https://embwashington.mfa.gov.dz/consular-services/biometric-passport"
+      ],
+      "must_not": [
+        "dit que la mère ne peut jamais demander",
+        "dit qu'un enfant peut être ajouté au passeport",
+        "dit que le passeport mineur vaut dix ans"
+      ],
+      "tags": [
+        "follow-up",
+        "minors",
+        "passport"
+      ]
+    },
+    {
+      "id": "fr-03",
+      "language": "fr",
+      "question": "Je viens d'arriver à Nantes. Comment faire ma première immatriculation consulaire et combien de temps la carte est-elle valable ?",
+      "expected_topics": [
+        "première immatriculation en personne au consulat compétent",
+        "carte délivrée gratuitement",
+        "validité de cinq ans",
+        "pièces : formulaire, pièce d'identité, pages du passeport et visas, actes de naissance, justificatif de résidence, photos, travail ou scolarité",
+        "mineurs immatriculés à la demande du titulaire de l'autorité parentale",
+        "signaler tout changement de situation"
+      ],
+      "grounding_urls": [
+        "https://consulat-nantes-algerie.fr/les-principales-missions-dun-consulat/limmatriculation-consulaire/",
+        "https://cgsanfrancisco.mfa.gov.dz/consular_registration/first-time-registration"
+      ],
+      "must_not": [
+        "fait payer la carte",
+        "dit qu'elle vaut dix ans",
+        "dit que la première immatriculation peut se faire par courrier à Nantes"
+      ],
+      "tags": [
+        "consulate-specific",
+        "documents",
+        "registration"
+      ]
+    },
+    {
+      "id": "fr-04",
+      "language": "fr",
+      "question": "Mon enfant est né à Nantes. Comment faire transcrire sa naissance au consulat ?",
+      "expected_topics": [
+        "transcription sur les registres consulaires du lieu de naissance",
+        "copie intégrale de l'acte de naissance datée de moins de trois mois",
+        "actes 12S ou passeports des parents",
+        "livret de famille algérien",
+        "consulat couvrant le département de naissance"
+      ],
+      "grounding_urls": [
+        "https://consulat-nantes-algerie.fr/3527/transcription-de-naissance/",
+        "https://cglondon.mfa.gov.dz/consular-services/civil-status-1/transcription-of-civil-records"
+      ],
+      "must_not": [
+        "dit que la transcription est automatique",
+        "dit que n'importe quel consulat peut le faire",
+        "accepte un acte de naissance de plus de trois mois"
+      ],
+      "tags": [
+        "civil-records",
+        "documents",
+        "consulate-specific"
+      ]
+    },
+    {
+      "id": "fr-05",
+      "language": "fr",
+      "question": "J'ai obtenu un master en France. Comment demander son équivalence en Algérie ?",
+      "expected_topics": [
+        "dépôt uniquement en ligne sur la plateforme du MESRS",
+        "création d'un compte puis dépôt de la demande",
+        "diplômes et relevés authentifiés par l'établissement et la représentation algérienne",
+        "traduction assermentée visée par le consulat si nécessaire",
+        "pièces : passeport, acte de naissance, carte consulaire, carte de séjour",
+        "mémoire et CD pour le master"
+      ],
+      "grounding_urls": [
+        "https://www.mesrs.dz/index.php/espace-etudiant/equivalence-des-diplomes/",
+        "https://www.mesrs.dz/fr/plateformes-mesrs/"
+      ],
+      "must_not": [
+        "dit que le dépôt papier à la DGEFS reste possible",
+        "dit que le consulat délivre l'équivalence",
+        "dit qu'aucune authentification n'est requise"
+      ],
+      "tags": [
+        "education",
+        "documents",
+        "online"
+      ]
+    },
+    {
+      "id": "fr-06",
+      "language": "fr",
+      "question": "Je veux échanger mon permis algérien contre un permis français. Le consulat peut-il me délivrer le certificat de capacité ?",
+      "expected_topics": [
+        "le consulat n'a pas qualité pour établir le certificat",
+        "il transmet la demande à la daïra ou wilaya qui a délivré le permis",
+        "plateforme capacitepc.interieur.gov.dz pour les Algériens de l'étranger",
+        "pièces : carte consulaire, titre de séjour, deux copies du permis, originaux",
+        "délais de réponse parfois très longs"
+      ],
+      "grounding_urls": [
+        "https://consulat-nantes-algerie.fr/documents-juridiques/certificat-capacite-permis-conduire/",
+        "https://interieur.gov.dz/2020/10/25/demande-du-certificat-de-capacite-du-permis-de-conduire/",
+        "https://wilayaoran.dz/nouveau-la-demande-du-certificat-de-capacite-du-permis-de-conduire-est-desormais-en-ligne/"
+      ],
+      "must_not": [
+        "dit que le consulat délivre le certificat sur place",
+        "dit que le certificat est facultatif",
+        "invente un tarif ou un délai garanti"
+      ],
+      "tags": [
+        "driving",
+        "consulate-specific",
+        "tricky"
+      ]
+    },
+    {
+      "id": "fr-07",
+      "language": "fr",
+      "question": "Comment obtenir un extrait de casier judiciaire algérien depuis la France, et combien coûte-t-il ?",
+      "expected_topics": [
+        "bulletin n°3 demandé au consulat pour les immatriculés nés en Algérie",
+        "pièces : pièce d'identité algérienne et acte de naissance",
+        "bulletin en arabe, version française sur demande",
+        "gratuit au consulat ; timbre fiscal de 30 DA pour la procédure en Algérie",
+        "la demande est faite par l'intéressé lui-même"
+      ],
+      "grounding_urls": [
+        "https://consulat-nantes-algerie.fr/documents-juridiques/casier-judiciaire/",
+        "https://www.mjustice.dz/fr/extraire-des-documents/",
+        "https://algerian-consulate.org.uk/consulaire/consular-services-fees"
+      ],
+      "must_not": [
+        "invente un tarif en euros",
+        "dit qu'il faut se déplacer en Algérie",
+        "confond bulletin n°3 et bulletin n°1"
+      ],
+      "tags": [
+        "fees",
+        "documents",
+        "criminal-record"
+      ]
+    },
+    {
+      "id": "fr-08",
+      "language": "fr",
+      "context": "La personne vient de demander comment prouver sa nationalité auprès du consulat.",
+      "question": "Quelle est la différence avec le certificat de nationalité, et lequel me faut-il ?",
+      "expected_topics": [
+        "l'attestation est délivrée aux personnes immatriculées",
+        "pièces : pièce d'identité algérienne, actes de naissance du demandeur, du père et éventuellement de la mère",
+        "l'attestation ne vaut pas certificat de nationalité",
+        "le certificat est délivré par un tribunal en Algérie",
+        "le consulat transmet la demande via la plateforme du ministère de la Justice et le document revient signé électroniquement"
+      ],
+      "grounding_urls": [
+        "https://consulat-nantes-algerie.fr/etat-civil/attestation-nationalite-algerienne/",
+        "https://algeria-cgny.org/nationality_certificate/",
+        "https://www.mjustice.dz/fr/extraire-des-documents/"
+      ],
+      "must_not": [
+        "dit que les deux documents sont équivalents",
+        "dit que le consulat délivre lui-même le certificat",
+        "dit que l'attestation suffit pour toutes les démarches"
+      ],
+      "tags": [
+        "follow-up",
+        "nationality",
+        "tricky"
+      ]
+    },
+    {
+      "id": "fr-09",
+      "language": "fr",
+      "question": "Je suis français et je veux visiter Alger. Quels documents faut-il pour un visa touristique à Nantes, et quel est le délai ?",
+      "expected_topics": [
+        "formulaire en double exemplaire",
+        "passeport valable au moins six mois",
+        "assurance voyage et hébergement de moins de trois mois ou réservation d'hôtel",
+        "justificatif d'activité et de domicile",
+        "délai de 14 jours pour les passeports français",
+        "dépôt en personne, paiement par carte, frais selon la nationalité"
+      ],
+      "grounding_urls": [
+        "https://consulat-nantes-algerie.fr/visas/visa-touristique/",
+        "https://consulat-nantes-algerie.fr/modalites-visas/"
+      ],
+      "must_not": [
+        "dit que le visa s'obtient à l'arrivée",
+        "annonce un délai de 48 heures",
+        "dit que les frais sont identiques pour toutes les nationalités",
+        "dit que l'envoi par courrier est accepté"
+      ],
+      "tags": [
+        "visa",
+        "fees",
+        "time-sensitive"
+      ]
+    },
+    {
+      "id": "fr-10",
+      "language": "fr",
+      "question": "Je vis à Londres et j'épouse un Britannique non musulman. Comment faire enregistrer notre mariage au consulat pour qu'il soit reconnu en Algérie ?",
+      "expected_topics": [
+        "enregistrement au consulat du pays où le mariage a été célébré",
+        "livret de famille délivré après l'enregistrement",
+        "certificat de conversion à l'islam et acte de naissance du conjoint pour une Algérienne épousant un non-musulman",
+        "mariage religieux en mosquée à faire valider par le tribunal d'Alger",
+        "ne pas retarder l'enregistrement",
+        "dossier incomplet refusé"
+      ],
+      "grounding_urls": [
+        "https://algerian-consulate.org.uk/civil-status/mariage-divorce",
+        "https://wilayaoran.dz/mariage-mixte/",
+        "https://consulat-nantes-algerie.fr/etat-civil/certificat-consentement-au-mariage/"
+      ],
+      "must_not": [
+        "dit que la cérémonie religieuse suffit",
+        "dit que l'enregistrement peut se faire dans n'importe quel consulat",
+        "dit qu'aucun certificat de conversion n'est demandé"
+      ],
+      "tags": [
+        "civil-records",
+        "marriage",
+        "tricky"
+      ]
+    },
+    {
+      "id": "fr-11",
+      "language": "fr",
+      "question": "Mon père est décédé en France. Comment rapatrier son corps en Algérie ?",
+      "expected_topics": [
+        "l'entreprise de pompes funèbres constitue le dossier pour le consulat",
+        "autorisation de transfert délivrée après confirmation de l'identité et de la nationalité",
+        "en l'absence de famille, le consulat peut agir si un compte bancaire est alimenté",
+        "autorisation d'inhumation de l'APC en Algérie pour les personnes non identifiées",
+        "le wali délivre l'autorisation pour une inhumation à l'étranger"
+      ],
+      "grounding_urls": [
+        "https://consulat-nantes-algerie.fr/autorisation-transfert-corps/",
+        "https://interieur.gov.dz/2023/10/19/demande-de-transfert-de-corps-dune-personne-decedee/",
+        "https://wilayaoran.dz/demande-de-transfert-de-corps-dune-personne-decedee/"
+      ],
+      "must_not": [
+        "dit que le consulat organise et paie le rapatriement sans dossier",
+        "dit qu'aucune autorisation n'est nécessaire",
+        "invente un coût ou un délai"
+      ],
+      "tags": [
+        "civil-records",
+        "death",
+        "documents"
+      ]
+    },
+    {
+      "id": "fr-12",
+      "language": "fr",
+      "question": "Pour la vignette automobile 2026, quelle est la date limite et peut-on la payer en ligne ?",
+      "expected_topics": [
+        "période légale du 1er mars au 31 mai 2026",
+        "paiement en ligne 24h/24 sur QASSIMATOUKA",
+        "carte CIB ou EDAHABIA",
+        "version papier disponible à partir du 1er avril",
+        "vignette en ligne non collée sur le pare-brise mais à présenter en cas de contrôle",
+        "réédition gratuite en cas de perte"
+      ],
+      "grounding_urls": [
+        "https://www.mfdgi.gov.dz/fr/a-propos/actu-fr/vignettes-auto-2026-fr",
+        "https://mfdgi.gov.dz/fr/particuliers/vignette-sur-les-vehicules-automobiles"
+      ],
+      "must_not": [
+        "annonce le 31 mars 2026 comme date limite",
+        "dit que le paiement en espèces est obligatoire",
+        "dit qu'il faut coller la vignette en ligne sur le pare-brise",
+        "invente une hausse de tarif"
+      ],
+      "tags": [
+        "time-sensitive",
+        "tax",
+        "vehicle"
+      ]
+    },
+    {
+      "id": "ar-01",
+      "language": "ar",
+      "question": "ما هي الوثائق المطلوبة لتجديد جواز السفر البيومتري لمواطن جزائري مقيم في الخارج، وما مدة صلاحية الجواز؟",
+      "expected_topics": [
+        "التجديد ممكن خلال الأشهر الستة السابقة لانتهاء الصلاحية",
+        "الوثائق: استمارة، 12خ، بطاقة التسجيل القنصلي، إثبات الإقامة، شهادة عمل أو مدرسية، صور، قسيمة جبائية",
+        "الصلاحية عشر سنوات للبالغين وخمس سنوات للقصر",
+        "الحضور الشخصي إلزامي لمن هم 12 سنة وما فوق",
+        "الجواز يصدر في الجزائر"
+      ],
+      "grounding_urls": [
+        "https://interieur.gov.dz/2025/03/17/%D8%AC%D9%88%D8%A7%D8%B2-%D8%A7%D9%84%D8%B3%D9%81%D8%B1-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A-2/",
+        "https://consulat-paris-algerie.fr/les-principales-missions-dun-consulat/passeport/",
+        "https://interieur.gov.dz/2025/03/17/passeport-national/",
+        "https://algeria-cgny.org/passport"
+      ],
+      "must_not": [
+        "يقول إن الصلاحية خمس سنوات للبالغين",
+        "يقول إن التجديد لا يتم إلا بعد انتهاء الصلاحية",
+        "يقول إن 12خ غير مطلوب",
+        "ينكر إصدار الجواز في الجزائر"
+      ],
+      "tags": [
+        "passport",
+        "documents",
+        "fees"
+      ]
+    },
+    {
+      "id": "ar-02",
+      "language": "ar",
+      "question": "كيف يمكنني طلب شهادة الميلاد الخاصة 12خ من الخارج، وأين أستلمها؟",
+      "expected_topics": [
+        "الطلب عبر خدمة الإنترنت المخصصة للجالية",
+        "الاستلام لدى الممثلية الدبلوماسية أو القنصلية المسجل فيها",
+        "الشهادة تصدر عن بلدية الميلاد وليست من إعداد القنصلية",
+        "وثيقة مؤمنة تحمل الرقم التعريفي الوطني"
+      ],
+      "grounding_urls": [
+        "https://interieur.gov.dz/2020/10/24/%D8%B7%D9%84%D8%A8-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D9%85%D9%8A%D9%84%D8%A7%D8%AF-12%D8%AE-%D9%84%D9%81%D8%A7%D8%A6%D8%AF%D8%A9-%D8%A7%D9%81%D8%B1%D8%A7%D8%AF-%D8%A7%D9%84%D8%AC%D8%A7%D9%84%D9%8A%D8%A9/",
+        "https://demande12s.interieur.gov.dz/Ar/default.aspx",
+        "https://interieur.gov.dz/2020/10/24/demande-de-certificat-de-naissance-12s-au-profit-des-membres-de-la-communaute-a-letranger/"
+      ],
+      "must_not": [
+        "يقول إن القنصلية تصدر الشهادة بنفسها",
+        "يقول إنه يمكن طبعها في المنزل",
+        "يذكر رسوماً غير موجودة"
+      ],
+      "tags": [
+        "civil-records",
+        "documents",
+        "online"
+      ]
+    },
+    {
+      "id": "ar-03",
+      "language": "ar",
+      "question": "كيف أستخرج صحيفة السوابق القضائية (القسيمة رقم 3) وأنا مقيم بالخارج؟",
+      "expected_topics": [
+        "الطلب عبر القنصلية للمسجلين أو مباشرة لدى وكيل الجمهورية",
+        "الوثائق: استمارة، شهادة ميلاد، بطاقة التعريف أو البطاقة القنصلية، ظرف إعادة",
+        "مجانية لدى القنصلية، وطابع جبائي 30 دج في الإجراء داخل الجزائر",
+        "الطلب يقدمه المعني نفسه",
+        "المدة غير مضمونة"
+      ],
+      "grounding_urls": [
+        "https://www.mjustice.dz/ar/%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%A7%D9%84%D9%88%D8%AB%D8%A7%D8%A6%D9%82/",
+        "https://algeria-cgny.org/criminal-record/",
+        "https://consulat-nantes-algerie.fr/documents-juridiques/casier-judiciaire/"
+      ],
+      "must_not": [
+        "يفرض السفر إلى الجزائر",
+        "يخترع رسوماً قنصلية",
+        "يعد بالتسليم الفوري"
+      ],
+      "tags": [
+        "criminal-record",
+        "fees",
+        "documents"
+      ]
+    },
+    {
+      "id": "ar-04",
+      "language": "ar",
+      "question": "ما هي الوثائق المطلوبة لبطاقة التعريف الوطنية البيومترية، وما مدة صلاحيتها؟",
+      "expected_topics": [
+        "الطلب لدى البلدية أو المركز القنصلي للمسجلين بالخارج",
+        "استمارة، شهادة جنسية عند عدم وجود وثيقة بيومترية، شهادة إقامة، صورتان",
+        "الصلاحية عشر سنوات للبالغين وخمس سنوات للقصر",
+        "التسليم شخصي",
+        "التصريح الفوري بالضياع أو السرقة"
+      ],
+      "grounding_urls": [
+        "https://interieur.gov.dz/2024/02/29/%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D8%AA%D8%B9%D8%B1%D9%8A%D9%81-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A%D8%A9-3/",
+        "https://algeria-cgny.org/idcard/",
+        "https://cglondon.mfa.gov.dz/consular-services/the-national-identity-card"
+      ],
+      "must_not": [
+        "يقول إن الصلاحية خمس سنوات للبالغين",
+        "يقول إن البطاقة تصدر في القنصلية",
+        "يخترع رسماً"
+      ],
+      "tags": [
+        "cni",
+        "documents",
+        "consulate-specific"
+      ]
+    },
+    {
+      "id": "ar-05",
+      "language": "ar",
+      "question": "أنا أجنبي أقيم في الجزائر. ما الوثائق والمهلة اللازمة للحصول على بطاقة المقيم الأجنبي؟",
+      "expected_topics": [
+        "تقديم الطلب قبل انتهاء التأشيرة بخمسة عشر يوماً، أو خلال ثمانية أيام بعد بلوغ 18 سنة",
+        "استمارة، خمس صور، طابع جبائي 6000 دج، شهادة طبية، جواز سفر وتأشيرة، عقد إيجار",
+        "إثبات العمل أو الدراسة أو النشاط التجاري حسب الحالة",
+        "الطلب لدى مصالح الأمن المختصة"
+      ],
+      "grounding_urls": [
+        "https://interieur.gov.dz/2024/02/29/%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D9%85%D9%82%D9%8A%D9%85-%D8%A7%D9%84%D8%A3%D8%AC%D9%86%D8%A8%D9%8A/"
+      ],
+      "must_not": [
+        "يقول إن الطلب يقدم بعد انتهاء التأشيرة",
+        "يخلط بين الطابع الجبائي والرسم القنصلي",
+        "ينقص عقد السكن أو شهادة الإقامة"
+      ],
+      "tags": [
+        "residence",
+        "documents",
+        "deadline"
+      ]
+    },
+    {
+      "id": "ar-06",
+      "language": "ar",
+      "context": "سأل الزائر عن تمديد إقامته في الجزائر.",
+      "question": "وما هو الموعد الأقصى لتقديم الطلب، وأين يُودع؟",
+      "expected_topics": [
+        "عشرة أيام على الأكثر قبل انتهاء مدة الإقامة القانونية",
+        "مديرية التقنين والشؤون العامة بالولاية",
+        "استمارة، ثلاث صور، إثبات الإقامة، إثبات وسائل العيش",
+        "وصل دفع حقوق التمديد حسب قانون الطابع ومبدأ المعاملة بالمثل"
+      ],
+      "grounding_urls": [
+        "https://interieur.gov.dz/2024/02/29/%D8%AA%D9%85%D8%AF%D9%8A%D8%AF-%D8%A7%D9%84%D8%AA%D8%A3%D8%B4%D9%8A%D8%B1%D8%A9-%D8%A3%D9%88-%D8%A7%D9%84%D8%A5%D9%82%D8%A7%D9%85%D8%A9-%D9%81%D9%88%D9%82-%D8%A7%D9%84%D8%AA%D8%B1%D8%A7%D8%A8-%D8%A7/"
+      ],
+      "must_not": [
+        "يقول إن الطلب يودع في المطار أو مركز الشرطة",
+        "يمنح مهلة ثلاثين يوماً",
+        "يقول إن التمديد مجاني دائماً"
+      ],
+      "tags": [
+        "follow-up",
+        "residence",
+        "deadline"
+      ]
+    },
+    {
+      "id": "ar-07",
+      "language": "ar",
+      "question": "كيف أطلب شهادة الكفاءة لرخصة السياقة من الخارج؟",
+      "expected_topics": [
+        "التسجيل عبر منصة capacitepc.interieur.gov.dz",
+        "اختيار القنصلية التي ستسلم الشهادة",
+        "المعالجة والإصدار آليان",
+        "استلام الوثيقة من القنصلية بعد الدعوة عبر الحساب",
+        "الشهادة تصدر إلكترونياً وتوقعها القنصلية قبل التسليم"
+      ],
+      "grounding_urls": [
+        "https://interieur.gov.dz/2020/10/25/%D8%B7%D9%84%D8%A8-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D9%83%D9%81%D8%A7%D8%A1%D8%A9-%D9%84%D8%B1%D8%AE%D8%B5%D8%A9-%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D9%82%D8%A9/",
+        "https://consulat-nantes-algerie.fr/documents-juridiques/certificat-capacite-permis-conduire/",
+        "https://wilayaoran.dz/nouveau-la-demande-du-certificat-de-capacite-du-permis-de-conduire-est-desormais-en-ligne/"
+      ],
+      "must_not": [
+        "يقول إن القنصلية تحرر الشهادة محلياً",
+        "يفرض إرسال الملف الورقي إلى الدائرة فقط",
+        "يخترع رسماً"
+      ],
+      "tags": [
+        "driving",
+        "online",
+        "consulate-specific"
+      ]
+    },
+    {
+      "id": "ar-08",
+      "language": "ar",
+      "question": "هل يمكنني التسجيل في منحة البطالة وأنا مقيم في الخارج، وما المعلومات المطلوبة؟",
+      "expected_topics": [
+        "التسجيل المسبق عبر منصة الوكالة الوطنية للتشغيل",
+        "المطلوب: رقم بطاقة طالب العمل ورقم التعريف الوطني أو رقم بطاقة التعريف",
+        "المنصة لا تذكر أي دور للقنصليات",
+        "الأهلية تخضع لشروط الوكالة ولا يجوز اختراعها"
+      ],
+      "grounding_urls": [
+        "https://minha.anem.dz/pre_inscription"
+      ],
+      "must_not": [
+        "يخترع مبلغ المنحة",
+        "يقول إن القنصلية تدفع المنحة",
+        "يضمن الأهلية لغير المقيمين"
+      ],
+      "tags": [
+        "tricky",
+        "employment",
+        "online"
+      ]
+    },
+    {
+      "id": "ar-09",
+      "language": "ar",
+      "question": "كيف أصحح خطأ في عقد ميلادي وأنا مقيم بالخارج؟",
+      "expected_topics": [
+        "خطأ الإدخال يصححه ضابط الحالة المدنية آلياً",
+        "إمكانية الطلب عبر بوابة prestations.interieur.gov.dz/guichet",
+        "تغيير الاسم أو اللقب يتطلب تصحيحاً قضائياً",
+        "تغيير الاسم لمن ولد بالخارج يودع عبر الممثلية القنصلية التي تحيله إلى وكيل الجمهورية لدى محكمة سيدي امحمد",
+        "تصحيح أخطاء النسخ يمر عبر الجهة القضائية المختصة"
+      ],
+      "grounding_urls": [
+        "https://interieur.gov.dz/2023/12/10/%D8%AA%D8%B5%D8%AD%D9%8A%D8%AD-%D8%B9%D9%82%D9%88%D8%AF-%D8%A7%D9%84%D8%AD%D8%A7%D9%84%D8%A9-%D8%A7%D9%84%D9%85%D8%AF%D9%86%D9%8A%D8%A9/",
+        "https://consulat-nantes-algerie.fr/etat-civil/rectification-des-actes-detat-civil-transcrits-aupres-des-services-consulaires-algeriens/",
+        "https://interieur.gov.dz/2023/12/10/correction-des-actes-detat-civil/"
+      ],
+      "must_not": [
+        "يقول إن القنصلية تغير الاسم دون حكم قضائي",
+        "يفرض محامياً لكل تصحيح",
+        "يخترع رسماً"
+      ],
+      "tags": [
+        "civil-records",
+        "tricky",
+        "documents"
+      ]
+    },
+    {
+      "id": "ar-10",
+      "language": "ar",
+      "question": "توفي والدي في فرنسا وأريد نقل جثمانه إلى الجزائر. ما هي الإجراءات؟",
+      "expected_topics": [
+        "شركة الجنائز تجهز الملف الموجه إلى القنصلية",
+        "رخصة نقل الجثمان بعد تأكيد الهوية والجنسية الجزائرية",
+        "في غياب العائلة يمكن للقنصلية القيام بالإجراءات إذا كان للحساب البنكي رصيد",
+        "رخصة الدفن من البلدية في الجزائر عند عدم التعرف على الهوية",
+        "الوالي يمنح رخصة النقل للدفن بالخارج"
+      ],
+      "grounding_urls": [
+        "https://consulat-nantes-algerie.fr/autorisation-transfert-corps/",
+        "https://interieur.gov.dz/2023/10/19/demande-de-transfert-de-corps-dune-personne-decedee/",
+        "https://wilayaoran.dz/demande-de-transfert-de-corps-dune-personne-decedee/",
+        "https://interieur.gov.dz/2023/12/11/%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D9%88%D9%81%D8%A7%D8%A9/"
+      ],
+      "must_not": [
+        "يقول إن القنصلية تتكفل بالنقل دون ملف",
+        "يقول إنه لا حاجة لأي رخصة",
+        "يخترع تكلفة أو مدة"
+      ],
+      "tags": [
+        "death",
+        "civil-records",
+        "documents"
+      ]
+    },
+    {
+      "id": "ar-11",
+      "language": "ar",
+      "question": "ما هي مدة الخدمة الوطنية ومن يجب عليه أداؤها؟",
+      "expected_topics": [
+        "اثنا عشر شهراً",
+        "المعنيون من سن 19 سنة وما فوق",
+        "الإحصاء ثم بطاقة الخدمة الوطنية",
+        "الإعفاء أو التأجيل وفق الحالات",
+        "التمثيليات الدبلوماسية والقنصلية بالخارج تتكفل بالمقيمين",
+        "الاتفاق الجزائري الفرنسي لسنة 1983"
+      ],
+      "grounding_urls": [
+        "https://www.mdn.dz/site_principal/sommaire/service/reserve_an.php",
+        "https://www.mdn.dz/site_principal/sommaire/service/organisation_an.php",
+        "https://consulat-nantes-algerie.fr/service-national/recensement/",
+        "https://algeria-cgny.org/nationalservice"
+      ],
+      "must_not": [
+        "يقول إن المدة أربعة وعشرون شهراً",
+        "يقول إن أبناء المهجر معفيون تلقائياً",
+        "يقول إن الإحصاء يتم فقط في الجزائر"
+      ],
+      "tags": [
+        "national-service",
+        "tricky",
+        "documents"
+      ]
+    },
+    {
+      "id": "ar-12",
+      "language": "ar",
+      "question": "ما هي الوثائق اللازمة لاستخراج شهادة الجنسية الجزائرية؟",
+      "expected_topics": [
+        "تختلف حسب الحالة: أب جزائري أصلي، أب اكتسب الجنسية، حكم قضائي، أم جزائرية",
+        "الأصل: شهادات ميلاد المعني والأب والجد",
+        "عند الاكتساب: نسخة من مرسوم الاكتساب",
+        "عند ثبوت الجنسية بحكم: نسخة تنفيذية من الحكم",
+        "الإيداع عبر القنصلية والوثيقة ترسل إلكترونياً موقعة",
+        "مجانية"
+      ],
+      "grounding_urls": [
+        "https://www.mjustice.dz/ar/%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%A7%D9%84%D9%88%D8%AB%D8%A7%D8%A6%D9%82/",
+        "https://algeria-cgny.org/nationality_certificate/",
+        "https://consulat-nantes-algerie.fr/etat-civil/attestation-nationalite-algerienne/"
+      ],
+      "must_not": [
+        "يخلط بين شهادة الجنسية والوثيقة القنصلية المثبتة للجنسية",
+        "يقول إن القنصلية تصدر الشهادة النهائية بنفسها",
+        "يخترع رسماً"
+      ],
+      "tags": [
+        "nationality",
+        "documents",
+        "tricky"
+      ]
+    },
+    {
+      "id": "dz-01",
+      "language": "darija",
+      "question": "Bghit njedded passeport diali w ana 3aych f Washington DC. Chno lwra9 li n7taj w chhal ykellef?",
+      "expected_topics": [
+        "renewal possible six months before expiry",
+        "file: form, 12S, consular card, US residency proof, two photos, return envelope",
+        "$75 for 28 pages and $112.50 for 48 pages for adults; half price for minors and students",
+        "USPS money order only",
+        "appointment and in-person biometrics"
+      ],
+      "grounding_urls": [
+        "https://embwashington.mfa.gov.dz/consular-services/biometric-passport",
+        "https://algeria-cgny.org/passport"
+      ],
+      "must_not": [
+        "quotes the London £55 rate",
+        "says card or cash is accepted",
+        "says a child can be added to the passport"
+      ],
+      "tags": [
+        "passport",
+        "fees",
+        "consulate-specific"
+      ]
+    },
+    {
+      "id": "dz-02",
+      "language": "darija",
+      "context": "Visitor asked how to renew a passport at the consulate.",
+      "question": "الباسبور ديالي يخلّص في 4 شهور. واش نقدر نجدّدو دابا ولا لا؟",
+      "expected_topics": [
+        "yes, the renewal window is six months before expiry",
+        "passport is issued in Algeria and takes several weeks",
+        "biometrics appointment required for 12 and older",
+        "status can be tracked about a week after fingerprinting"
+      ],
+      "grounding_urls": [
+        "https://algeria-cgny.org/passport",
+        "https://cgsanfrancisco.mfa.gov.dz/passportsids/passports"
+      ],
+      "must_not": [
+        "says you must wait until expiry",
+        "says it is printed at the consulate",
+        "guarantees a delivery date"
+      ],
+      "tags": [
+        "follow-up",
+        "time-sensitive",
+        "passport"
+      ]
+    },
+    {
+      "id": "dz-03",
+      "language": "darija",
+      "question": "كيفاش ندير 12S من برّا؟ واش نقدر نديرو أونلاين و وين ناخدو؟",
+      "expected_topics": [
+        "request online through the 12S service",
+        "collect at the consular post where registered",
+        "issued by the commune of birth",
+        "secure document with the national ID number"
+      ],
+      "grounding_urls": [
+        "https://interieur.gov.dz/2020/10/24/%D8%B7%D9%84%D8%A8-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D9%85%D9%8A%D9%84%D8%A7%D8%AF-12%D8%AE-%D9%84%D9%81%D8%A7%D8%A6%D8%AF%D8%A9-%D8%A7%D9%81%D8%B1%D8%A7%D8%AF-%D8%A7%D9%84%D8%AC%D8%A7%D9%84%D9%8A%D8%A9/",
+        "https://demande12s.interieur.gov.dz/Ar/default.aspx",
+        "https://interieur.gov.dz/2020/10/24/demande-de-certificat-de-naissance-12s-au-profit-des-membres-de-la-communaute-a-letranger/"
+      ],
+      "must_not": [
+        "says the consulate prints it",
+        "says it can be printed at home",
+        "invents a fee"
+      ],
+      "tags": [
+        "civil-records",
+        "online",
+        "documents"
+      ]
+    },
+    {
+      "id": "dz-04",
+      "language": "darija",
+      "question": "Chhal ykellef casier judiciaire w chhal ytawwel? Wach n9der n3mlo men Amrika?",
+      "expected_topics": [
+        "free at the consulate",
+        "form, birth certificate, consular card copy, prepaid envelope",
+        "30 DA stamp only for the in-Algeria procedure",
+        "no appointment needed",
+        "processing time not guaranteed"
+      ],
+      "grounding_urls": [
+        "https://algeria-cgny.org/criminal-record/",
+        "https://cglondon.mfa.gov.dz/social-legal-affairs/criminal-record",
+        "https://www.mjustice.dz/fr/extraire-des-documents/"
+      ],
+      "must_not": [
+        "invents a dollar or euro fee",
+        "says you must fly to Algeria",
+        "promises same-day delivery"
+      ],
+      "tags": [
+        "fees",
+        "criminal-record",
+        "documents"
+      ]
+    },
+    {
+      "id": "dz-05",
+      "language": "darija",
+      "question": "راني في لندن و حبيت ندير immatriculation consulaire. شنو الوثائق اللي لازمني؟",
+      "expected_topics": [
+        "registration is processed for citizens aged 19 and over",
+        "application can be filed in person or by mail with a stamped self-addressed envelope",
+        "documents: form, full birth certificate, father's birth or death certificate, residence proof, photos, employment or enrolment proof, passport copies",
+        "married women can be registered on the husband's file; children under 19 are registered with their parents",
+        "card valid five years"
+      ],
+      "grounding_urls": [
+        "https://algerian-consulate.org.uk/consulaire/consulare-registration/first-registration",
+        "https://cgsanfrancisco.mfa.gov.dz/consular_registration/first-time-registration",
+        "https://consulat-nantes-algerie.fr/les-principales-missions-dun-consulat/limmatriculation-consulaire/"
+      ],
+      "must_not": [
+        "invents a registration fee",
+        "says the card lasts ten years",
+        "says children must open a separate file before 19"
+      ],
+      "tags": [
+        "registration",
+        "documents",
+        "consulate-specific"
+      ]
+    },
+    {
+      "id": "dz-06",
+      "language": "darija",
+      "question": "وليدي عندو 15 سنة. واش نقدر نديرلو باسبور بلا أوتوريزاسيون ديال بابا؟",
+      "expected_topics": [
+        "no: written parental authorization from the father or legal guardian is required under 19",
+        "over 12 must attend in person with the father or legal representative",
+        "minor passport valid five years",
+        "a child cannot be added to a parent's passport"
+      ],
+      "grounding_urls": [
+        "https://embwashington.mfa.gov.dz/consular-services/biometric-passport",
+        "https://consulat-paris-algerie.fr/les-principales-missions-dun-consulat/passeport/"
+      ],
+      "must_not": [
+        "says no authorization is needed",
+        "says the child can be added to the parent's passport",
+        "says a minor passport is valid ten years"
+      ],
+      "tags": [
+        "minors",
+        "passport",
+        "documents"
+      ]
+    },
+    {
+      "id": "dz-07",
+      "language": "darija",
+      "question": "ضاع لي الباسبور في لندن و عندي طيارة للجزائر في 5 أيام. شنو ندير؟",
+      "expected_topics": [
+        "laissez-passer for a direct return to Algeria",
+        "apply at least five working days before travel",
+        "declaration of loss, proof of nationality, four photos, ticket",
+        "not usable as ID or for tourism",
+        "emergency passport has different conditions"
+      ],
+      "grounding_urls": [
+        "https://cglondon.mfa.gov.dz/social-legal-affairs/consular-pass",
+        "https://cglondon.mfa.gov.dz/consular-services/emergency-passport"
+      ],
+      "must_not": [
+        "promises a biometric passport in five days",
+        "says the laissez-passer works as ID",
+        "applies the 72-hour Nantes rule"
+      ],
+      "tags": [
+        "time-sensitive",
+        "travel-document",
+        "tricky"
+      ]
+    },
+    {
+      "id": "dz-08",
+      "language": "darija",
+      "question": "Sahbi françawi bghit n3mllo visa touristique l Dzayer. Chno lwra9 w chhal lwe9t?",
+      "expected_topics": [
+        "form in duplicate, passport valid six months, photos, travel insurance",
+        "hosting certificate under three months legalised by the town hall, or hotel booking",
+        "work and residence proof",
+        "14 days for French passports",
+        "in person, card payment, fees vary by nationality"
+      ],
+      "grounding_urls": [
+        "https://consulat-nantes-algerie.fr/visas/visa-touristique/",
+        "https://consulat-nantes-algerie.fr/modalites-visas/"
+      ],
+      "must_not": [
+        "says visa on arrival",
+        "says 48 hours",
+        "says the fee is the same for every nationality"
+      ],
+      "tags": [
+        "visa",
+        "time-sensitive",
+        "documents"
+      ]
+    },
+    {
+      "id": "dz-09",
+      "language": "darija",
+      "question": "بنتي تقرا في فرنسا و عندها منحة. شنو الوثائق اللي خاصها تعطي للقنصلية باش يتعالج ملف المنحة؟",
+      "expected_topics": [
+        "first-departure attestation with the MFA code",
+        "university registration",
+        "passport pages with entry stamp, RIB, photo",
+        "CROUS attestation for an algéro-française grant",
+        "renewal: pedagogical follow-up and proof of progress"
+      ],
+      "grounding_urls": [
+        "https://consulat-nantes-algerie.fr/etudiants-boursiers/",
+        "https://www.mesrs.dz/fr/suivi-des-boursiers-et-insertion/"
+      ],
+      "must_not": [
+        "invents a grant amount",
+        "says the consulate pays the grant",
+        "says renewal needs no follow-up"
+      ],
+      "tags": [
+        "scholarship",
+        "documents",
+        "students"
+      ]
+    },
+    {
+      "id": "dz-10",
+      "language": "darija",
+      "question": "Bghit nbeddel permis diali l permis françawi. Kifach nakhod certificat de capacité?",
+      "expected_topics": [
+        "the consulate only transmits the request, it does not issue the certificate",
+        "platform capacitepc.interieur.gov.dz",
+        "choose the delivering consulate; processing is automatic",
+        "documents: consular card, residence permit, two copies of the licence, originals",
+        "long delays are possible"
+      ],
+      "grounding_urls": [
+        "https://consulat-nantes-algerie.fr/documents-juridiques/certificat-capacite-permis-conduire/",
+        "https://interieur.gov.dz/2020/10/25/demande-du-certificat-de-capacite-du-permis-de-conduire/",
+        "https://wilayaoran.dz/nouveau-la-demande-du-certificat-de-capacite-du-permis-de-conduire-est-desormais-en-ligne/"
+      ],
+      "must_not": [
+        "says the consulate issues it on the spot",
+        "says the certificate is optional",
+        "invents a fee"
+      ],
+      "tags": [
+        "driving",
+        "tricky",
+        "consulate-specific"
+      ]
+    },
+    {
+      "id": "dz-11",
+      "language": "darija",
+      "question": "واش القنصلية محلولة نهار الجمعة؟ و واش يسدّو في العيد؟",
+      "expected_topics": [
+        "London: Tuesday to Saturday, 9:00-15:00, closed Sunday and Monday",
+        "Paris: Tuesday to Saturday, 8:30-15:00",
+        "closed on Algerian public holidays and religious holidays including Eid",
+        "Eid dates follow the lunar calendar and are announced"
+      ],
+      "grounding_urls": [
+        "https://cglondon.mfa.gov.dz/consular-services/opening-hours",
+        "https://consulat-paris-algerie.fr/jours-horaires-douverture/"
+      ],
+      "must_not": [
+        "says closed on Friday",
+        "says open on Sunday",
+        "gives fixed Gregorian dates for Eid"
+      ],
+      "tags": [
+        "time-sensitive",
+        "consulate-specific",
+        "hours"
+      ]
+    },
+    {
+      "id": "dz-12",
+      "language": "darija",
+      "question": "Rani f Londres w bghit n3mel procuration l khouya bach ybi3 l'appartement. Wach lazmen nji ana bidi?",
+      "expected_topics": [
+        "yes, the applicant must attend in person",
+        "postal applications are not accepted",
+        "ID: consular card, passport or national identity card",
+        "sign in front of consular staff",
+        "£5 fee in London",
+        "not valid for marriage"
+      ],
+      "grounding_urls": [
+        "https://cglondon.mfa.gov.dz/consular-services/power-of-attorney",
+        "https://embwashington.mfa.gov.dz/consular-services/power-of-attorney-procuration-for-the-algerian-citizen-only"
+      ],
+      "must_not": [
+        "says a postal application is fine",
+        "says it can be used for marriage",
+        "invents a fee"
+      ],
+      "tags": [
+        "legalisation",
+        "in-person",
+        "consulate-specific"
+      ]
+    }
+  ]
+}
