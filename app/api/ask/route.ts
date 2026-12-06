@@ -91,7 +91,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { "Retry-After": String(rl.retryAfter) } });
   }
 
-  let body: { question?: unknown; lang?: unknown; context?: unknown; prevAnswer?: unknown; buffer?: unknown; where?: unknown };
+  let body: { question?: unknown; lang?: unknown; context?: unknown; prevAnswer?: unknown; buffer?: unknown; where?: unknown; keepLang?: unknown };
   try {
     body = await readJson(req, 64_000);
   } catch (e) {
@@ -154,7 +154,8 @@ export async function POST(req: Request) {
   const post = statedPost ?? geoPost;
   const multiPostCountry = post ? null : namedCountry;
 
-  const quickLang = chooseAnswerLang(selected, detectLanguage(question), question);
+  const keepLang = body.keepLang === true;
+  const quickLang = chooseAnswerLang(selected, detectLanguage(question), question, keepLang);
   // Location-dependent procedure but we don't know where they are: ask first (no mixed answer from random consulates).
   // Ask at most once per question type: if an earlier turn was already location-dependent, we already asked;
   // when the person carries on without answering, answer in general terms instead of asking again.
@@ -232,7 +233,7 @@ export async function POST(req: Request) {
       : await expandQuery(question, context);
   const expandCalls = expandMode === "llm" && !mock && !expansion.skipped ? 1 : 0;
   if (expansion.via === "primary") count("expand_primary");
-  const answerLang = chooseAnswerLang(selected, expansion.lang, question);
+  const answerLang = chooseAnswerLang(selected, expansion.lang, question, keepLang);
 
   const base = [...new Set([...expansion.queries, ...glossaryQueries(`${context} ${question}`)])];
   const queries = post && !post.inAlgeria ? [...base, ...base.slice(0, 3).map((q) => `${q} ${post.place}`)] : base;

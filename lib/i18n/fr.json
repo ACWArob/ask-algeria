@@ -64,6 +64,8 @@
     "empty": "Saisissez d'abord une question.",
     "sources": "Sources",
     "answeredIn": "Réponse en {lang}, la langue de votre question.",
+    "askAgainIn": "Redemander en {lang}",
+    "interrupted": "La page a été rechargée avant la fin de cette réponse. Reposez la question si besoin.",
     "helpful": "Cette réponse vous a-t-elle aidé ?",
     "yes": "Oui",
     "no": "Non",
@@ -233,7 +235,7 @@
           "Les réponses rédigées sont gardées 24 heures, sans lien avec vous, pour répondre plus vite à la même question.",
           "Les documents importés sont envoyés à notre prestataire d'IA (Anthropic) pour produire le résultat. Nous ne les conservons pas. Les numéros contenus dans un fichier importé ne sont pas retirés.",
           "Si vous utilisez le bouton micro, votre navigateur transforme votre voix en texte avec son propre service de reconnaissance vocale (Google dans Chrome, Apple dans Safari). Nous ne recevons jamais l'audio, seulement le texte que vous choisissez ensuite d'envoyer.",
-          "Contre les abus, nous comptons les demandes par connexion pendant 2 jours, à partir d'une forme brouillée (hachée) de votre adresse IP. Votre langue, votre service et, si vous le choisissez, vos informations « Préparer mon dossier » restent dans votre navigateur."
+          "Contre les abus, nous comptons les demandes par connexion pendant 2 jours, à partir d'une forme brouillée (hachée) de votre adresse IP. Votre langue, votre service et, si vous le choisissez, vos informations « Préparer mon dossier » restent dans votre navigateur. La conversation en cours reste seulement dans cet onglet du navigateur, jusqu'à sa fermeture ou une nouvelle conversation."
         ]
       },
       {

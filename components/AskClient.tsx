@@ -5,6 +5,7 @@ import { fmt, LANGUAGE_NAMES } from "@/lib/i18n/core";
 import type { Dict, Locale } from "@/lib/i18n";
 import { redact } from "@/lib/redact";
 import type { AskMeta } from "@/lib/types";
+import { CHAT_KEY, loadChat, saveChat, settleFailed, type SavedTurn } from "@/lib/ask-session";
 import type { InstantResult } from "@/lib/instant";
 import type { Where, WhereOptions } from "@/lib/where";
 import dynamic from "next/dynamic";
@@ -31,22 +32,7 @@ const noSubscribe = () => () => {};
 
 const MAX = 1000;
 
-type Status = "loading" | "streaming" | "done" | "error";
-
-interface Turn {
-  id: number;
-  /** "search": free results from official pages (no AI). "ai": a written answer from Claude. */
-  kind: "search" | "ai";
-  results?: InstantResult | null;
-  /** Place picked from the results' chips ("France", "Lyon"): narrows the search and tells later answers where they live. */
-  place?: string;
-  question: string;
-  meta: AskMeta | null;
-  answer: string;
-  status: Status;
-  error: string | null;
-  feedback: "up" | "down" | null;
-}
+type Turn = SavedTurn;
 
 export interface AskHandle {
   ask: (question: string) => void;
@@ -107,6 +93,32 @@ export const AskClient = forwardRef<
     }
   };
 
+  // The conversation survives a refresh, Back and a language switch (this tab only; see lib/ask-session.ts).
+  const restored = useRef(false);
+  useLayoutEffect(() => {
+    try {
+      const saved = loadChat(sessionStorage.getItem(CHAT_KEY), t.interrupted);
+      if (saved) {
+        nextId.current = Math.max(...saved.map((x) => x.id)) + 1;
+        setTurns(saved);
+      }
+    } catch {
+      /* storage blocked */
+    }
+    restored.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once on mount
+  }, []);
+  useEffect(() => {
+    if (!restored.current) return;
+    try {
+      const v = saveChat(turns);
+      if (v) sessionStorage.setItem(CHAT_KEY, v);
+      else sessionStorage.removeItem(CHAT_KEY);
+    } catch {
+      /* storage blocked or full */
+    }
+  }, [turns]);
+
   useEffect(() => () => abortRef.current?.abort(), []);
   // Before paint (and before the scroll below is measured): otherwise the page scrolls as if the home header
   // were still there, hiding the question and shifting the layout when results arrive.
@@ -145,13 +157,13 @@ export const AskClient = forwardRef<
   /** A written answer that failed: show why, and keep the free results it was asked from (if any) on screen. */
   const fail = useCallback(
     (id: number, error: string) =>
-      setTurns((ts) => ts.map((x) => (x.id === id ? { ...x, status: "error" as const, error, ...(x.results ? { kind: "search" as const, answer: "" } : {}) } : x))),
+      setTurns((ts) => ts.map((x) => (x.id === id ? settleFailed(x, error) : x))),
     [],
   );
 
   /** Streams Claude's written answer into turn `id`. */
   const runAI = useCallback(
-    async (id: number, text: string, prev: string, prevAnswer: string, ac: AbortController) => {
+    async (id: number, text: string, prev: string, prevAnswer: string, ac: AbortController, keepLang = false) => {
       void loadMarkdown().catch(() => {});
       // One silent automatic retry when the answer fails before any text arrives (e.g. a brief upstream hiccup).
       for (let attempt = 0; attempt < 2; attempt++) {
@@ -161,7 +173,7 @@ export const AskClient = forwardRef<
           const res = await fetch("/api/ask", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ question: text, lang: locale, context: prev, prevAnswer, where: whereRef.current, ...(attempt > 0 ? { buffer: true } : {}) }),
+            body: JSON.stringify({ question: text, lang: locale, context: prev, prevAnswer, where: whereRef.current, ...(keepLang ? { keepLang } : {}), ...(attempt > 0 ? { buffer: true } : {}) }),
             signal: ac.signal,
           });
           if (res.status === 401) {
@@ -267,7 +279,7 @@ export const AskClient = forwardRef<
       const prevAnswer = (turnsRef.current.at(-1)?.answer ?? "").slice(0, 700);
       const ac = abortCurrent();
       const id = nextId.current++;
-      setTurns((ts) => [...ts, { id, kind, question: text, meta: null, answer: "", status: "loading", error: null, feedback: null }]);
+      setTurns((ts) => [...ts, { id, kind, ...(kind === "ai" ? { lang: locale } : {}), question: text, meta: null, answer: "", status: "loading", error: null, feedback: null }]);
       requestAnimationFrame(() => {
         lastTurnRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
         // The first question swaps the whole layout (and a tapped example disappears): don't drop keyboard
@@ -277,7 +289,7 @@ export const AskClient = forwardRef<
       if (kind === "search") await runSearch(id, text, ac, "", prev);
       else await runAI(id, text, prev, prevAnswer, ac);
     },
-    [t, runAI, runSearch, abortCurrent],
+    [t, locale, runAI, runSearch, abortCurrent],
   );
 
   /** A place chip on a results turn: search again for that place (still free), in the same turn. */
@@ -292,18 +304,21 @@ export const AskClient = forwardRef<
     [runSearch, abortCurrent],
   );
 
-  /** "Get a written answer" on a results turn: the same turn becomes an AI answer. */
+  /**
+   * "Get a written answer" on a results turn: the same turn becomes an AI answer. `keepLang`: "ask again in <page
+   * language>" after a language switch, so the answer follows the page, not the question's language.
+   */
   const writeAnswer = useCallback(
-    (turn: Turn) => {
+    (turn: Turn, keepLang = false) => {
       const idx = turnsRef.current.findIndex((x) => x.id === turn.id);
       // Include the place they picked on the results, or the answer would ask "where do you live?" again.
       const prev = [contextOf(turnsRef.current, idx), turn.place ?? ""].filter(Boolean).join(" | ");
       const ac = abortCurrent(turn.id);
-      patch(turn.id, { kind: "ai", status: "loading", error: null });
+      patch(turn.id, { kind: "ai", lang: locale, status: "loading", error: null, answer: "", meta: null, feedback: null });
       const prevAnswer = (turnsRef.current[idx - 1]?.answer ?? "").slice(0, 700);
-      void runAI(turn.id, turn.question, prev, prevAnswer, ac);
+      void runAI(turn.id, turn.question, prev, prevAnswer, ac, keepLang);
     },
-    [runAI, abortCurrent],
+    [locale, runAI, abortCurrent],
   );
 
   useImperativeHandle(ref, () => ({
@@ -479,6 +494,7 @@ export const AskClient = forwardRef<
             onFeedback={(r, reason, comment) => sendFeedback(turn, r, reason, comment)}
             onChip={i === turns.length - 1 ? (c) => void ask(c, { ai: Boolean(turn.meta?.chips?.length) }) : undefined}
             onWriteAnswer={() => writeAnswer(turn)}
+            onAskAgain={() => writeAnswer(turn, true)}
             onPlace={(c) => refine(turn, c)}
           />
         ))}
@@ -503,10 +519,11 @@ const TurnView = forwardRef<
     onFeedback: (r: "up" | "down", reason?: string, comment?: string) => void;
     onChip?: (chip: string) => void;
     onWriteAnswer: () => void;
+    onAskAgain: () => void;
     onPlace: (chip: string) => void;
   }
 >(function TurnView(
-  { turn, dict, locale, onFeedback, onChip, onWriteAnswer, onPlace },
+  { turn, dict, locale, onFeedback, onChip, onWriteAnswer, onAskAgain, onPlace },
   ref,
 ) {
   const t = dict.ask;
@@ -559,6 +576,12 @@ const TurnView = forwardRef<
           </div>
         )}
         {turn.error && <p role="alert" className="mt-3 font-semibold text-alert">{turn.error}</p>}
+        {/* Asked before a language switch: the answer stays as written; one tap asks again in the page language. */}
+        {turn.kind === "ai" && status === "done" && turn.lang && turn.lang !== locale && answerLang !== locale && !(meta?.chips && meta.chips.length) && (
+          <button type="button" onClick={onAskAgain} className="link mt-3 text-sm font-semibold">
+            {fmt(t.askAgainIn, { lang: LANGUAGE_NAMES[locale][locale] })}
+          </button>
+        )}
         {turn.kind === "search" && turn.results && <Results r={turn.results} place={turn.place} dict={dict} locale={locale} onWriteAnswer={onWriteAnswer} onPlace={onPlace} />}
 
         {status === "done" && meta?.chips && meta.chips.length > 0 && (

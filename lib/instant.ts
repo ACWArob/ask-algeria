@@ -263,6 +263,9 @@ export function instantSearch(
     }
   }
 
+  // No place at all yet: the guide's points would mix "living in Algeria" and "abroad". Show them once they pick.
+  if (askPlace && !country) quick = undefined;
+
   return {
     ...(quick ? { quick } : {}),
     guides,

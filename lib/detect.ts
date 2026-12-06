@@ -25,8 +25,9 @@ export function detectLanguage(text: string): Locale | null {
 }
 
 /** Which language to answer in, given the UI language and what the question looks like. */
-export function chooseAnswerLang(selected: Locale, detected: Locale | null, question: string): Locale {
-  if (!detected || question.trim().length < 12) return selected;
+export function chooseAnswerLang(selected: Locale, detected: Locale | null, question: string, keepSelected = false): Locale {
+  // "Ask again in <page language>" after a language switch: the page language wins over the question's.
+  if (keepSelected || !detected || question.trim().length < 12) return selected;
   // Arabic and Darija share a script: respect the register the user picked in the UI.
   if ((selected === "ar" || selected === "dz") && (detected === "ar" || detected === "dz")) return selected;
   return detected;

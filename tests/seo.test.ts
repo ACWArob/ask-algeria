@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { proxy } from "@/proxy";
 import sitemap from "@/app/sitemap";
@@ -164,5 +164,18 @@ describe("sitemap", () => {
 describe("directory names", () => {
   it("every official site has a name in every language (a blank one makes an unlabelled link)", () => {
     for (const s of SOURCES) for (const l of LOCALES) expect(sourceName(s, l).trim(), `${s.url} ${l}`).not.toBe("");
+  });
+});
+
+describe("404 pages", () => {
+  it("both 404s set their title through metadata (a <title> in the body loses to the layout's)", async () => {
+    vi.resetModules();
+    vi.doMock("@/lib/i18n/server", () => ({ getLocale: async () => "fr" }));
+    for (const f of ["@/app/not-found", "@/app/(site)/not-found"]) {
+      const m = (await import(f)) as { generateMetadata?: () => Promise<{ title?: unknown }> };
+      expect(m.generateMetadata, f).toBeTypeOf("function");
+      expect((await m.generateMetadata!()).title, f).toEqual({ absolute: "Page introuvable · Ask Algeria" });
+    }
+    vi.doUnmock("@/lib/i18n/server");
   });
 });

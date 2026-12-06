@@ -285,4 +285,13 @@ describe("naming their own country keeps the saved city", () => {
     const uk = instantSearch("transcrire mon mariage célébré au Canada", "fr", undefined, "", nantes);
     expect(uk.office?.name ?? "").not.toMatch(/Nantes|نانت/);
   });
+  it("no location at all: no quick answer under the 'where do you live?' chips (it would mix Algeria and abroad)", () => {
+    for (const [q, l] of [["how do I renew my passport?", "en"], ["renouvellement passeport", "fr"], ["كيف أجدد جواز السفر", "ar"]] as const) {
+      const r = instantSearch(q, l);
+      expect(r.askPlace, q).toBeTruthy();
+      expect(r.quick, q).toBeUndefined();
+    }
+    // Once they pick, it is there.
+    expect(instantSearch("how do I renew my passport?", "en", undefined, "France Lyon").quick).toBeTruthy();
+  });
 });
