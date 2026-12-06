@@ -22,7 +22,7 @@ no tokenizer; the high case uses ÷ 3. The real numbers are in the `[ask]` / `[s
 
 That is 0.6 written-answer requests and 0.1 translations per visitor, and 0.3 written-answer requests per typed
 question. Today (map off): ≈ $0.0005–0.0011 in Claude per visitor → **≈ $53–107 per 100,000 visitors** (answers
-$43–67, translations $10–40). Map on: ≈ $64–131. See the table below for all three setups.
+$43–67, translations $10–40). Map on: ≈ $67–131. See the table below for all three setups.
 Vercel: the free Hobby tier is for non-commercial use; a paid plan (about $20/month plus usage at the time of writing — check vercel.com/pricing) may cost more than the AI at this scale.
 
 ## Protection (lib/spend.ts)
@@ -88,7 +88,7 @@ Method (no paid calls). Input tokens: system + user prompt of each captured prom
 `FAQ_MODE=map`, holdout questions), characters ÷ 3.5 (Arabic script ÷ 2.2). Output tokens: the 999 checked answers
 written for the same prompts (`faq-run/gold`, `gold-web`), same rule; none reached the 1,400-token cap (DeepSeek Flash's
 193 answers were shorter: mean 287). Rewrite costs: what the 2026-12-05 eval billed (Haiku $0.000147, Flash $0.000031
-per call). Low case: mean tokens, 10% of answer requests free from the 24-hour cache, map on also 5% "answered before".
+per call). Low case: mean tokens, 10% of answer requests free from the 24-hour cache, map on also 1% "answered before".
 High case: p90 tokens at characters ÷ 3, no free hits. The 2026-12-05 eval's measured Haiku answer cost ($0.00086)
 falls inside this range.
 
@@ -101,15 +101,21 @@ falls inside this range.
 | Query rewrite needed (`lib/expand-local.ts` over the 280 forum questions) | 279 / 280 (99.6%; 264 are longer than 6 words) | same |
 
 Repeat rates in the 280 forum questions (proxy for the cache and "answered before"): 0 exact duplicates after
-normalising, 0 pairs at ≥ 0.8 shared terms in the same language, 3 (1%) at ≥ 0.5. `knownAnswer` against the
-997-entry map (each question's own entry excluded): 0 / 280 hits. So the corpus supports 0% free hits; the low case's
-10% cache and 5% "answered before" are assumptions for short, repeated questions typed on the site, not measurements.
+normalising, 0 pairs at ≥ 0.8 shared terms in the same language, 3 (1%) at ≥ 0.5. Read by hand, about 40 (~14%) ask
+the same thing as an earlier question (documents to open a bank account, formalities to marry in Algeria, residence,
+AADL 3 registration), but always in different words, often in another language. Both free paths need near-identical
+text (the cache key is the normalized question; "answered before" needs the same word sequence and office), so
+~14% is a ceiling no safe matcher reaches. `knownAnswer` against the 997-entry map (each question's own entry
+excluded): 0 / 280 hits. So the forum supports 0% free hits (high case). The low case's 10% cache hits are an
+assumption for identical first questions (the home page examples and the "Ask about this" buttons send fixed words);
+"answered before" is set to 1%, since the cache already catches same-day repeats and visitors rarely type a stored
+forum question word for word.
 
 | Setup | Per 1,000 paid answers (cache misses) | Per 1,000 answer requests | Per 1,000 typed questions | Per 100,000 visitors (Claude + DeepSeek) |
 |---|---|---|---|---|
 | A. Today: Haiku rewrite + Haiku answer, map off | $0.80–1.11 | $0.72–1.11 | $0.22–0.33 | $53–107 |
-| B. Map on | $1.06–1.51 | $0.91–1.51 | $0.27–0.45 | $64–131 |
-| C. Map on + DeepSeek Flash rewrite | $0.95–1.40 | $0.81–1.40 | $0.24–0.42 | $58–124 |
+| B. Map on | $1.06–1.51 | $0.95–1.51 | $0.28–0.45 | $67–131 |
+| C. Map on + DeepSeek Flash rewrite | $0.95–1.40 | $0.84–1.40 | $0.25–0.42 | $61–124 |
 
 Per 100,000 visitors includes translations ($10–40). Add Upstash ($0–2.6, above) and Vercel (Hobby $0 for
 non-commercial use; Pro about $20/month plus usage — check vercel.com/pricing). Not included: the rare Sonnet fallback
