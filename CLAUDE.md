@@ -54,6 +54,9 @@ lint + typecheck + affected tests pass, build passes, and you've said how you ve
 Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit secrets (ANTHROPIC_API_KEY, SITE_PASSWORD, Apify token).
 
 ## Lessons
+- 2026-12-06 — overnight user test: "how do I get a consular card" in Lyon got only the deregistration section (every other guide point named another country's consulate) — a section that answers one situation carries `onlyIf` (lib/quick-answer.ts); an emptied guide shows nothing rather than the wrong section.
+- 2026-12-06 — "I live in France…" with no city got the in-Algeria passport steps, and a paused or failed written answer wiped the free results its notice pointed to — a known country abroad means abroad sections before the city is chosen; paused replies are marked (meta.paused / "\u0000PAUSED") and the turn keeps its results.
+- 2026-12-06 — map audit: 80% term overlap served another question's answer for 50/63 near misses (mother→daughter, 7→17 years, expired→stolen, Mila→Milan) — knownAnswer needs the same term sequence and office city; matchFaq examples come only from the same office city or answers naming no office (tests/faq-nearmiss.test.ts).
 - 2026-12-04 — live: a Lyon written answer began "Colorado is covered by the Consulate General of Algeria in San Francisco" — the model copied the prompt's example sentence. Prompt examples use the person's real office or neutral wording, never a sample place; PROMPT_VERSION is in the answer-cache key, bump it when the prompt changes.
 - 2026-12-04 — launch check: the Claude key had expired on Nov 26 and nothing alerted — /api/health only saw errors from real AI calls, and a private site made none. Health now does a free, cached key check (models list); uptime.yml fails on it.
 - 2026-12-03 — cached answers bypassed the new citation guard — verify source URLs on cache hits and rebuild rejected entries to preserve citation numbers.

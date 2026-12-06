@@ -1,8 +1,9 @@
 # Cost and spending protection
 
 Prices checked 2026-11-03 on the Claude pricing page (per million tokens): Claude Haiku 5.5 $0.10 in / $0.50 out
-(×5 above 100k prompt tokens), Claude Sonnet 5.5 $2 in / $10 out. Token counts below are estimates from our prompt
-sizes (~3 characters per token, more for Arabic); the real numbers are in the `[ask]` / `[spend]` logs.
+(×5 above 100k prompt tokens), Claude Sonnet 5.5 $2 in / $10 out. Token counts below were measured on 2026-12-06
+from captured prompts (see "Estimate of 2026-12-06" below), counted as characters ÷ 3.5 (Arabic script ÷ 2.2) with
+no tokenizer; the high case uses ÷ 3. The real numbers are in the `[ask]` / `[spend]` logs.
 
 ## What each action costs
 
@@ -10,14 +11,18 @@ sizes (~3 characters per token, more for Arabic); the real numbers are in the `[
 |---|---|---|
 | Search, guides, embassies, Prepare my file | none | $0 (Vercel only) |
 | Written answer, cache hit | none | $0 |
-| Written answer | Haiku: ~7k tokens in (rules ~2.3k + 8 page excerpts ~3–5k), ~400–900 out; plus a ~0.5k-token query rewrite for ~30% of questions | ≈ $0.001 (max ≈ $0.0016) |
+| Written answer | Haiku: ~4.2k tokens in (rules ~2.2k + about 4 page excerpts; p90 5.4k), ~450 out (p90 ~580); plus a Haiku query rewrite ($0.000147 measured) for ~all questions longer than 6 words | ≈ $0.0008 (high ≈ $0.0011) |
+| Written answer, common-questions map on (`FAQ_EXAMPLES=1`) | Haiku: ~6.9k tokens in (p90 8.8k; +3 checked answers and their pages), ~450 out; plus the rewrite | ≈ $0.0011 (high ≈ $0.0015) |
+| Written answer, "answered before" hit (map on) | none | $0 |
 | Written answer, worst case (2 Haiku failures → Sonnet fallback) | Sonnet | ≈ $0.03 (rare) |
 | Translate a photo / short text | Haiku: ~1.6k image tokens + up to 1.8k out | ≈ $0.001 |
 | Translate a PDF (capped at 10 pages) | Haiku: ~1.5–3k tokens per page | ≈ $0.003–0.004 |
 
 ## Average visitor (assumptions: 2 searches, 40% ask for written answers, 1.5 answers each, 10% translate one document)
 
-≈ $0.0007–0.001 in Claude per visitor → about **$1 per 1,000 visitors**, **~$100 per 100,000 visitors**.
+That is 0.6 written-answer requests and 0.1 translations per visitor, and 0.3 written-answer requests per typed
+question. Today (map off): ≈ $0.0005–0.0011 in Claude per visitor → **≈ $53–107 per 100,000 visitors** (answers
+$43–67, translations $10–40). Map on: ≈ $64–131. See the table below for all three setups.
 Vercel: the free Hobby tier is for non-commercial use; a paid plan (about $20/month plus usage at the time of writing — check vercel.com/pricing) may cost more than the AI at this scale.
 
 ## Protection (lib/spend.ts)
@@ -63,15 +68,52 @@ Commands (each command in a pipeline counts): only `/api/ask` and `/api/translat
 | Request | Commands (HTTP requests) |
 |---|---|
 | Search, guides, embassies | 0 |
-| Written answer, cache miss | ~7: cache GET 1 + guard 3 (GET total, INCR + EXPIRE quota) + spend 2 (reserve + settle) + cache SET 1; +2 when the query rewrite runs (~30%) → ~7.6 (5–7 requests) |
-| Follow-up answer (not cached) | ~7: guard 3 + spend 2 per model call (rewrite + answer) |
-| Written answer, cache hit | 0 (this instance's memory) or 1 (GET) |
+| Written answer, cache miss | 9: cache GET 1 + guard 3 (GET total, INCR + EXPIRE quota) + spend 2 (reserve EVAL + settle EVAL) per model call × 2 (rewrite + answer) + cache SET 1. The rewrite runs for ~all questions (see below). Flash rewriting also reserves and settles (same 9; +2 if it falls back to Haiku) |
+| Follow-up answer (not cached) | 7: guard 3 + spend 2 per model call (rewrite + answer) |
+| Written answer, cache hit or "answered before" hit | 0 (this instance's memory) or 1 (GET) |
 | Already blocked visitor | 0 |
-| Document translation | 5 (guard 3 + spend 2) |
+| Document translation | 8 (guard 3 + concurrency slot 3 + spend 2) |
+| Daily metrics (`lib/metrics.ts`, also on search) | 0–4: INCRBY + EXPIRE per metric, at most one flush per 10 s per instance; at low traffic each request flushes |
 
-With the visitor assumptions above (0.6 written answers and 0.1 translations per visitor), 10,000 visitors ≈ 6,000 × 7.6
-+ 1,000 × 5 ≈ **50,000 commands**. Upstash's free tier should cover that; check the current limits on Upstash's pricing
-page before relying on it.
+With the visitor assumptions above, 100,000 visitors ≈ 60,000 answer requests (10% cache hits at 1) × ~8.2 + 10,000 translations × 8,
+metrics left out (busy instances batch them) → **≈ 0.57 million commands**; worst case (every search and answer flushes metrics:
++2 per search, +4 per answer, +2 per translation) **≈ 1.3 million**. At Upstash pay-as-you-go ($0.20 per 100,000
+commands) that is ≈ $1.1–2.6 per 100,000 visitors, or $0 while inside the free tier; check the current limits on
+Upstash's pricing page before relying on it.
+
+## Estimate of 2026-12-06: three setups
+
+Method (no paid calls). Input tokens: system + user prompt of each captured prompt
+(`faq-run/capture/variants.json.gz` 718 and `web.json.gz` 280 plain prompts; `map.json.gz` 193 prompts with the map on,
+`FAQ_MODE=map`, holdout questions), characters ÷ 3.5 (Arabic script ÷ 2.2). Output tokens: the 999 checked answers
+written for the same prompts (`faq-run/gold`, `gold-web`), same rule; none reached the 1,400-token cap (DeepSeek Flash's
+193 answers were shorter: mean 287). Rewrite costs: what the 2026-12-05 eval billed (Haiku $0.000147, Flash $0.000031
+per call). Low case: mean tokens, 10% of answer requests free from the 24-hour cache, map on also 5% "answered before".
+High case: p90 tokens at characters ÷ 3, no free hits. The 2026-12-05 eval's measured Haiku answer cost ($0.00086)
+falls inside this range.
+
+| Measured | Plain (map off) | Map on |
+|---|---|---|
+| Input tokens, mean / median / p90 | 4,249 / 4,217 / 5,356 (n = 998) | 6,925 / 6,906 / 8,833 (n = 193; same questions plain: 3,915 mean) |
+| of which the rules (system prompt) | ~2,200 | ~2,200 |
+| Page excerpts, mean (max) | 4 (8) | 6 (12) |
+| Output tokens, mean / p90 | 452 / 578 | not measured separately; assumed the same |
+| Query rewrite needed (`lib/expand-local.ts` over the 280 forum questions) | 279 / 280 (99.6%; 264 are longer than 6 words) | same |
+
+Repeat rates in the 280 forum questions (proxy for the cache and "answered before"): 0 exact duplicates after
+normalising, 0 pairs at ≥ 0.8 shared terms in the same language, 3 (1%) at ≥ 0.5. `knownAnswer` against the
+997-entry map (each question's own entry excluded): 0 / 280 hits. So the corpus supports 0% free hits; the low case's
+10% cache and 5% "answered before" are assumptions for short, repeated questions typed on the site, not measurements.
+
+| Setup | Per 1,000 paid answers (cache misses) | Per 1,000 answer requests | Per 1,000 typed questions | Per 100,000 visitors (Claude + DeepSeek) |
+|---|---|---|---|---|
+| A. Today: Haiku rewrite + Haiku answer, map off | $0.80–1.11 | $0.72–1.11 | $0.22–0.33 | $53–107 |
+| B. Map on | $1.06–1.51 | $0.91–1.51 | $0.27–0.45 | $64–131 |
+| C. Map on + DeepSeek Flash rewrite | $0.95–1.40 | $0.81–1.40 | $0.24–0.42 | $58–124 |
+
+Per 100,000 visitors includes translations ($10–40). Add Upstash ($0–2.6, above) and Vercel (Hobby $0 for
+non-commercial use; Pro about $20/month plus usage — check vercel.com/pricing). Not included: the rare Sonnet fallback
+(≈ $0.03 per answer when two Haiku attempts fail) and the Flash rewrite's fallback to Haiku when its reply is unusable.
 
 ## DeepSeek on OpenRouter: which steps (eval of 2026-12-05)
 
@@ -88,7 +130,8 @@ zero-data-retention routing.
 Production answers already use Claude **Haiku** 5.5 ($0.10 / $0.50 per M), which is cheaper than DeepSeek V4 Pro on
 OpenRouter's zero-retention providers. Sonnet ($2 / $10) is only the fallback.
 
-Cost per 1,000 questions (every question rewritten and answered; cache hits make it lower):
+Cost per 1,000 questions as measured by that eval (every question rewritten and answered; cache hits make it lower;
+the 2026-12-06 estimate above, from more prompts, gives $0.80–1.11 for "Claude only" and $0.95–1.40 with the map on):
 
 | Setup | Per 1,000 | Questions per $1,000 |
 |---|---|---|
