@@ -1,0 +1,1082 @@
+[
+ {
+  "q": "Je suis né à Lyon, double national, jamais fait de recensement et j'ai 24 ans, je veux aller en Algérie cet été est ce qu'ils peuvent me bloquer à la frontière pour le service national ?",
+  "lang": "fr",
+  "topic": "national_service",
+  "office_hint": "Lyon, France"
+ },
+ {
+  "q": "mon fils a fait la JDC en france, il a la double nationalité, est ce que ça le dispense du service national algérien ou il faut déposer un papier au consulat de Créteil ??",
+  "lang": "fr",
+  "topic": "national_service",
+  "office_hint": "Créteil, France"
+ },
+ {
+  "q": "Étudiant en master à Marseille, mon sursis expire dans 2 mois et le consulat ne donne aucun rendez-vous, je fais comment pour le renouveler sans devenir insoumis",
+  "lang": "fr",
+  "topic": "national_service",
+  "office_hint": "Marseille, France"
+ },
+ {
+  "q": "J'ai perdu ma carte de dispense du service national obtenue à Sétif en 2009, j'habite maintenant à Montréal, comment avoir un duplicata sans rentrer au pays",
+  "lang": "fr",
+  "topic": "national_service",
+  "office_hint": "Montréal, Canada"
+ },
+ {
+  "q": "Sur ma carte jaune mon prénom est écrit avec une faute (Yacine au lieu de Yassine) et le consulat refuse mon passeport à cause de ça, qui corrige ?",
+  "lang": "fr",
+  "topic": "national_service",
+  "office_hint": null
+ },
+ {
+  "q": "mon père est décédé l'an dernier et je suis fils unique avec ma mère à charge à Béjaïa, est ce que je peux demander la dispense comme soutien de famille alors que j'ai deja reçu l'ordre d'appel",
+  "lang": "fr",
+  "topic": "national_service",
+  "office_hint": "Béjaïa"
+ },
+ {
+  "q": "Je ne me suis jamais immatriculé au consulat, j'ai 29 ans, je vis dans le 93 depuis l'âge de 5 ans, par où commencer pour régulariser ma situation militaire",
+  "lang": "fr",
+  "topic": "national_service",
+  "office_hint": "Seine-Saint-Denis, France"
+ },
+ {
+  "q": "Mes parents sont divorcés, je vis avec ma mère à Francfort et c'est mon père à Oran qui a reçu la convocation pour la visite médicale, est ce qu'on peut la transférer à l'etranger ?",
+  "lang": "fr",
+  "topic": "national_service",
+  "office_hint": "Francfort, Allemagne"
+ },
+ {
+  "q": "J'ai déjà fait mon service militaire dans l'autre pays dont j'ai la nationalité, quels documents fournir au consulat pour que l'Algérie le reconnaisse",
+  "lang": "fr",
+  "topic": "national_service",
+  "office_hint": null
+ },
+ {
+  "q": "combien de temps pour recevoir la carte de situation vis à vis du service national quand on dépose le dossier au consulat de Milan ?",
+  "lang": "fr",
+  "topic": "national_service",
+  "office_hint": "Milan, Italie"
+ },
+ {
+  "q": "Peut-on renouveler un passeport sans papier du service national quand on a 19 ans ?",
+  "lang": "fr",
+  "topic": "national_service",
+  "office_hint": null
+ },
+ {
+  "q": "Im 22, born in London to Algerian parents, never registered at the consulate and my dad wants us to visit Tizi Ouzou next month. Will they stop me at the airport over military service?",
+  "lang": "en",
+  "topic": "national_service",
+  "office_hint": "London, UK"
+ },
+ {
+  "q": "My deferment as a student in Montreal expired like 8 months ago and I didnt notice, can I still renew it or am I considered a draft evader now",
+  "lang": "en",
+  "topic": "national_service",
+  "office_hint": "Montreal, Canada"
+ },
+ {
+  "q": "I have a serious medical condition (type 1 diabetes) diagnosed in New York, how do I get exempted from Algerian national service without flying back for the medical exam?",
+  "lang": "en",
+  "topic": "national_service",
+  "office_hint": "New York, USA"
+ },
+ {
+  "q": "My military card was issued in Constantine 15 years ago, I moved to Dubai and lost it, employer here doesnt care but I need it to renew my passport. Who do I contact?",
+  "lang": "en",
+  "topic": "national_service",
+  "office_hint": "Dubai, UAE"
+ },
+ {
+  "q": "I have dual British Algerian citizenship and work for the UK civil service, does doing Algerian national service or getting a deferment cause any problem and how do I declare my situation",
+  "lang": "en",
+  "topic": "national_service",
+  "office_hint": null
+ },
+ {
+  "q": "Im over 30 and never did anything about military service because we left Algeria when I was a kid, is there a way to regularize it from Madrid",
+  "lang": "en",
+  "topic": "national_service",
+  "office_hint": "Madrid, Spain"
+ },
+ {
+  "q": "my younger brother is 17 and lives with our divorced mom in Frankfurt, when does he have to register for national service and can she do it without our fathers signature",
+  "lang": "en",
+  "topic": "national_service",
+  "office_hint": "Frankfurt, Germany"
+ },
+ {
+  "q": "Do I need proof of my military service status to get married at the consulate?",
+  "lang": "en",
+  "topic": "national_service",
+  "office_hint": null
+ },
+ {
+  "q": "Can the national service deferment be done online or do I have to show up in person?",
+  "lang": "en",
+  "topic": "national_service",
+  "office_hint": null
+ },
+ {
+  "q": "خويا راهو يقرا في تونس و السورسي تاعو يخلاص الشهر الجاي، يقدر يجددو في القنصلية و لا لازم يهبط للدزاير؟",
+  "lang": "darija",
+  "topic": "national_service",
+  "office_hint": "Tunis, Tunisie"
+ },
+ {
+  "q": "أنا ساكن في البليدة بصح البيرو تاع الخدمة الوطنية تاعي مازال في تيارت وين زدت، لازم نروح حتى لتما باش نخرج الكارطة؟",
+  "lang": "darija",
+  "topic": "national_service",
+  "office_hint": "Tiaret"
+ },
+ {
+  "q": "وليدي عندو جنسية مزدوجة و عمرو 19 سنة، عمرو ما سجلناه في القنصلية تاع مرسيليا، واش لازم ندير باش ما يصرالوش مشكل كي يدخل في الصيف",
+  "lang": "darija",
+  "topic": "national_service",
+  "office_hint": "Marseille, France"
+ },
+ {
+  "q": "salam khouya ana fi canada, 3andi 27 ans w ma dertch le service, nheb nrou7 l bladi 3la djal mariage okhti, wach nkdar nakhroj men la frontiere bla mochkil?",
+  "lang": "darija",
+  "topic": "national_service",
+  "office_hint": "Canada"
+ },
+ {
+  "q": "ta3 lcarte jaune diali dhayet f demenagement, ana f Lyon w ma3andich ga3 photocopie, kifach ndir duplicata",
+  "lang": "darija",
+  "topic": "national_service",
+  "office_hint": "Lyon, France"
+ },
+ {
+  "q": "kayen chi 7al l dispense ila babak mayet w nta li tsaref 3la darkom? rani f Chlef w jani l'ordre d'appel",
+  "lang": "darija",
+  "topic": "national_service",
+  "office_hint": "Chlef"
+ },
+ {
+  "q": "ابني مولود في فرنسا ويحمل الجنسيتين، وقد استُدعي للفحص الطبي بينما هو في فترة الامتحانات، كيف يمكنه طلب تأجيل الموعد؟",
+  "lang": "ar",
+  "topic": "national_service",
+  "office_hint": "France"
+ },
+ {
+  "q": "أنا طالب دكتوراه في لندن ولم أتمكن من الحصول على موعد في القنصلية لتجديد التأجيل، هل يمكن لوالدي إيداع الملف نيابة عني في ولاية باتنة؟",
+  "lang": "ar",
+  "topic": "national_service",
+  "office_hint": "London, UK"
+ },
+ {
+  "q": "ورد خطأ في تاريخ ميلادي على بطاقة الإعفاء من الخدمة الوطنية ولا يطابق شهادة الميلاد، ما هي الجهة المخولة بتصحيحه وأنا مقيم في دبي؟",
+  "lang": "ar",
+  "topic": "national_service",
+  "office_hint": "Dubai, UAE"
+ },
+ {
+  "q": "توأمي مسجل معي في نفس العائلة وأحدنا أدى الخدمة الوطنية، هل يحق للآخر طلب الإعفاء لإعالة الوالدين المسنين في ولاية المدية؟",
+  "lang": "ar",
+  "topic": "national_service",
+  "office_hint": "Médéa"
+ },
+ {
+  "q": "Je suis retraité après 40 ans à Lyon, je rentre définitivement à Annaba, est ce qu'il me faut un certificat de radiation du consulat et ma femme française elle fait quoi pour rester là bas",
+  "lang": "fr",
+  "topic": "residence",
+  "office_hint": "Lyon, France"
+ },
+ {
+  "q": "Mon mari est tunisien et on veut s'installer à Alger avec nos 2 enfants, quelle carte de séjour pour lui et est ce qu'il a le droit de travailler ?",
+  "lang": "fr",
+  "topic": "residence",
+  "office_hint": "Alger"
+ },
+ {
+  "q": "J'ai besoin d'une attestation d'immatriculation consulaire en urgence pour la préfecture mais ma carte consulaire est périmée depuis 3 ans et j'ai déménagé de Marseille à Paris entre temps",
+  "lang": "fr",
+  "topic": "residence",
+  "office_hint": "Marseille, France"
+ },
+ {
+  "q": "Je n'ai jamais été immatriculé au consulat de Montréal alors que je vis ici depuis 6 ans en résidence permanente, est ce que je serai pénalisé si je m'inscris maintenant",
+  "lang": "fr",
+  "topic": "residence",
+  "office_hint": "Montréal, Canada"
+ },
+ {
+  "q": "Divorcée, je vis à Nanterre avec ma fille mineure, le père refuse de signer quoi que ce soit, je peux quand même l'inscrire sur ma carte consulaire ?",
+  "lang": "fr",
+  "topic": "residence",
+  "office_hint": "Nanterre, France"
+ },
+ {
+  "q": "Comment avoir un certificat de résidence à Tlemcen quand on habite chez ses parents et que toutes les factures sont au nom de mon père décédé",
+  "lang": "fr",
+  "topic": "residence",
+  "office_hint": "Tlemcen"
+ },
+ {
+  "q": "Le consulat de Milan a écrit mon adresse et mon lieu de naissance de travers sur la carte d'immatriculation, il faut refaire tout le dossier et repayer ?",
+  "lang": "fr",
+  "topic": "residence",
+  "office_hint": "Milan, Italie"
+ },
+ {
+  "q": "étudiante à Madrid avec un visa d'un an, est ce que je dois m'inscrire au consulat ou c'est seulement pour ceux qui ont le titre de séjour longue durée",
+  "lang": "fr",
+  "topic": "residence",
+  "office_hint": "Madrid, Espagne"
+ },
+ {
+  "q": "Mon épouse est marocaine, mariage transcrit, on habite à Oran, sa carte de résidence expire dans 10 jours et la wilaya demande des papiers qu'on a pas encore, elle risque quoi",
+  "lang": "fr",
+  "topic": "residence",
+  "office_hint": "Oran"
+ },
+ {
+  "q": "Quels documents pour la carte consulaire ?",
+  "lang": "fr",
+  "topic": "residence",
+  "office_hint": null
+ },
+ {
+  "q": "My American wife and I want to move to Algiers next year, what residency permit does she need and can she apply from New York or only after arriving",
+  "lang": "en",
+  "topic": "residence",
+  "office_hint": "New York, USA"
+ },
+ {
+  "q": "I moved from London to Manchester and my consular card still has the old address and expires next month, do I need a whole new registration",
+  "lang": "en",
+  "topic": "residence",
+  "office_hint": "London, UK"
+ },
+ {
+  "q": "I live in Dubai on a work visa that my employer might cancel, does registering at the Algerian consulate help me later if I want to move back with my car and furniture?",
+  "lang": "en",
+  "topic": "residence",
+  "office_hint": "Dubai, UAE"
+ },
+ {
+  "q": "I need a residence certificate from my baladiya in Setif but I've been abroad for 7 years and the old house was sold. Is that even possible?",
+  "lang": "en",
+  "topic": "residence",
+  "office_hint": "Sétif"
+ },
+ {
+  "q": "The consulate in Frankfurt has no appointment slots for consular registration for weeks and I need the card for a power of attorney before the end of the month, any other way?",
+  "lang": "en",
+  "topic": "residence",
+  "office_hint": "Frankfurt, Germany"
+ },
+ {
+  "q": "My kid was born in Toronto 3 months ago and we never registered ourselves at the consulate either, which one comes first, birth transcription or our registration",
+  "lang": "en",
+  "topic": "residence",
+  "office_hint": "Toronto, Canada"
+ },
+ {
+  "q": "I'm a British citizen married to an Algerian, we've lived in Blida for 2 years on short visas, how do I switch to a proper residence card without leaving the country",
+  "lang": "en",
+  "topic": "residence",
+  "office_hint": "Blida"
+ },
+ {
+  "q": "My father passed away and his consular registration is still active in Paris, do we have to cancel it and does it matter for the inheritance",
+  "lang": "en",
+  "topic": "residence",
+  "office_hint": "Paris, France"
+ },
+ {
+  "q": "Is consular registration mandatory?",
+  "lang": "en",
+  "topic": "residence",
+  "office_hint": null
+ },
+ {
+  "q": "راني ساكن في دبي و كارت القنصلية تاعي خلصت هادي عامين، نقدر نجددها و لا لازم نعاود نسجل من الأول؟",
+  "lang": "darija",
+  "topic": "residence",
+  "office_hint": "Dubai, UAE"
+ },
+ {
+  "q": "خويا كان ساكن في ميلانو بلا وراق و دوكا حب يسجل في القنصلية باش يدير الباسبور، واش يقبلوه؟",
+  "lang": "darija",
+  "topic": "residence",
+  "office_hint": "Milan, Italie"
+ },
+ {
+  "q": "بدلت السكنة من وهران لقسنطينة و لازم لي شهادة الإقامة بصح الكرا بلا عقد، كيفاش ندير؟",
+  "lang": "darija",
+  "topic": "residence",
+  "office_hint": "Constantine"
+ },
+ {
+  "q": "ana mtalqa w sakna 3and mama f Bab Ezzouar, el baladia talbet menni justificatif w ma3andich 7ata facture b smiti, kifach nkhrej certificat de résidence?",
+  "lang": "darija",
+  "topic": "residence",
+  "office_hint": "Bab Ezzouar, Alger"
+ },
+ {
+  "q": "mrati française w nheb njibha t3ich m3aya f Mostaganem, wach lazemha dir men consulat 9bel ma tji wla tdir kolchi tema",
+  "lang": "darija",
+  "topic": "residence",
+  "office_hint": "Mostaganem"
+ },
+ {
+  "q": "salam, ki tsajjel f consulat ta3 Londres lazem tkon 3andek les papiers anglais wla ghir passeport yekfi?",
+  "lang": "darija",
+  "topic": "residence",
+  "office_hint": "London, UK"
+ },
+ {
+  "q": "أنا متقاعد مقيم في فرنسا منذ ثلاثين سنة وأريد العودة النهائية إلى ولاية جيجل، ما هي الوثيقة التي تثبت إقامتي بالخارج ومن أين أستخرجها قبل المغادرة؟",
+  "lang": "ar",
+  "topic": "residence",
+  "office_hint": "Jijel"
+ },
+ {
+  "q": "زوجي أجنبي ويقيم معي في الجزائر العاصمة، وقد ضاعت بطاقة إقامته ولديه سفر ضروري الأسبوع القادم، ما الإجراء المطلوب؟",
+  "lang": "ar",
+  "topic": "residence",
+  "office_hint": "Alger"
+ },
+ {
+  "q": "هل يمكنني التسجيل في القنصلية الجزائرية بتونس وأنا طالب لا أملك بعد بطاقة الإقامة التونسية، بل وصل الإيداع فقط؟",
+  "lang": "ar",
+  "topic": "residence",
+  "office_hint": "Tunis, Tunisie"
+ },
+ {
+  "q": "انتقلت من نيويورك إلى مونتريال ولا يزال ملف تسجيلي القنصلي في القنصلية القديمة، كيف أطلب تحويله؟",
+  "lang": "ar",
+  "topic": "residence",
+  "office_hint": "Montréal, Canada"
+ },
+ {
+  "q": "ما هي وثائق استخراج بطاقة التسجيل القنصلي للقاصر؟",
+  "lang": "ar",
+  "topic": "residence",
+  "office_hint": null
+ },
+ {
+  "q": "J'ai un permis algérien obtenu à Skikda, je viens d'arriver à Lyon avec un titre de séjour étudiant, comment avoir l'authentification et dans quel délai faut il l'échanger",
+  "lang": "fr",
+  "topic": "driving_vehicle",
+  "office_hint": "Lyon, France"
+ },
+ {
+  "q": "Mon permis algérien a une faute dans la date de naissance et la préfecture française refuse l'échange, qui corrige ça sachant que je ne peux pas rentrer avant l'été",
+  "lang": "fr",
+  "topic": "driving_vehicle",
+  "office_hint": null
+ },
+ {
+  "q": "On m'a volé mon permis algérien à Marseille, il a été délivré à la daïra de Akbou, est ce que mon frère peut demander le duplicata avec une procuration",
+  "lang": "fr",
+  "topic": "driving_vehicle",
+  "office_hint": "Marseille, France"
+ },
+ {
+  "q": "La carte grise de la voiture est toujours au nom de mon père décédé, on est 5 héritiers dont une mineure, comment vendre ou transférer le véhicule à Médéa",
+  "lang": "fr",
+  "topic": "driving_vehicle",
+  "office_hint": "Médéa"
+ },
+ {
+  "q": "Je veux offrir une voiture à mon père moudjahid, il peut l'importer avec avantages alors que c'est moi qui paie depuis Paris ?",
+  "lang": "fr",
+  "topic": "driving_vehicle",
+  "office_hint": "Paris, France"
+ },
+ {
+  "q": "Mon permis français est il valable à Alger si je rentre définitivement, et pour combien de temps avant de devoir le convertir",
+  "lang": "fr",
+  "topic": "driving_vehicle",
+  "office_hint": "Alger"
+ },
+ {
+  "q": "Retraité à Montréal je rentre à Béjaia avec mon permis québécois, on me dit qu'il faut le traduire et le faire légaliser, c'est où et ça prend combien de temps",
+  "lang": "fr",
+  "topic": "driving_vehicle",
+  "office_hint": "Béjaïa"
+ },
+ {
+  "q": "J'ai acheté une voiture à Sétif en procuration il y a des années et l'ancien propriétaire a disparu, impossible de mettre la carte grise à mon nom, que faire",
+  "lang": "fr",
+  "topic": "driving_vehicle",
+  "office_hint": "Sétif"
+ },
+ {
+  "q": "mon permis algérien est périmé depuis 4 ans, je vis à Francfort, est ce qu'il peut encore être renouvelé ou je dois repasser l'examen",
+  "lang": "fr",
+  "topic": "driving_vehicle",
+  "office_hint": "Francfort, Allemagne"
+ },
+ {
+  "q": "J'ai des points ou une suspension suite à une infraction sur l'autoroute en vacances à Bouira et je repars dans 5 jours, comment récupérer mon permis",
+  "lang": "fr",
+  "topic": "driving_vehicle",
+  "office_hint": "Bouira"
+ },
+ {
+  "q": "Comment faire un permis international en Algérie ?",
+  "lang": "fr",
+  "topic": "driving_vehicle",
+  "office_hint": null
+ },
+ {
+  "q": "I need an authentication letter for my Algerian driving licence to exchange it in the UK but the London consulate website shows no slots, can I send it by post?",
+  "lang": "en",
+  "topic": "driving_vehicle",
+  "office_hint": "London, UK"
+ },
+ {
+  "q": "Moving to Algiers from Dubai, can I drive with my UAE licence or do I have to convert it, and what if mine expires before I convert",
+  "lang": "en",
+  "topic": "driving_vehicle",
+  "office_hint": "Alger"
+ },
+ {
+  "q": "my algerian license was issued in Tamanrasset 12 years ago, I now live in New York and the DMV wants an official record of it, how do I get that",
+  "lang": "en",
+  "topic": "driving_vehicle",
+  "office_hint": "New York, USA"
+ },
+ {
+  "q": "My Spanish husband wants to drive our car in Oran during a 2 month visit, car is registered in my name in Algeria, any special paper needed for him?",
+  "lang": "en",
+  "topic": "driving_vehicle",
+  "office_hint": "Oran"
+ },
+ {
+  "q": "I lost the carte grise of my car in Tipaza and I'm flying back to Frankfurt on Sunday, can someone else finish the duplicate for me",
+  "lang": "en",
+  "topic": "driving_vehicle",
+  "office_hint": "Tipaza"
+ },
+ {
+  "q": "Bought a used car in Mostaganem and the chassis number on the registration has one wrong digit, how do we fix this before the technical inspection",
+  "lang": "en",
+  "topic": "driving_vehicle",
+  "office_hint": "Mostaganem"
+ },
+ {
+  "q": "My son is 18, born in Montreal, wants to pass his driving licence in Algeria during summer, is that allowed for someone who lives abroad",
+  "lang": "en",
+  "topic": "driving_vehicle",
+  "office_hint": "Montréal, Canada"
+ },
+ {
+  "q": "How do I renew an Algerian driving licence?",
+  "lang": "en",
+  "topic": "driving_vehicle",
+  "office_hint": null
+ },
+ {
+  "q": "Can I check online if my new biometric license is ready?",
+  "lang": "en",
+  "topic": "driving_vehicle",
+  "office_hint": null
+ },
+ {
+  "q": "البيرمي تاعي ضاع في ليون و خرجتو من البلدية تاع الشلف، نقدر ندير دوبليكا و أنا هنا؟",
+  "lang": "darija",
+  "topic": "driving_vehicle",
+  "office_hint": "Chlef"
+ },
+ {
+  "q": "شريت طوموبيل من عند واحد في سطيف و مات قبل ما نديرو لاكارت قريز، الورثة ما بغاوش يسينيو، واش الحل؟",
+  "lang": "darija",
+  "topic": "driving_vehicle",
+  "office_hint": "Sétif"
+ },
+ {
+  "q": "بابا كبير في العمر و ساكن في تيزي وزو، البيرمي تاعو قديم تاع الكرطون، كيفاش يبدلو بالبيومتري و هو ما يقدرش يمشي بزاف",
+  "lang": "darija",
+  "topic": "driving_vehicle",
+  "office_hint": "Tizi Ouzou"
+ },
+ {
+  "q": "rani f Montreal w bghaw menni attestation ta3 permis dyali li kharajtou f Blida, consulat ydirha wla lazem men dzayer?",
+  "lang": "darija",
+  "topic": "driving_vehicle",
+  "office_hint": "Montréal, Canada"
+ },
+ {
+  "q": "khoya 3ando permis algerien w rah y9ra f Milan, wach ybedlou b permis italien wla lazem ydir men jdid",
+  "lang": "darija",
+  "topic": "driving_vehicle",
+  "office_hint": "Milan, Italie"
+ },
+ {
+  "q": "lacarte grise ta3 tomobil mazal b adresse l9dima f Annaba w ana dork saken f Alger, lazem nbedelha? w win nrou7",
+  "lang": "darija",
+  "topic": "driving_vehicle",
+  "office_hint": "Alger"
+ },
+ {
+  "q": "أحمل رخصة سياقة جزائرية وأقيم في دبي، وطلبت مني السلطات المحلية شهادة مصادقة على الرخصة، فكم تستغرق من القنصلية؟",
+  "lang": "ar",
+  "topic": "driving_vehicle",
+  "office_hint": "Dubai, UAE"
+ },
+ {
+  "q": "توفيت والدتي وتركت سيارة مسجلة باسمها في ولاية ميلة وأنا مقيم في فرنسا، كيف أوكل أخي لإتمام نقل الملكية؟",
+  "lang": "ar",
+  "topic": "driving_vehicle",
+  "office_hint": "Mila"
+ },
+ {
+  "q": "ابني القاصر ورث سيارة عن والده، وأنا مطلقة وحاضنة له، هل يمكنني بيعها دون إذن من المحكمة؟",
+  "lang": "ar",
+  "topic": "driving_vehicle",
+  "office_hint": null
+ },
+ {
+  "q": "سُحبت رخصة سياقتي في ولاية الجلفة وأنا أقطن في وهران، هل يجب علي التنقل لاسترجاعها؟",
+  "lang": "ar",
+  "topic": "driving_vehicle",
+  "office_hint": "Djelfa"
+ },
+ {
+  "q": "Je rentre définitivement après 10 ans à Montréal et je veux ramener ma voiture et mes meubles, mais je n'ai été immatriculé au consulat que l'année dernière, est ce que j'ai droit au CCR ?",
+  "lang": "fr",
+  "topic": "customs",
+  "office_hint": "Montréal, Canada"
+ },
+ {
+  "q": "Je viens en vacances à Alger par le bateau de Marseille avec la voiture de ma femme qui est française et elle ne voyage pas avec moi, la douane va accepter avec une procuration ?",
+  "lang": "fr",
+  "topic": "customs",
+  "office_hint": "Marseille, France"
+ },
+ {
+  "q": "Ma voiture est entrée en Algérie avec le titre de passage, elle est tombée en panne à Béjaia et je dois repartir sans elle la semaine prochaine, qu'est ce que je risque",
+  "lang": "fr",
+  "topic": "customs",
+  "office_hint": "Béjaïa"
+ },
+ {
+  "q": "Peut on importer une voiture de moins de 3 ans depuis l'Allemagne pour mon fils étudiant qui habite à Constantine, avec mon argent à moi ?",
+  "lang": "fr",
+  "topic": "customs",
+  "office_hint": "Constantine"
+ },
+ {
+  "q": "combien de devises je peux sortir d'Algérie pour payer l'opération de ma mère à Tunis et quel papier de la banque montrer à la douane",
+  "lang": "fr",
+  "topic": "customs",
+  "office_hint": "Tunis, Tunisie"
+ },
+ {
+  "q": "Je suis retraité à Lyon, je veux envoyer par conteneur mes affaires à Tlemcen sans rentrer définitivement tout de suite, je paie des droits ?",
+  "lang": "fr",
+  "topic": "customs",
+  "office_hint": "Tlemcen"
+ },
+ {
+  "q": "La douane d'Oran a saisi un drone que j'avais dans ma valise, je ne savais pas que c'était interdit, comment contester ou le récupérer en repartant",
+  "lang": "fr",
+  "topic": "customs",
+  "office_hint": "Oran"
+ },
+ {
+  "q": "J'ai déjà bénéficié du changement de résidence il y a plusieurs années, je suis reparti en France pour le travail, est ce que je peux en bénéficier une deuxième fois",
+  "lang": "fr",
+  "topic": "customs",
+  "office_hint": null
+ },
+ {
+  "q": "Mon père est mort à Paris et on veut ramener sa voiture en Algérie, c'est considéré comme héritage pour la douane ou une importation normale ?",
+  "lang": "fr",
+  "topic": "customs",
+  "office_hint": "Paris, France"
+ },
+ {
+  "q": "Combien de parfum et de cigarettes on a le droit de ramener ?",
+  "lang": "fr",
+  "topic": "customs",
+  "office_hint": null
+ },
+ {
+  "q": "I'm bringing my insulin pumps and 6 months of medication for my kid from London to Algiers, do I need to declare it and will customs ask for a prescription in French",
+  "lang": "en",
+  "topic": "customs",
+  "office_hint": "London, UK"
+ },
+ {
+  "q": "Flying from New York with 2 new laptops and an iPhone as gifts for family in Batna, how much trouble will I get at customs",
+  "lang": "en",
+  "topic": "customs",
+  "office_hint": "New York, USA"
+ },
+ {
+  "q": "I overstayed the temporary admission on my Italian-plated car because I was in hospital in Skikda, how do I fix it before taking the ferry back",
+  "lang": "en",
+  "topic": "customs",
+  "office_hint": "Skikda"
+ },
+ {
+  "q": "I'm moving back from Dubai for good, my wife is Filipino, can the household goods be shipped under both our names or only mine",
+  "lang": "en",
+  "topic": "customs",
+  "office_hint": "Dubai, UAE"
+ },
+ {
+  "q": "Do I have to declare euros when I land if me and my 2 kids are each carrying some cash, or is it counted per family?",
+  "lang": "en",
+  "topic": "customs",
+  "office_hint": null
+ },
+ {
+  "q": "I'm a student finishing in Madrid after 5 years, can I bring back my used lab equipment and personal stuff duty free",
+  "lang": "en",
+  "topic": "customs",
+  "office_hint": "Madrid, Spain"
+ },
+ {
+  "q": "My passport was renewed between when I brought the car into Algeria and now when I'm leaving, the car paper has the old passport number, is that a problem at the port?",
+  "lang": "en",
+  "topic": "customs",
+  "office_hint": null
+ },
+ {
+  "q": "Can I take my cat to Algeria from Frankfurt, and what does customs or the vet check at the airport",
+  "lang": "en",
+  "topic": "customs",
+  "office_hint": "Frankfurt, Germany"
+ },
+ {
+  "q": "What's the customs allowance for a tourist entering Algeria?",
+  "lang": "en",
+  "topic": "customs",
+  "office_hint": null
+ },
+ {
+  "q": "راني جاي من ميلانو بالباطو و معايا ماشينة تاع خياطة و بزاف دوزان لدارنا، الديوانة تحسبني تاجر؟",
+  "lang": "darija",
+  "topic": "customs",
+  "office_hint": "Milan, Italie"
+ },
+ {
+  "q": "خويا خلى الطوموبيل تاعو بالبلاك الفرنسية عندنا في جيجل و رجع بالطيارة، نقدر أنا نسوقها حتى يرجع؟",
+  "lang": "darija",
+  "topic": "customs",
+  "office_hint": "Jijel"
+ },
+ {
+  "q": "حبيت ندخل مع الرجعة النهائية من مرسيليا معدات تاع حلويات باش نحل محل في قالمة، يمشي بالسي سي ار؟",
+  "lang": "darija",
+  "topic": "customs",
+  "office_hint": "Guelma"
+ },
+ {
+  "q": "ana jaya men Dubai w m3aya dhab dyali li lbestou f 3ersi, lazem ndeclarih f douane bach nkharjou m3aya ki nrja3?",
+  "lang": "darija",
+  "topic": "customs",
+  "office_hint": "Dubai, UAE"
+ },
+ {
+  "q": "chrit pieces ta3 tomobil men France w b3athhom colis l Tizi, douane bloquathom, wach ndir w ch7al ya9dou?",
+  "lang": "darija",
+  "topic": "customs",
+  "office_hint": "Tizi Ouzou"
+ },
+ {
+  "q": "si je rentre avec 7000 euro f jibi men Lyon l Alger lazem n declari wla la, w ki nrje3 nkharej li b9a?",
+  "lang": "darija",
+  "topic": "customs",
+  "office_hint": "Lyon, France"
+ },
+ {
+  "q": "أنا مقيم في تونس وأتنقل كثيرا برا إلى ولاية الوادي، ما هي الأغراض والمبالغ التي يجب التصريح بها عند المعبر الحدودي؟",
+  "lang": "ar",
+  "topic": "customs",
+  "office_hint": "El Oued"
+ },
+ {
+  "q": "هل يمكن لأرملة مغترب توفي قبل عودته النهائية أن تستفيد من الإعفاء الجمركي الخاص بتغيير الإقامة على أغراضه؟",
+  "lang": "ar",
+  "topic": "customs",
+  "office_hint": null
+ },
+ {
+  "q": "ضاع مني وصل التصريح بالعملة الصعبة الذي ملأته عند وصولي إلى مطار قسنطينة، وسأغادر بعد يومين بالمبلغ، فما العمل؟",
+  "lang": "ar",
+  "topic": "customs",
+  "office_hint": "Constantine"
+ },
+ {
+  "q": "أريد استيراد كرسي متحرك كهربائي من فرانكفورت لابنتي ذات الاحتياجات الخاصة المقيمة في بسكرة، هل يخضع للرسوم الجمركية؟",
+  "lang": "ar",
+  "topic": "customs",
+  "office_hint": "Biskra"
+ },
+ {
+  "q": "ما هي شروط استيراد سيارة سياحية من طرف مقيم في الجزائر؟",
+  "lang": "ar",
+  "topic": "customs",
+  "office_hint": null
+ },
+ {
+  "q": "Mon passeport algérien est périmé et le mariage de mon frère à Sétif est dans 8 jours, pas de rdv au consulat de Bobigny, je peux voyager avec mon passeport français et la carte d'identité algérienne ??",
+  "lang": "fr",
+  "topic": "travel",
+  "office_hint": "Bobigny, France"
+ },
+ {
+  "q": "Je suis divorcée, je veux emmener mon fils de 7 ans en vacances en Tunisie depuis Annaba, son père vit à Londres, il me faut son autorisation ?",
+  "lang": "fr",
+  "topic": "travel",
+  "office_hint": "Annaba"
+ },
+ {
+  "q": "Ma fille de 16 ans doit voyager seule de Lyon à Oran chez ses grands parents, quelle autorisation paternelle il faut et elle doit être légalisée où",
+  "lang": "fr",
+  "topic": "travel",
+  "office_hint": "Lyon, France"
+ },
+ {
+  "q": "Mon mari est italien, il veut m'accompagner à Alger le mois prochain, il fait la demande de visa à Milan ou il peut le prendre à l'arrivée ?",
+  "lang": "fr",
+  "topic": "travel",
+  "office_hint": "Milan, Italie"
+ },
+ {
+  "q": "J'ai perdu mon passeport à Barcelone 3 jours avant mon vol retour pour Alger, je ne suis pas inscrit au consulat, comment avoir un laissez passer",
+  "lang": "fr",
+  "topic": "travel",
+  "office_hint": "Barcelone, Espagne"
+ },
+ {
+  "q": "Sur mon billet et mon passeport le nom n'est pas écrit pareil que sur mon titre de séjour français, est ce que la police des frontières peut me refuser l'embarquement",
+  "lang": "fr",
+  "topic": "travel",
+  "office_hint": null
+ },
+ {
+  "q": "Né en France de père algérien mais je n'ai jamais eu de papiers algériens, est ce que je dois demander un visa avec mon passeport français pour aller enterrer ma grand mère à Mila",
+  "lang": "fr",
+  "topic": "travel",
+  "office_hint": "Mila"
+ },
+ {
+  "q": "ISTN : mon interdiction de sortie du territoire à cause d'une vieille affaire à Blida, comment vérifier si elle est toujours active avant de venir",
+  "lang": "fr",
+  "topic": "travel",
+  "office_hint": "Blida"
+ },
+ {
+  "q": "Mon bébé né à Montréal il y a 2 semaines n'a pas encore de transcription, il peut entrer en Algérie avec seulement son passeport canadien",
+  "lang": "fr",
+  "topic": "travel",
+  "office_hint": "Montréal, Canada"
+ },
+ {
+  "q": "Étranger marié à une algérienne, mon visa famille a été refusé à Francfort sans explication et on devait partir à Noël, quel recours",
+  "lang": "fr",
+  "topic": "travel",
+  "office_hint": "Francfort, Allemagne"
+ },
+ {
+  "q": "Faut il une autorisation pour qu'un mineur sorte d'Algérie avec sa mère ?",
+  "lang": "fr",
+  "topic": "travel",
+  "office_hint": null
+ },
+ {
+  "q": "My mum is 74, retired in London, her Algerian passport has her maiden name spelled differently from her British one, will that cause problems flying to Algiers",
+  "lang": "en",
+  "topic": "travel",
+  "office_hint": "London, UK"
+ },
+ {
+  "q": "I'm a US citizen, my husband is Algerian, I need a visa from New York but our marriage was only done at city hall here and never registered with Algeria, can I still apply as spouse",
+  "lang": "en",
+  "topic": "travel",
+  "office_hint": "New York, USA"
+ },
+ {
+  "q": "My kids have only French passports, we land in Oran next week and their dad (Algerian) isnt travelling, what do I need so they can leave again without problems",
+  "lang": "en",
+  "topic": "travel",
+  "office_hint": "Oran"
+ },
+ {
+  "q": "My Algerian passport expires in 3 months and I have to go from Dubai to Algiers urgently because my dad is in ICU, will they let me board",
+  "lang": "en",
+  "topic": "travel",
+  "office_hint": "Dubai, UAE"
+ },
+ {
+  "q": "I renewed my passport but my valid residence visa is in the old cancelled one, can I travel Algiers to Frankfurt with both?",
+  "lang": "en",
+  "topic": "travel",
+  "office_hint": "Frankfurt, Germany"
+ },
+ {
+  "q": "Dual national here, I entered Algeria on my British passport with a visa by mistake, can I leave using it or should I switch to the Algerian one",
+  "lang": "en",
+  "topic": "travel",
+  "office_hint": null
+ },
+ {
+  "q": "Is there any way to get an emergency travel document in Madrid on a weekend, my bag with all passports was stolen",
+  "lang": "en",
+  "topic": "travel",
+  "office_hint": "Madrid, Spain"
+ },
+ {
+  "q": "My 15 year old nephew in Tlemcen wants to visit us in Canada, his parents are separated and the mum has custody, who signs the travel authorization",
+  "lang": "en",
+  "topic": "travel",
+  "office_hint": "Tlemcen"
+ },
+ {
+  "q": "Do British friends need a visa to attend my wedding in Algeria?",
+  "lang": "en",
+  "topic": "travel",
+  "office_hint": null
+ },
+ {
+  "q": "ماما طاح منها الباسبور في تونس و ما عندها غير لاكارت ناسيونال، تقدر ترجع بالبر لتبسة؟",
+  "lang": "darija",
+  "topic": "travel",
+  "office_hint": "Tébessa"
+ },
+ {
+  "q": "بنتي عندها 5 سنين و أنا و باباها مطلقين، حابة نديها معايا لعمرة، لازم لي ورقة من عندو و لا حكم الحضانة يكفي؟",
+  "lang": "darija",
+  "topic": "travel",
+  "office_hint": null
+ },
+ {
+  "q": "راني طالب في مدريد و التيتر تاع السيجور مازال في التجديد، عندي غير الريسيبيسي، نقدر نهبط للدزاير و نولي؟",
+  "lang": "darija",
+  "topic": "travel",
+  "office_hint": "Madrid, Espagne"
+ },
+ {
+  "q": "khoya 3ando vol men Paris l Alger ghedwa w passeport ta3ou sallah lbare7, kayen chi 7al wla yedi3 billet?",
+  "lang": "darija",
+  "topic": "travel",
+  "office_hint": "Paris, France"
+ },
+ {
+  "q": "mrati canadienne w bghat tji m3aya l Setif f ramadan, consulat ta3 Montreal ch7al y3atal bach y3tiha visa?",
+  "lang": "darija",
+  "topic": "travel",
+  "office_hint": "Montréal, Canada"
+ },
+ {
+  "q": "ana saken f Ouargla w 3andi jugement 9dim ta3 nafa9a, wach n9dar nkharej men el matar bla mochkil?",
+  "lang": "darija",
+  "topic": "travel",
+  "office_hint": "Ouargla"
+ },
+ {
+  "q": "والدي المتقاعد المقيم في مرسيليا مصاب بالزهايمر وانتهت صلاحية جواز سفره، كيف يمكننا إعادته للاستقرار في ولاية سكيكدة؟",
+  "lang": "ar",
+  "topic": "travel",
+  "office_hint": "Marseille, France"
+ },
+ {
+  "q": "هل تقبل شرطة الحدود الترخيص الأبوي المصادق عليه في بلدية أجنبية بلندن، أم يجب أن يكون من القنصلية الجزائرية؟",
+  "lang": "ar",
+  "topic": "travel",
+  "office_hint": "London, UK"
+ },
+ {
+  "q": "زوجتي سورية ومقيمة معي في دبي، ونريد زيارة أهلي في الأغواط، ما هي إجراءات تأشيرتها وهل تحتاج إلى شهادة إيواء؟",
+  "lang": "ar",
+  "topic": "travel",
+  "office_hint": "Laghouat"
+ },
+ {
+  "q": "هل يمكنني السفر إلى الجزائر ببطاقة التعريف الوطنية فقط دون جواز سفر؟",
+  "lang": "ar",
+  "topic": "travel",
+  "office_hint": null
+ },
+ {
+  "q": "Mon père est décédé cette nuit à l'hôpital de Vénissieux, il n'était pas inscrit au consulat et son passeport est périmé, on veut l'enterrer à Khenchela, par quoi on commence",
+  "lang": "fr",
+  "topic": "death_repatriation",
+  "office_hint": "Vénissieux, France"
+ },
+ {
+  "q": "Qui paie le rapatriement du corps quand le défunt n'avait aucune assurance et vivait seul à Marseille sans famille proche sur place",
+  "lang": "fr",
+  "topic": "death_repatriation",
+  "office_hint": "Marseille, France"
+ },
+ {
+  "q": "Ma tante est morte à Montréal un vendredi, le consulat est fermé le week end, est ce qu'il y a une permanence pour le laissez passer mortuaire",
+  "lang": "fr",
+  "topic": "death_repatriation",
+  "office_hint": "Montréal, Canada"
+ },
+ {
+  "q": "Sur l'acte de décès français le nom de ma mère est mal orthographié par rapport à son acte de naissance de Guelma, le consulat bloque le rapatriement, comment faire vite",
+  "lang": "fr",
+  "topic": "death_repatriation",
+  "office_hint": "Guelma"
+ },
+ {
+  "q": "Mon frère est mort en Italie sans papiers, la police ne retrouve pas son passeport, comment prouver qu'il est algérien pour rapatrier le corps à Chlef",
+  "lang": "fr",
+  "topic": "death_repatriation",
+  "office_hint": "Chlef"
+ },
+ {
+  "q": "On a enterré mon grand père en France il y a des années, la famille veut transférer ses restes à Tizi Ouzou, quelle autorisation demander et à qui",
+  "lang": "fr",
+  "topic": "death_repatriation",
+  "office_hint": "Tizi Ouzou"
+ },
+ {
+  "q": "Mon père est mort à Paris mais son décès n'a jamais été transcrit, aujourd'hui on ne peut pas faire la fredha à Constantine, on régularise comment des années après",
+  "lang": "fr",
+  "topic": "death_repatriation",
+  "office_hint": "Constantine"
+ },
+ {
+  "q": "Ma mère était française mariée à un algérien et veut être enterrée près de lui à Bouira, est ce que le consulat s'occupe des étrangers",
+  "lang": "fr",
+  "topic": "death_repatriation",
+  "office_hint": "Bouira"
+ },
+ {
+  "q": "Parents séparés, mon fils mineur est décédé à Francfort, la mère veut l'enterrer en Allemagne et moi à Oran, qui décide ?",
+  "lang": "fr",
+  "topic": "death_repatriation",
+  "office_hint": "Francfort, Allemagne"
+ },
+ {
+  "q": "Combien de temps prend le rapatriement d'un corps depuis la France ?",
+  "lang": "fr",
+  "topic": "death_repatriation",
+  "office_hint": "France"
+ },
+ {
+  "q": "My dad died in London and was a British citizen born in Jijel, he lost his Algerian papers decades ago, can we still bury him there",
+  "lang": "en",
+  "topic": "death_repatriation",
+  "office_hint": "London, UK"
+ },
+ {
+  "q": "My uncle passed away in New York and his only children are minors, who is allowed to sign for sending the body home and collecting his death papers",
+  "lang": "en",
+  "topic": "death_repatriation",
+  "office_hint": "New York, USA"
+ },
+ {
+  "q": "Cremation is not an option for us, but the Dubai hospital is asking for a consulate letter before releasing my brother's body, how fast can we get it",
+  "lang": "en",
+  "topic": "death_repatriation",
+  "office_hint": "Dubai, UAE"
+ },
+ {
+  "q": "My mother died while visiting family in Annaba, she lived in Madrid and we need the death certificate to close her Spanish pension and bank, how do I get it legalised",
+  "lang": "en",
+  "topic": "death_repatriation",
+  "office_hint": "Annaba"
+ },
+ {
+  "q": "Is there any help from the Algerian state to repatriate a student who died in Frankfurt, his parents in Adrar cant afford it",
+  "lang": "en",
+  "topic": "death_repatriation",
+  "office_hint": "Frankfurt, Germany"
+ },
+ {
+  "q": "My grandfather was a retiree who split time between Lyon and Setif, he died in Setif, how do we get his French pension office the right death documents for my grandma",
+  "lang": "en",
+  "topic": "death_repatriation",
+  "office_hint": "Sétif"
+ },
+ {
+  "q": "Can my non-Muslim British wife and I travel on the same flight as my father's coffin to Algiers when her visa isnt ready yet",
+  "lang": "en",
+  "topic": "death_repatriation",
+  "office_hint": "Alger"
+ },
+ {
+  "q": "A relative died in Tunis and we want to bring him by road to Souk Ahras, what papers does the border need",
+  "lang": "en",
+  "topic": "death_repatriation",
+  "office_hint": "Souk Ahras"
+ },
+ {
+  "q": "How do I register a death at the Algerian consulate?",
+  "lang": "en",
+  "topic": "death_repatriation",
+  "office_hint": null
+ },
+ {
+  "q": "خالي توفى في ميلانو و ما عندوش لاسورانس، الجالية جمعت شوية دراهم، القنصلية تعاون في الباقي؟",
+  "lang": "darija",
+  "topic": "death_repatriation",
+  "office_hint": "Milan, Italie"
+ },
+ {
+  "q": "جدي مات في فرنسا هادي سنين و في شهادة الميلاد تاعو في المسيلة مازال حي، كيفاش نسجلو الوفاة؟",
+  "lang": "darija",
+  "topic": "death_repatriation",
+  "office_hint": "M'Sila"
+ },
+ {
+  "q": "ولدنا تزاد ميت في ليون، حبينا ندفنوه في بلادنا في باتنة، واش من وراق لازم؟",
+  "lang": "darija",
+  "topic": "death_repatriation",
+  "office_hint": "Batna"
+ },
+ {
+  "q": "babaya tsawfa f Montreal w passeport ta3ou 3and lakhor khou, w kayen khilaf binethom 3la win yendfen, chkoun 3ando el7a9 ydir les papiers?",
+  "lang": "darija",
+  "topic": "death_repatriation",
+  "office_hint": "Montréal, Canada"
+ },
+ {
+  "q": "allah yer7mou 3ami mat f Tunis weekend, lazem njibouh l El Tarf f a9rab wa9t, chkoun n3ayet?",
+  "lang": "darija",
+  "topic": "death_repatriation",
+  "office_hint": "El Tarf"
+ },
+ {
+  "q": "mama matet f Lyon w kanet m3awla 3la assurance rapatriement ta3 la banque bsah ma l9inach contrat, kifach nta2kdou",
+  "lang": "darija",
+  "topic": "death_repatriation",
+  "office_hint": "Lyon, France"
+ },
+ {
+  "q": "توفي والدي في باريس وكان يحمل الجنسيتين، وأنا مقيم في ولاية تيارت ولم أحصل على تأشيرة بعد، هل يمكنني توكيل قريب هناك لإتمام إجراءات نقل الجثمان؟",
+  "lang": "ar",
+  "topic": "death_repatriation",
+  "office_hint": "Paris, France"
+ },
+ {
+  "q": "فُقد أخي في إسبانيا ثم تعرفنا على جثته بعد أشهر، ما هي الخطوات لدى القنصلية لإثبات هويته ونقله إلى مستغانم؟",
+  "lang": "ar",
+  "topic": "death_repatriation",
+  "office_hint": "Mostaganem"
+ },
+ {
+  "q": "توفي زوجي الأجنبي في الجزائر العاصمة وأريد نقل جثمانه إلى بلده، ما هي الجهات التي يجب أن أراجعها؟",
+  "lang": "ar",
+  "topic": "death_repatriation",
+  "office_hint": "Alger"
+ },
+ {
+  "q": "توفي قريب لنا في دبي وعليه ديون وتأشيرته منتهية، هل يمنع ذلك إعادة جثمانه إلى الوطن؟",
+  "lang": "ar",
+  "topic": "death_repatriation",
+  "office_hint": "Dubai, UAE"
+ },
+ {
+  "q": "ما هي الوثائق المطلوبة لاستخراج رخصة دفن مغترب في الجزائر؟",
+  "lang": "ar",
+  "topic": "death_repatriation",
+  "office_hint": null
+ }
+]

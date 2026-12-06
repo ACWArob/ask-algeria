@@ -6,7 +6,8 @@ import { redact } from "@/lib/redact";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { searchChunks } from "@/lib/search";
 import { SOURCES } from "@/lib/sources";
-import { answerSystemPrompt, answerUserPrompt, type PromptSource, PROMPT_VERSION } from "@/lib/prompts";
+import { answerSystemPrompt, answerUserPrompt, type PromptExample, type PromptSource, PROMPT_VERSION } from "@/lib/prompts";
+import { exampleText, faqEnabled, knownAnswer, matchFaq } from "@/lib/faq";
 import { chooseAnswerLang, detectLanguage, glossaryQueries, questionTopics } from "@/lib/detect";
 import { anthropic, expandQuery, type Expansion } from "@/lib/llm";
 import { MODELS } from "@/lib/config";
@@ -180,7 +181,7 @@ export async function POST(req: Request) {
     : multiPostCountry
       ? `country:${multiPostCountry}`
       : "none";
-  const cacheKey = cache ? answerCacheKey({ question, lang: quickLang, office, version: `${corpusVersion()}:${PROMPT_VERSION}${mock ? ":mock" : ""}` }) : "";
+  const cacheKey = cache ? answerCacheKey({ question, lang: quickLang, office, version: `${corpusVersion()}:${PROMPT_VERSION}${faqEnabled() ? ":faq" : ""}${mock ? ":mock" : ""}` }) : "";
   if (cache) {
     const hit = await cache.get(cacheKey).catch(() => null);
     // A stale entry may predate source validation. Rebuild it so inline citation numbers stay aligned.
@@ -189,6 +190,16 @@ export async function POST(req: Request) {
       const meta: AskMeta = { ...hit.meta, redactedServer: removed };
       return new Response(`${JSON.stringify(meta)}\n${hit.text}`, { headers });
     }
+  }
+
+  // Asked before (data/faq.json): nearly the same question for the same office gets Claude's checked answer, free.
+  const faqExclude = new Set((req.headers.get("x-faq-exclude") ?? "").split(",").filter(Boolean));
+  const known = faqEnabled() && !context && !prevAnswer ? knownAnswer(question, { lang: quickLang, place: post?.place ?? null, exclude: faqExclude }) : null;
+  if (known) {
+    const sources = known.sources.filter((s) => isOfficialUrl(s.url)).map((s) => ({ n: s.n, title: s.title, url: s.url, domain: hostOf(s.url) }));
+    logAsk("hit", "none", 0, { faq: known.id });
+    const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources, redactedServer: removed, followups: followUps(topics, question, quickLang) };
+    return new Response(`${JSON.stringify(meta)}\n${known.answer}`, { headers });
   }
 
   // Spending guard (lib/spend.ts): kill switch, daily budget, per-visitor quota. Cached answers above stay free.
@@ -268,6 +279,25 @@ export async function POST(req: Request) {
     promptSources = [...missionSources, ...promptSources.filter((p) => !missionSources.some((ms) => ms.url === p.url))]
       .slice(0, LIMITS.topChunks + missionSources.length)
       .map((p, i) => ({ ...p, n: i + 1 }));
+  }
+
+  // Checked answers to similar common questions (data/faq.json) and the pages they were written from, minus pages
+  // this question's office rules exclude (another country's consulate, a wilaya portal for someone abroad).
+  const faqHits = faqEnabled() && !context ? matchFaq(queries, { topics, place: post?.place ?? null, exclude: faqExclude }) : [];
+  if (faqHits.length) {
+    const norm = (u: string) => u.replace(/\/$/, "");
+    const byUrl = new Map([...corpusMap.values()].map((r) => [norm(r.url), r]));
+    const excluded = new Set(excludeDomains.map((d) => d.replace(/^www\./, "").toLowerCase()));
+    const cap = promptSources.length + 4;
+    for (const e of faqHits) {
+      for (const src of e.sources.slice(0, 3)) {
+        const rec = byUrl.get(norm(src.url));
+        if (!rec || promptSources.length >= cap || promptSources.some((p) => norm(p.url) === norm(rec.url))) continue;
+        const dom = rec.domain.replace(/^www\./, "").toLowerCase();
+        if (excluded.has(dom) || (ownHosts.size && isMissionHost(rec.domain) && !ownHosts.has(dom))) continue;
+        promptSources.push({ n: promptSources.length + 1, docId: rec.id, title: rec.title, url: rec.url, domain: rec.domain, excerpts: [rec.text.slice(0, 1800)] });
+      }
+    }
   }
 
   // Apply the official-host rules before sources reach the model or the response.
@@ -375,7 +405,14 @@ export async function POST(req: Request) {
     ar: "أجب باللغة العربية الفصحى فقط. إذا نقصت معلومة فانسبها إلى الجهة («صفحة القنصلية لا تذكر…»)، ولا تقل أبدًا «المصادر المتوفرة لدي» أو «الصفحات المتاحة لي».",
     dz: "جاوب غير بالدارجة الجزائرية بالحروف العربية. إذا كاش حاجة ناقصة قولها على الإدارة («صفحة القنصلية ما تذكرش…»)، وما تقولش أبدًا «الصفحات اللي عندي» ولا «المصادر اللي عندي».",
   };
-  const userPrompt = `${answerUserPrompt(question, promptSources, context, notes, prevAnswer)}\n\n${REPLY_IN[answerLang]}`;
+  const norm = (u: string) => u.replace(/\/$/, "");
+  const examples: PromptExample[] = faqHits.map((e) => ({
+    q: e.q,
+    office: e.office,
+    text: exampleText(e, (url) => promptSources.find((p) => norm(p.url) === norm(url))?.n ?? null),
+    pages: promptSources.filter((p) => e.sources.some((x) => norm(x.url) === norm(p.url))).map((p) => p.n),
+  }));
+  const userPrompt = `${answerUserPrompt(question, promptSources, context, notes, prevAnswer, examples)}\n\n${REPLY_IN[answerLang]}`;
   // Netlify cuts synchronous functions at ~10 s. Stop generating before that and close cleanly.
   // Netlify cuts functions at 10 s; Vercel allows minutes, so answers there can take longer instead of being shortened.
   const DEADLINE_MS = Number(process.env.ANSWER_DEADLINE_MS) || (process.env.VERCEL ? 25000 : 9000);

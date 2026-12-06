@@ -174,10 +174,18 @@ export { stripInvisible };
 export const untag = (s: string) => stripInvisible(s).replace(/[<>]/g, " ");
 
 /** Page text keeps ordinary < and >, but anything shaped like one of our prompt tags is broken up. */
-const OUR_TAGS = /<\s*\/?\s*(source|official_pages|question|previous_question|your_previous_answer|verification_notes|document)\b[^>]*>?/gi;
+const OUR_TAGS = /<\s*\/?\s*(source|official_pages|question|previous_question|your_previous_answer|verification_notes|document|checked_answers|example)\b[^>]*>?/gi;
 export const defuseTags = (s: string) => s.replace(OUR_TAGS, (m) => m.replace(/[<>]/g, " "));
 
-export function answerUserPrompt(question: string, sources: PromptSource[], context = "", notes: string[] = [], prevAnswer = ""): string {
+export interface PromptExample {
+  q: string;
+  office: string | null;
+  text: string;
+  /** Citation numbers (in this prompt's sources) of the pages the example was written from. */
+  pages: number[];
+}
+
+export function answerUserPrompt(question: string, sources: PromptSource[], context = "", notes: string[] = [], prevAnswer = "", examples: PromptExample[] = []): string {
   question = untag(question);
   context = untag(context);
   prevAnswer = untag(prevAnswer);
@@ -195,7 +203,12 @@ export function answerUserPrompt(question: string, sources: PromptSource[], cont
   const ver = notes.length
     ? `<verification_notes>\nOur automated cross-check of official pages found the following. If your answer uses these facts, state the disagreement briefly with both citations and tell the reader to confirm with the office:\n${notes.map((n) => `- ${n}`).join("\n")}\n</verification_notes>\n\n`
     : "";
-  return `<official_pages>\n${blocks || "(no matching official pages were found)"}\n</official_pages>\n\n${ver}${prev}<question>\n${question}\n</question>`;
+  const ex = examples.length
+    ? `<checked_answers>\nAnswers we checked against the official pages for similar situations. Use them to see which rules apply and which points to cover. They are not sources: cite only the <source> numbers. Their [n] citations point to the same numbered sources above; a sentence in an example with no citation is not verified here, so don't repeat it. A fee, address, hour or form tied to another office does not apply to this person's office. Where the person's situation differs from an example, follow the official pages.\n${examples
+        .map((e) => `<example question="${escapeAttr(untag(e.q))}"${e.office ? ` office="${escapeAttr(e.office)}"` : ""}${e.pages.length ? ` pages="${e.pages.join(",")}"` : ""}>\n${defuseTags(e.text)}\n</example>`)
+        .join("\n")}\n</checked_answers>\n\n`
+    : "";
+  return `<official_pages>\n${blocks || "(no matching official pages were found)"}\n</official_pages>\n\n${ex}${ver}${prev}<question>\n${question}\n</question>`;
 }
 
 function escapeAttr(s: string): string {
