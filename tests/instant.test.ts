@@ -11,6 +11,75 @@ describe("instant search (no AI)", () => {
     expect(s.length).toBeLessThan(260);
   });
 
+  it("common misspellings still reach the right guide", () => {
+    const cases: [string, string][] = [
+      ["pasport renual", "passport"],
+      ["passprt renewal", "passport"],
+      ["renew pasport", "passport"],
+      ["acte de naissence", "birth-12s"],
+      ["wach lazem bach ndir carte nationale", "passport"],
+    ];
+    for (const [q, slug] of cases) expect(instantSearch(q, "en").guides.map((g) => g.slug), q).toContain(slug);
+  });
+
+  it("a lost or stolen passport gets the loss section first, not the first-passport one", () => {
+    const cases: [string, "en" | "fr" | "ar" | "dz"][] = [
+      ["i lost my passport", "en"],
+      ["my passport was stolen", "en"],
+      ["j'ai perdu mon passeport", "fr"],
+      ["dda3li l passeport", "dz"],
+    ];
+    for (const [q, lang] of cases) {
+      const r = instantSearch(q, lang, undefined, "", { in: "dz", wilaya: "Oran" });
+      expect(r.quick?.sections[0]?.title, q).toBe(
+        { en: "Renewal, loss or theft, living in Algeria", fr: "Renouvellement, perte ou vol, résident en Algérie", ar: "", dz: "التجديد، الضياع ولا السرقة، ساكن في الدزاير" }[lang],
+      );
+    }
+  });
+
+  it("names the person's office in the reader's language", () => {
+    const lyon = { in: "abroad" as const, country: "France", city: "Lyon" };
+    expect(instantSearch("carte consulaire", "fr", undefined, "", lyon).office?.name).toBe("Consulat général d'Algérie à Lyon");
+    expect(instantSearch("بطاقة قنصلية", "ar", undefined, "", lyon).office?.name).toBe("القنصلية العامة للجزائر في ليون");
+    expect(instantSearch("consular card", "en", undefined, "", lyon).office?.name).toBe("Consulate General of Algeria in Lyon");
+  });
+
+  it("someone who says they live abroad but not the city gets the abroad steps, not the in-Algeria ones", () => {
+    const cases: [string, "en" | "fr" | "ar" | "dz", Parameters<typeof instantSearch>[4]][] = [
+      ["I live in France and want to renew my passport", "en", undefined],
+      ["rani fi fransa w bghit njadded passeport", "dz", undefined],
+      ["how do I renew my passport", "en", { in: "abroad", country: "France" }],
+    ];
+    for (const [q, lang, where] of cases) {
+      const r = instantSearch(q, lang, undefined, "", where);
+      const titles = (r.quick?.sections ?? []).map((x) => x.title).join(" / ");
+      expect(titles, q).not.toMatch(/living in Algeria|ساكن في الدزاير/);
+      expect(titles, q).not.toBe("");
+    }
+  });
+
+  it("the justice word العدلية is not the AADL housing agency (عدل)", () => {
+    expect(instantSearch("كيف أستخرج صحيفة السوابق العدلية", "ar").guides.map((g) => g.slug)).toEqual(["criminal-record"]);
+    expect(instantSearch("التسجيل في عدل 3", "ar").guides.map((g) => g.slug)).toContain("aadl");
+    expect(instantSearch("سجلت لعدل 3 واش ندير", "dz").guides.map((g) => g.slug)).toContain("aadl");
+  });
+
+  it("asking how to get a consular card never answers with the deregistration steps", () => {
+    const lyon = { in: "abroad" as const, country: "France", city: "Lyon" };
+    for (const [q, lang] of [["how do I get a consular card", "en"], ["carte consulaire", "fr"], ["البطاقة القنصلية", "ar"]] as const) {
+      const titles = (instantSearch(q, lang, undefined, "", lyon).quick?.sections ?? []).map((x) => x.title ?? "").join(" / ");
+      expect(titles, q).not.toMatch(/Deregistration|Radiation|الشطب/);
+    }
+    // Ordinary registration questions that happen to say "leaving", "rentré" or "cancel" are not about deregistering.
+    for (const q of ["I am leaving Algeria for France, how do I register at the consulate?", "je suis rentré en France, comment m'inscrire au consulat", "cancel my consular card appointment"]) {
+      const titles = (instantSearch(q, "en", undefined, "", lyon).quick?.sections ?? []).map((x) => x.title ?? "").join(" / ");
+      expect(titles, q).not.toMatch(/Deregistration/);
+    }
+    // Asked about leaving the register, that section is the answer.
+    const r = instantSearch("how do I cancel my consular registration, I am returning to Algeria for good", "en", undefined, "", lyon);
+    expect((r.quick?.sections ?? []).map((x) => x.title).join(" ")).toMatch(/Deregistration/);
+  });
+
   it("drops pages that only share a qualifier or use the subject word once in passing", () => {
     // The Startup label page says "renouveler" and calls the label a "passeport" once.
     const r = instantSearch("How do I renew my passport? I live in Lyon", "en");
@@ -212,8 +281,8 @@ describe("naming their own country keeps the saved city", () => {
     expect(r.office?.name).toMatch(/Nantes/);
     expect(r.pages[0]?.url).toMatch(/nantes/);
     const sn = instantSearch("kifach ndir sursis ta3 service national w ana fi fransa", "dz", undefined, "", nantes);
-    expect(sn.office?.name).toMatch(/Nantes/);
+    expect(sn.office?.name).toMatch(/نانت/);
     const uk = instantSearch("transcrire mon mariage célébré au Canada", "fr", undefined, "", nantes);
-    expect(uk.office?.name ?? "").not.toMatch(/Nantes/);
+    expect(uk.office?.name ?? "").not.toMatch(/Nantes|نانت/);
   });
 });

@@ -70,7 +70,7 @@ export const CONCEPTS: Record<string, string[]> = {
   renewal: ["renew", "renewal", "renewel", "renewed", "renewing", "renouvelé", "renouvelée", "renouveler", "renouvellement", "تجديد", "نجدد", "أجدد", "جدد", "يجدد", "njadded", "njeded"],
   abroad: ["abroad", "à l'étranger", "a l'etranger", "étranger", "living abroad", "diaspora", "communauté nationale à l'étranger", "الخارج", "بالخارج", "في الخارج", "الجالية", "الجالية الوطنية بالخارج", "برا"],
   foreigner: ["foreigner", "foreigners", "foreign national", "étranger", "étrangers", "ressortissant étranger", "أجنبي", "الأجانب", "أجانب"],
-  lost: ["lost", "stolen", "perte", "perdu", "vol", "ضياع", "ضاع", "سرقة", "dha3"],
+  lost: ["lost", "loss", "stolen", "theft", "perte", "perdu", "vol", "ضياع", "ضاع", "سرقة", "dha3", "dda3", "dda3li", "da3li"],
   appointment: ["appointment", "rendez-vous", "rdv", "موعد", "رونديفو"],
   contact: ["phone", "telephone", "téléphone", "address", "adresse", "hours", "horaires", "contact", "email", "هاتف", "عنوان", "أوقات العمل", "تيليفون"],
 };

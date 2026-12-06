@@ -137,7 +137,8 @@ export function quickAnswer(question: string, pages: QuickPage[], maxFacts = 5):
 
 type L4 = Record<"en" | "fr" | "ar" | "dz", string>;
 export interface GuideLike {
-  sections: { id: string; title: L4; points: { text: L4; cites: string[] }[] }[];
+  /** `onlyIf`: a section shown only when the question matches it (leaving the register is not how to join it). */
+  sections: { id: string; title: L4; points: { text: L4; cites: string[] }[]; onlyIf?: RegExp }[];
   fees?: { office: L4; items: L4; payment: L4; cites: string[] }[];
 }
 export interface GuideAnswer {
@@ -172,6 +173,7 @@ export function guideAnswer(
   const others = otherCities.filter((c) => !officeCities.some((o) => o.toLowerCase() === c.toLowerCase())).map(wordRe);
   const aboutOther = (t: string) => !mine.some((r) => r.test(t)) && others.some((r) => r.test(t));
   const ranked = guide.sections
+    .filter((s) => !s.onlyIf || inAlgeria === true || s.onlyIf.test(question))
     .map((s, i) => {
       const toks = searchTokens(`${s.title.en} ${s.title[locale]} ${s.points.map((p) => p.text.en).join(" ")}`);
       const set = new Set(toks);

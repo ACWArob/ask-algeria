@@ -12,6 +12,7 @@ import sourcesJson from "@/data/sources.json";
 import { resolveWhere, whereCountry, type Where } from "@/lib/where";
 import { askCity, askCountry } from "@/lib/clarify";
 import { localHours } from "@/lib/mission-i18n";
+import { officeName } from "@/lib/prompts";
 import { previousSearchSubject } from "@/lib/followups";
 
 /** The "Another country / city" chips: free search can't use them (the AI answer handles that case). */
@@ -203,10 +204,11 @@ export function instantSearch(
   if (!quick && gslug) {
     const officeCity = post?.post.match(/\bin ([^,()]+)/)?.[1]?.trim();
     const ga = guideAnswer(GUIDES[gslug] as never, question, locale, {
-      inAlgeria: post ? Boolean(post.inAlgeria) : null,
+      // A country abroad without the city yet ("I live in France") still means the abroad sections.
+      inAlgeria: post ? Boolean(post.inAlgeria) : abroad ? false : null,
       officeCities: [officeCity, post?.place].filter((x): x is string => Boolean(x)),
       // Abroad, a point about a wilaya's own office ("Oran's civil-status page…") is a local rule, not theirs.
-      otherCities: post && !post.inAlgeria ? [...MISSION_CITIES, ...WILAYAS.map((w) => w.name)] : MISSION_CITIES,
+      otherCities: abroad ? [...MISSION_CITIES, ...WILAYAS.map((w) => w.name)] : MISSION_CITIES,
       skipSource: (id) => otherMissions.includes((corpus.get(id)?.domain ?? "").replace(/^www\./, "")),
     });
     if (ga) {
@@ -265,7 +267,7 @@ export function instantSearch(
     ...(quick ? { quick } : {}),
     guides,
     ...(askPlace ? { askPlace } : {}),
-    ...(post ? { office: { place: localPlace(post, locale), name: post.post, site: post.site, inAlgeria: Boolean(post.inAlgeria), fromConnection: !stated } } : {}),
+    ...(post ? { office: { place: localPlace(post, locale), name: officeName(post.post, locale), site: post.site, inAlgeria: Boolean(post.inAlgeria), fromConnection: !stated } } : {}),
     ...(mission ? { mission } : {}),
     pages,
   };

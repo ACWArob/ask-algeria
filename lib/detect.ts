@@ -63,9 +63,9 @@ export function glossaryQueries(text: string): string[] {
 
 /** Corpus topic slugs that the question is about (used to boost matching pages). */
 const TOPIC_RULES: [RegExp, string[]][] = [
-  [/باسبور|جواز|passe?port|passpor|laissez/i, ["passport"]],
-  [/لاكارط|بطاقة التعريف|ديدونتيتي|identit|(?<![\p{L}\p{N}])id[ -]?cards?(?![\p{L}\p{N}])|\bcni/iu, ["cni"]],
-  [/12\s?s|12\s?خ|s12|ميلاد|naissance|birth/i, ["birth_certificate", "civil_status"]],
+  [/باسبور|جواز|pass?e?port|pass?por|passprt|laissez/i, ["passport"]],
+  [/لاكارط|بطاقة التعريف|ديدونتيتي|identit|carte nationale|(?<![\p{L}\p{N}])id[ -]?cards?(?![\p{L}\p{N}])|\bcni/iu, ["cni"]],
+  [/12\s?s|12\s?خ|s12|ميلاد|naiss[ae]nce|birth/i, ["birth_certificate", "civil_status"]],
   [/زواج|mariage|marriage|طلاق|divorce|وفاة|توفي|توفى|جثمان|décès|deces|décéd|deced|rapatri|repatriat|death|died|passed away|livret|دفتر العائلة|état civil|etat civil|حالة مدنية/i, ["civil_status"]],
   [/كازي|السوابق|casier|criminal|judiciaire/i, ["criminal_record", "justice"]],
   [/جنسي|nationalit|citizenship|citoyennet|مواطنة/i, ["nationality"]],
@@ -80,7 +80,7 @@ const TOPIC_RULES: [RegExp, string[]][] = [
   [/retraite|retire|pension|تقاعد|cnr\b|certificat de vie|life certificate|شهادة الحياة|شهادة حياة/i, ["pension"]],
   [/allocation touristique|droit de change|change (?:pour|de) voyage|devises?|منحة السفر|المنحة السياحية|حق الصرف|euros? (?:pour|de) voyage/i, ["banking"]],
   [/chômage|chomage|unemploy|بطالة|anem|minha|منحة البطالة|emploi|job|خدمة/i, ["employment"]],
-  [/عدل|aadl|سكن|logement|housing|lpp|lpl/i, ["housing"]],
+  [/(?<!\p{L})[وبل]?عدل(?!\p{L})|aadl|سكن|logement|housing|lpp|lpl/iu, ["housing"]],
   [/باك|بكالوريا|\bbac\b|bem|بيام|baccalaur|universit|جامع|étudiant|student|progr[eè]s|bourse|scholar|منحة دراسية/i, ["education"]],
   [/startup|label|auto.?entrepreneur|مقاول|anae|registre de commerce|سجل تجاري|entreprise|business|nesda|angem/i, ["business"]],
   [/sonelgaz|سونلغاز|électricit|electricit|كهرباء|gaz|غاز|eau\b|water|ماء|facture|bill|فاتورة|poste|بوسطة|edahabia|ذهبية|ccp|baridi|internet|idoom|sim|arpce/i, ["utilities", "telecom", "post", "banking"]],

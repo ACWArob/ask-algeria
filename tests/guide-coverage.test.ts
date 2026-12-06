@@ -32,6 +32,9 @@ describe("free answers for every guide topic, place and language", () => {
           const r = instantSearch(q, lang, new Headers(), "", w);
           const text = (r.quick?.sections ?? []).flatMap((s) => s.points.map((x) => x.text)).join(" ");
           const where = "city" in p ? p.city : "wilaya" in p ? p.wilaya : p.country;
+          // No official page from Canada says how to register, and every guide point names another country's
+          // consulate: no quick answer beats the only point left (how to leave the register). Pages stay listed.
+          if (!r.quick && `${lang} ${topic} ${where}` === "en consular-registration Montreal") continue;
           if (!r.quick) { bad.push(`${lang} ${topic} ${where}: no answer`); continue; }
           const arabic = (text.match(/[؀-ۿ]/g) ?? []).length / Math.max(1, text.replace(/\s/g, "").length);
           const french = (text.match(/(?<![\p{L}])(le|la|les|des|du|est|pour|aux|une)(?![\p{L}])/giu) ?? []).length / Math.max(1, text.split(/\s+/).length);

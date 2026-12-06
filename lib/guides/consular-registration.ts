@@ -54,10 +54,15 @@ export const GUIDE = {
       title: { en: "Who registers and what you get", fr: "Qui s'immatricule et ce que l'on obtient", ar: "من يسجّل وماذا يُمنح", dz: "شكون يتسجل وواش ياخذ" },
       points: [
         { cites: [PR, WC, NY, BE], text: {
-          en: "Registration is for Algerians who reside regularly abroad. The consular card is issued free of charge and is valid five years; renewal must be requested. Washington and New York say registration is needed for a passport and to register to vote; Berlin links it to consular protection and services.",
-          fr: "L'immatriculation concerne les Algériens résidant régulièrement à l'étranger. La carte consulaire est délivrée gratuitement et valable cinq ans ; son renouvellement doit être demandé. Washington et New York indiquent qu'elle est nécessaire pour obtenir un passeport et s'inscrire sur les listes électorales ; Berlin la relie à la protection et aux services consulaires.",
-          ar: "التسجيل للجزائريين المقيمين إقامة قانونية بالخارج. تُسلَّم البطاقة القنصلية مجانًا وصلاحيتها خمس سنوات، ويجب طلب تجديدها. وتذكر سفارة واشنطن وقنصلية نيويورك أنه مطلوب للحصول على جواز السفر وللتسجيل في القوائم الانتخابية، وتربطه سفارة برلين بالحماية والخدمات القنصلية.",
-          dz: "التسجيل للجزائريين لي مقيمين بصفة قانونية في الغربة. الكارطة القنصلية تتعطى بلاش وصالحة خمس سنين، والتجديد لازم تطلبو. واشنطن ونيويورك يقولو لازم للباسبور وللتسجيل في القوائم الانتخابية، وبرلين تربطها بالحماية والخدمات القنصلية." } },
+          en: "Registration is for Algerians who reside regularly abroad. The consular card is issued free of charge and is valid five years; renewal must be requested.",
+          fr: "L'immatriculation concerne les Algériens résidant régulièrement à l'étranger. La carte consulaire est délivrée gratuitement et valable cinq ans ; son renouvellement doit être demandé.",
+          ar: "التسجيل للجزائريين المقيمين إقامة قانونية بالخارج. تُسلَّم البطاقة القنصلية مجانًا وصلاحيتها خمس سنوات، ويجب طلب تجديدها.",
+          dz: "التسجيل للجزائريين لي مقيمين بصفة قانونية في الغربة. الكارطة القنصلية تتعطى بلاش وصالحة خمس سنين، والتجديد لازم تطلبو." } },
+        { cites: [WC, NY, BE], text: {
+          en: "Washington and New York say registration is needed for a passport and to register to vote; Berlin links it to consular protection and services.",
+          fr: "Washington et New York indiquent qu'elle est nécessaire pour obtenir un passeport et s'inscrire sur les listes électorales ; Berlin la relie à la protection et aux services consulaires.",
+          ar: "وتذكر سفارة واشنطن وقنصلية نيويورك أنه مطلوب للحصول على جواز السفر وللتسجيل في القوائم الانتخابية، وتربطه سفارة برلين بالحماية والخدمات القنصلية.",
+          dz: "واشنطن ونيويورك يقولو لازم للباسبور وللتسجيل في القوائم الانتخابية، وبرلين تربطها بالحماية والخدمات القنصلية." } },
         { cites: [SF1, WC, NY, BE], text: {
           en: "Age and family: San Francisco and Washington register citizens aged 19 and over. San Francisco registers children under 19 with their parents; New York says only the parent's or guardian's registration is needed until 19, with no card before then; Berlin registers minors at the request of the person holding parental authority. A married woman can be registered under her husband's file (San Francisco, Washington).",
           fr: "Âge et famille : San Francisco et Washington immatriculent les citoyens de 19 ans et plus. San Francisco inscrit les enfants de moins de 19 ans avec leurs parents ; New York indique que seule l'immatriculation du parent ou du tuteur est nécessaire jusqu'à 19 ans, sans carte avant cet âge ; Berlin immatricule les mineurs à la demande de la personne exerçant l'autorité parentale. Une femme mariée peut être inscrite sur le dossier de son mari (San Francisco, Washington).",
@@ -124,6 +129,8 @@ export const GUIDE = {
     },
     {
       id: "ending",
+      // Whole phrases only: "leaving Algeria", "rentré en France" or "cancel my appointment" are about joining, not leaving.
+      onlyIf: /radiat|d[ée]sinscri|deregist|unregist|cancel\w* (?:my |the |a )?(?:consular )?(?:registration|immatriculation)|annul\w* (?:de |mon |l')?(?:l'|mon )?immatricul|(?:final|definitive|permanent) return|return\w* (?:\w+ ){0,3}for good|(?:back|move\w*|return\w*) (?:to|in) algeria (?:for good|permanently)|retour d[ée]finitif|rentr\w* d[ée]finitivement|(?<!\p{L})ccr(?!\p{L})|changement de r[ée]sidence|change of residence|شطب|إلغاء التسجيل|الغاء التسجيل|العودة النهائية|عودة نهائية|الرجوع النهائي|نرجع نهائي|نهائيا|nrja3 nhayi|rjou3 nhayi/iu,
       title: { en: "Deregistration and final return to Algeria", fr: "Radiation et retour définitif en Algérie", ar: "الشطب والعودة النهائية إلى الجزائر", dz: "الشطب والرجوع النهائي للدزاير" },
       points: [
         { cites: [PX, BE, WR], text: {
