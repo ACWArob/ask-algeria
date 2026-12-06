@@ -54,6 +54,22 @@ export function faqEnabled(env: Record<string, string | undefined> = process.env
   return env.FAQ_EXAMPLES === "1" || env.FAQ_EXAMPLES === "true";
 }
 
+/** The city part of a place or office ("Lyon, France" → "lyon"), compared whole: "Mila" is not "Milan". */
+const cityOf = (s: string) => s.split(",")[0].trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+/** An answer that names a particular consulate or embassy ("…Consulate General of Algeria in Bordeaux…"). */
+const NAMES_OFFICE = /(?:[Cc]onsulat|[Cc]onsulate|[Aa]mbassade|[Ee]mbassy)[^.\n]{0,40}?(?:\s(?:à|a|in|de|of|en)\s+|\sd')(?!Alg[ée]rie|Algeria|l'Alg)\p{Lu}|(?:قنصلية|سفارة)[^.\n]{0,30}?في\s+(?!الجزائر)\p{L}/u;
+
+/**
+ * Whether a checked answer may be shown as an example to someone at this office (city, or "" when unknown): only
+ * answers written for the same office city, or for no office at all and naming none. Another consulate's rules shown
+ * as a worked example get copied (the 2026-12-04 "Colorado is covered by San Francisco" answer).
+ */
+function exampleFits(e: FaqEntry, place: string): boolean {
+  if (e.office) return Boolean(place) && cityOf(e.office) === place;
+  return !e.officeSentence && !NAMES_OFFICE.test(e.answer);
+}
+
 /**
  * The k closest checked answers for these search queries (the question plus its FR/AR/EN rewrites). Same topic and
  * same office rank higher; weak matches (under 35% of the best score) are dropped. `exclude` keeps an eval honest.
@@ -65,16 +81,16 @@ export function matchFaq(queries: string[], opts: { topics?: string[]; place?: s
   for (const q of queries) {
     for (const r of index.search(q)) scores.set(r.id as number, (scores.get(r.id as number) ?? 0) + r.score);
   }
-  const place = opts.place?.toLowerCase() ?? "";
+  const place = opts.place ? cityOf(opts.place) : "";
   let ranked = [...scores.entries()]
-    .filter(([i]) => !opts.exclude?.has(entries[i].id))
+    .filter(([i]) => !opts.exclude?.has(entries[i].id) && exampleFits(entries[i], place))
     .map(([i, s]) => {
       const e = entries[i];
       const sameTopic = Boolean(opts.topics?.some((t) => topics[i].includes(t)));
       let score = s;
       if (sameTopic) score *= 1.5;
       // Same office only counts for the same procedure (a Marseille SIM card says nothing about Marseille passports).
-      if (sameTopic && place && e.office && e.office.toLowerCase().includes(place)) score *= 1.3;
+      if (sameTopic && place && e.office) score *= 1.3;
       return { e, score, sameTopic };
     })
     .sort((a, b) => b.score - a.score);
@@ -100,28 +116,33 @@ export function exampleText(e: FaqEntry, numberFor: (url: string) => number | nu
     .trim();
 }
 
-const terms = (text: string) => new Set(text.split(/[^\p{L}\p{N}']+/u).map((t) => normalizeTerm(t)).filter((t): t is string => Boolean(t)));
+// Greetings and politeness only: the one difference a repeat may have. Everything else (numbers, the Arabic negation
+// "ما", which normalizeTerm drops as a stopword) is kept, so "4 mois"/"9 mois" or "ما درت"/"درت" never meet.
+const FILLER = new Set(["bonjour", "salut", "salam", "slm", "hello", "hi", "please", "svp", "merci", "thanks", "thank", "السلام", "سلام", "عليكم", "مرحبا", "شكرا"]);
+const KEEP = new Set(["ما", "لا", "ma"]); // "ma" is also the Arabizi negation (ma khedmetch), not only French "my"
+const termSeq = (text: string) =>
+  text
+    .split(/[^\p{L}\p{N}']+/u)
+    .map((t) => (/^\p{N}+$/u.test(t) || KEEP.has(t) ? t : normalizeTerm(t)))
+    .filter((t): t is string => Boolean(t) && !FILLER.has(t as string));
 
 /**
- * Asked before: a stored question that is nearly the same words (at least 80% shared terms), answered in the same
- * language, for the same office (or both without one). Strict on purpose: a near miss in a nuanced question can
- * change the answer, and those go to the model with the closest checked answers instead (matchFaq).
+ * Asked before: a stored question with the same words in the same order (case, punctuation, accents, stopwords and
+ * greetings aside), answered in the same language, for the same office city (or both without one). Strict on purpose:
+ * one changed word (mother → daughter, expired → stolen, 7 → 17 years, a negation) can change the answer, and those
+ * go to the model with the closest checked answers instead (matchFaq). An answer written for a named office but stored
+ * without one is never served.
  */
 export function knownAnswer(question: string, opts: { lang: string; place?: string | null; exclude?: Set<string> }): FaqEntry | null {
   const { entries } = load();
-  const q = terms(question);
-  if (q.size < 3) return null;
-  const place = opts.place?.toLowerCase() ?? null;
-  let best: { e: FaqEntry; sim: number } | null = null;
+  const seq = termSeq(question);
+  if (seq.length < 3) return null;
+  const q = seq.join(" ");
+  const place = opts.place ? cityOf(opts.place) : null;
   for (const e of entries) {
     if (e.answerLang !== opts.lang || opts.exclude?.has(e.id)) continue;
-    const office = e.office?.toLowerCase() ?? null;
-    if (place ? !office?.includes(place) : office !== null) continue;
-    const t = terms(e.q);
-    let shared = 0;
-    for (const x of q) if (t.has(x)) shared++;
-    const sim = shared / (q.size + t.size - shared);
-    if (sim >= 0.8 && (!best || sim > best.sim)) best = { e, sim };
+    if (place ? !e.office || cityOf(e.office) !== place : e.office !== null || e.officeSentence) continue;
+    if (termSeq(e.q).join(" ") === q) return e;
   }
-  return best?.e ?? null;
+  return null;
 }
