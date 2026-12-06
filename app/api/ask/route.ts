@@ -109,7 +109,7 @@ export async function POST(req: Request) {
   const context = typeof body.context === "string" ? redact(body.context.trim().slice(0, 500)).text : "";
   // Start of the bot's previous answer (no sources/links needed), so follow-ups don't contradict it.
   const prevAnswer =
-    typeof body.prevAnswer === "string" ? redact(body.prevAnswer.replace(/\u0000ERROR/g, "").trim().slice(0, 700)).text : "";
+    typeof body.prevAnswer === "string" ? redact(body.prevAnswer.replace(/\u0000(?:ERROR|PAUSED)/g, "").trim().slice(0, 700)).text : "";
 
   const started = Date.now();
   const headers = {
@@ -207,13 +207,13 @@ export async function POST(req: Request) {
     // Out of API credit or a bad key a moment ago: no slow failing call, the free results stay on screen.
     if (aiBlockedNow()) {
       logAsk("skip", "none", 0, { blocked: "ai_unavailable" });
-      const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed };
+      const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed, paused: true };
       return new Response(`${JSON.stringify(meta)}\n${PAUSED.disabled[quickLang]}`, { headers });
     }
     const allowed = await allowAi(clientIp(req.headers), "ask");
     if (!allowed.ok) {
       logAsk("skip", "none", 0, { blocked: allowed.reason });
-      const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed };
+      const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed, paused: true };
       return new Response(`${JSON.stringify(meta)}\n${PAUSED[allowed.reason][quickLang]}`, { headers });
     }
   }
@@ -450,7 +450,7 @@ export async function POST(req: Request) {
             registerPrice(primary.priceKey, primary.price);
             const ticket = await reserveAiCall(primary.priceKey, textTokenBound(system, userPrompt), LIMITS.answerMaxTokens);
             if (!ticket.ok) {
-              emit(PAUSED[ticket.reason][answerLang]);
+              emit("\u0000PAUSED" + PAUSED[ticket.reason][answerLang]);
               return;
             }
             let usage: Usage | undefined;
@@ -488,7 +488,7 @@ export async function POST(req: Request) {
           const model = models[attempt];
           const ticket = await reserveAiCall(model, textTokenBound(system, message), LIMITS.answerMaxTokens);
           if (!ticket.ok) {
-            emit(PAUSED[ticket.reason][answerLang]);
+            emit("\u0000PAUSED" + PAUSED[ticket.reason][answerLang]);
             return;
           }
           const remaining = DEADLINE_MS - (Date.now() - started);
@@ -565,7 +565,7 @@ export async function POST(req: Request) {
             const kind = noteAiError(err);
             // No credit or a bad key: the fallback model would fail the same way; say written answers are off.
             if ((kind === "credit" || kind === "auth") && wrote === 0) {
-              emit(PAUSED.disabled[answerLang]);
+              emit("\u0000PAUSED" + PAUSED.disabled[answerLang]);
               return;
             }
             const timedOut = Date.now() - started >= DEADLINE_MS - 50;

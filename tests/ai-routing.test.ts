@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isPausedReply } from "@/components/stream";
 import { LIMITS, MODELS } from "@/lib/config";
 import { setSharedKv } from "@/lib/kv";
 import { resetSpend } from "@/lib/spend";
@@ -96,7 +97,10 @@ describe("paid API model and budget controls", () => {
     const translate = await import("@/app/api/translate/route");
 
     expect((await search.POST(question("search"))).status).toBe(200);
-    expect(await (await ask.POST(question("ask"))).text()).not.toContain("Test reply.");
+    const paused = await (await ask.POST(question("ask"))).text();
+    expect(paused).not.toContain("Test reply.");
+    // The page keeps the free results on screen when the written answer is paused (it says they "still work").
+    expect(isPausedReply(paused)).toBe(true);
     expect((await translate.POST(translation())).status).toBe(429);
     expect(create).not.toHaveBeenCalled();
     expect(stream).not.toHaveBeenCalled();

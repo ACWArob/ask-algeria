@@ -38,4 +38,6 @@ export interface AskMeta {
   /** Number of cross-source verification notes given to the model (conflicts / possibly outdated). */
   notes?: number;
   redactedServer: number;
+  /** The spending guard said no: the text is a "paused" notice, so the page keeps the free results on screen. */
+  paused?: boolean;
 }

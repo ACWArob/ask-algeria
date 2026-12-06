@@ -1,4 +1,18 @@
 export const ERROR_MARK = "\u0000ERROR";
+/** Sent by /api/ask before a "written answers are paused" notice that starts after the meta line. */
+export const PAUSE_MARK = "\u0000PAUSED";
+
+/** The written answer is a "paused" notice (spending guard, no credit): the page keeps the free results. */
+export function isPausedReply(full: string): boolean {
+  if (full.includes(PAUSE_MARK)) return true;
+  const nl = full.indexOf("\n");
+  if (nl === -1) return false;
+  try {
+    return (JSON.parse(full.slice(0, nl)) as { paused?: unknown }).paused === true;
+  } catch {
+    return false;
+  }
+}
 
 /** Reads a fetch Response body as text chunks. */
 export async function readStream(res: Response, onText: (full: string) => void, signal?: AbortSignal): Promise<string> {

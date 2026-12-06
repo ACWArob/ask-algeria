@@ -12,7 +12,7 @@ import Link from "next/link";
 import { formatDate } from "@/lib/dates";
 import { MicIcon, SendIcon } from "./Icon";
 import { listen, speechCtor } from "@/lib/voice";
-import { ERROR_MARK, readStream } from "./stream";
+import { ERROR_MARK, isPausedReply, PAUSE_MARK, readStream } from "./stream";
 
 // The Markdown renderer is only for written (AI) answers: fetched when one is first asked for.
 const loadMarkdown = () => import("./Markdown");
@@ -142,6 +142,13 @@ export const AskClient = forwardRef<
     return ac;
   }, [t]);
 
+  /** A written answer that failed: show why, and keep the free results it was asked from (if any) on screen. */
+  const fail = useCallback(
+    (id: number, error: string) =>
+      setTurns((ts) => ts.map((x) => (x.id === id ? { ...x, status: "error" as const, error, ...(x.results ? { kind: "search" as const, answer: "" } : {}) } : x))),
+    [],
+  );
+
   /** Streams Claude's written answer into turn `id`. */
   const runAI = useCallback(
     async (id: number, text: string, prev: string, prevAnswer: string, ac: AbortController) => {
@@ -163,7 +170,7 @@ export const AskClient = forwardRef<
           }
           if (!res.ok) {
             if (res.status >= 500 && attempt === 0) continue;
-            patch(id, { status: "error", error: res.status === 429 ? t.rateLimited : res.status === 413 ? fmt(t.tooLong, { max: MAX }) : t.error });
+            fail(id, res.status === 429 ? t.rateLimited : res.status === 413 ? fmt(t.tooLong, { max: MAX }) : t.error);
             return;
           }
           let gotMeta = false;
@@ -181,8 +188,9 @@ export const AskClient = forwardRef<
                 }
                 gotMeta = true;
               }
-              answered = all.slice(nl + 1).replace(ERROR_MARK, "");
-              patch(id, { ...(meta !== undefined ? { meta } : {}), status: "streaming", answer: answered });
+              answered = all.slice(nl + 1).replace(ERROR_MARK, "").replace(PAUSE_MARK, "");
+              // A "paused" notice says the free results above still work: keep them on screen under it.
+              patch(id, { ...(meta !== undefined ? { meta } : {}), ...(isPausedReply(all) ? { kind: "search" as const } : {}), status: "streaming", answer: answered });
             },
             ac.signal,
           );
@@ -202,11 +210,11 @@ export const AskClient = forwardRef<
           await new Promise((r) => setTimeout(r, 600));
           continue;
         }
-        patch(id, { status: "error", error: t.error });
+        fail(id, t.error);
         return;
       }
     },
-    [locale, t],
+    [locale, t, fail],
   );
 
   /** Free results from official pages into turn `id` (no AI call). */
