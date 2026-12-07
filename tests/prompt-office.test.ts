@@ -58,3 +58,13 @@ describe("own office's pages present: no other consulate's pages", () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe("people living in Algeria", () => {
+  it("are told that pages written for Algerians abroad (consular collection) are not theirs (live: 12S 'online' answer sent an Oran reader to a consulate)", () => {
+    const post = resolveWhere({ in: "dz", wilaya: "Oran" })!;
+    const system = answerSystemPrompt("en", "", { post });
+    expect(system).toMatch(/written for Algerians living abroad/);
+    const abroad = answerSystemPrompt("en", "", { post: resolveWhere({ in: "abroad", country: "France", city: "Lyon" })! });
+    expect(abroad).not.toMatch(/written for Algerians living abroad/);
+  });
+});

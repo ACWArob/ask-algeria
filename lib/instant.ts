@@ -120,7 +120,7 @@ export function instantSearch(
   const askedCountry = detectMultiPostCountry(question);
   // Naming their own country ("I'm in France") keeps the saved city; naming another country replaces it.
   const saved = askedCountry && askedCountry !== whereCountry(where) ? null : where;
-  const stated = detectPost(question) ?? missionPostFromText(question) ?? detectPost(context, true) ?? resolveWhere(saved) ?? detectPost(context) ?? (askedCountry ? null : detectPost(subject));
+  const stated = detectPost(question) ?? missionPostFromText(question) ?? detectPost(context, true) ?? detectPost(previous, true) ?? resolveWhere(saved) ?? detectPost(context) ?? (askedCountry ? null : detectPost(subject));
   const namedCountry = askedCountry ?? detectMultiPostCountry(context) ?? whereCountry(saved) ?? detectMultiPostCountry(subject);
   const geo = stated || namedCountry || !headers || !locationDependent(topics, question) ? null : postFromGeo(readGeo(headers));
   const post: PostHint | null = stated ?? geo;

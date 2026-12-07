@@ -422,6 +422,10 @@ describe("a place the person said they live in, earlier in the chat, beats the s
     const r = instantSearch("and for my son who is 10?", "en", undefined, "I live in Marseille, how do I renew my passport?", montreal);
     expect(r.office?.name).toMatch(/Marseille/);
   });
+  it("the free follow-up search gets the earlier question as `previous`, and uses it the same way", () => {
+    const r = instantSearch("and for my son who is 10?", "en", undefined, "", montreal, "I live in Marseille, how do I renew my passport?");
+    expect(r.office?.name).toMatch(/Marseille/);
+  });
   it("a place that is only mentioned (nationality, trip) does not replace the saved place", () => {
     const r = instantSearch("and what do I bring?", "en", undefined, "visa for tourists from Spain", montreal);
     expect(r.office?.name ?? "").toMatch(/Montreal/);
