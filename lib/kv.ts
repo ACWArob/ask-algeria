@@ -19,6 +19,8 @@ export interface KvOptions {
   timeoutMs?: number;
   /** Time limit until the first successful call (connection setup on a new instance). */
   firstTimeoutMs?: number;
+  /** Limit for critical calls (the paid-answer gate): a slow store must not switch written answers off. */
+  criticalTimeoutMs?: number;
   fetch?: typeof fetch;
   now?: () => number;
 }
@@ -31,6 +33,7 @@ export class Kv {
   private timeoutMs: number;
   /** Longer limit until the first success: a new instance's first request also sets up the TLS connection. */
   private firstTimeoutMs: number;
+  private criticalTimeoutMs: number;
   private warm = false;
   private fetchImpl: typeof fetch;
   private now: () => number;
@@ -41,6 +44,7 @@ export class Kv {
     this.token = o.token;
     this.timeoutMs = o.timeoutMs ?? 300;
     this.firstTimeoutMs = Math.max(this.timeoutMs, o.firstTimeoutMs ?? 0);
+    this.criticalTimeoutMs = Math.max(this.firstTimeoutMs, o.criticalTimeoutMs ?? 2000);
     this.fetchImpl = o.fetch ?? ((...a) => fetch(...a));
     this.now = o.now ?? Date.now;
   }
@@ -48,12 +52,22 @@ export class Kv {
   /**
    * Runs the commands in order in one HTTP request (Upstash /pipeline; not atomic, which is fine for counters).
    * Returns each command's result, or null if anything failed.
+   * `critical` is for the paid-answer gate, which fails closed (a failure there turns written answers off for that
+   * visitor): it waits up to criticalTimeoutMs, retries once, and is not held back by an earlier failure's skip window.
    */
-  async pipeline(cmds: Cmd[]): Promise<unknown[] | null> {
+  async pipeline(cmds: Cmd[], opts: { critical?: boolean } = {}): Promise<unknown[] | null> {
     if (cmds.length === 0) return [];
-    if (this.now() < this.downUntil) return null;
+    if (!opts.critical && this.now() < this.downUntil) return null;
+    const tries = opts.critical ? 2 : 1;
+    for (let i = 0; i < tries; i++) {
+      const r = await this.once(cmds, opts.critical ? this.criticalTimeoutMs : this.warm ? this.timeoutMs : this.firstTimeoutMs);
+      if (r) return r;
+    }
+    return null;
+  }
+
+  private async once(cmds: Cmd[], limit: number): Promise<unknown[] | null> {
     const ac = new AbortController();
-    const limit = this.warm ? this.timeoutMs : this.firstTimeoutMs;
     const timer = setTimeout(() => ac.abort(), limit);
     try {
       const res = await this.fetchImpl(`${this.url}/pipeline`, {
@@ -69,6 +83,7 @@ export class Kv {
       const bad = body.find((r) => !r || typeof r !== "object" || r.error);
       if (bad) throw new Error(`command failed: ${bad?.error ?? "?"}`);
       this.warm = true;
+      this.downUntil = 0;
       return body.map((r) => r.result ?? null);
     } catch (err) {
       this.downUntil = this.now() + SKIP_AFTER_FAILURE_MS;
@@ -119,7 +134,7 @@ export function sharedKv(): Kv | null {
   if (shared !== undefined) return shared;
   const c = kvConfig();
   // A cold instance's first call timed out at 300 ms on Vercel (TLS setup), which skipped the shared cache write.
-  shared = c ? new Kv({ ...c, timeoutMs: Number(process.env.KV_TIMEOUT_MS) || 300, firstTimeoutMs: 1500 }) : null;
+  shared = c ? new Kv({ ...c, timeoutMs: Number(process.env.KV_TIMEOUT_MS) || 300, firstTimeoutMs: 1500, criticalTimeoutMs: 2000 }) : null;
   return shared;
 }
 

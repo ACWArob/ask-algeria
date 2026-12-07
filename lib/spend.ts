@@ -150,7 +150,7 @@ export async function allowAi(
   if (kv) {
     const asked = day;
     const qk = quotaKey(kind, asked, ip);
-    const r = await kv.pipeline([["GET", spendKey(asked)], ["INCR", qk], ["EXPIRE", qk, KEY_TTL_S]]);
+    const r = await kv.pipeline([["GET", spendKey(asked)], ["INCR", qk], ["EXPIRE", qk, KEY_TTL_S]], { critical: true });
     if (!r || r[1] === null || !Number.isFinite(Number(r[1]))) return { ok: false, reason: "disabled" };
     const all = Number(r[0] ?? 0);
     if (Number.isFinite(all) && asked === day) shared = Math.max(shared, all);
@@ -207,7 +207,7 @@ export async function reserveAiCall(
   const kv = sharedKv();
   const command = ["EVAL", SPEND_RESERVATION, 2, spendKey(date), holdKey(date), cost.toFixed(8), units(budget), KEY_TTL_S];
   if (kv) {
-    const result = await kv.pipeline([command]);
+    const result = await kv.pipeline([command], { critical: true });
     if (result?.[0] === 0) return { ok: false, reason: "budget" };
     if (result?.[0] !== 1) return { ok: false, reason: "disabled" };
   } else {

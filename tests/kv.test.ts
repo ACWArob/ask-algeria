@@ -125,6 +125,38 @@ describe("lib/kv client", () => {
     expect(Date.now() - t0).toBeGreaterThanOrEqual(150);
   });
 
+  it("a paid-gate (critical) call waits longer, retries once, and ignores the 15 s skip after another call failed", async () => {
+    let now = 0;
+    let calls = 0;
+    const flaky = vi.fn(async (_: unknown, init?: RequestInit) => {
+      calls++;
+      if (calls === 1) throw new Error("socket hang up"); // a normal call fails: the store is skipped for 15 s
+      if (calls === 2) throw new Error("socket hang up"); // the first try of the critical call fails too
+      const body = JSON.parse(String(init?.body)) as string[][];
+      return new Response(JSON.stringify(body.map(() => ({ result: 7 }))), { status: 200 });
+    }) as unknown as typeof fetch;
+    const kv = new Kv({ url: URL_, token: "t", timeoutMs: 30, fetch: flaky, now: () => now });
+    expect(await kv.get("k")).toEqual({ ok: false });
+    now += 1_000; // still inside the skip window
+    expect(await kv.get("k")).toEqual({ ok: false });
+    expect(calls).toBe(1);
+    expect(await kv.pipeline([["GET", "k"]], { critical: true })).toEqual([7]);
+    expect(calls).toBe(3); // one failed try plus the retry
+  });
+
+  it("a critical call uses the longer limit, not the 300 ms one", async () => {
+    const slow = vi.fn(
+      (_: unknown, init?: RequestInit) =>
+        new Promise<Response>((res, rej) => {
+          init?.signal?.addEventListener("abort", () => rej(new DOMException("aborted", "AbortError")));
+          setTimeout(() => res(new Response(JSON.stringify([{ result: "OK" }]), { status: 200 })), 120);
+        }),
+    ) as unknown as typeof fetch;
+    const kv = new Kv({ url: URL_, token: "t", timeoutMs: 30, criticalTimeoutMs: 400, fetch: slow });
+    expect(await kv.pipeline([["GET", "k"]])).toBeNull(); // normal: gives up at 30 ms
+    expect(await kv.pipeline([["GET", "k"]], { critical: true })).toEqual(["OK"]);
+  });
+
   it("times out quickly, reports failure instead of throwing, then skips the store for a while", async () => {
     let now = 0;
     const kv = new Kv({ url: URL_, token: "t", timeoutMs: 30, fetch: hangingFetch, now: () => now });
