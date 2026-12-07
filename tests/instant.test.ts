@@ -70,6 +70,13 @@ describe("instant search (no AI)", () => {
     expect(instantSearch("سجلت لعدل 3 واش ندير", "dz").guides.map((g) => g.slug)).toContain("aadl");
   });
 
+  it("uses Lyon’s own official page for a passport renewal", () => {
+    const lyon = { in: "abroad" as const, country: "France", city: "Lyon" };
+    const result = instantSearch("Comment renouveler mon passeport biométrique ?", "fr", undefined, "", lyon);
+    expect(result.pages[0]?.url).toBe("https://cglyon.mfa.gov.dz/fr/consular-services/passport-renewal");
+    expect(result.quick?.sources[0]?.domain).toBe("cglyon.mfa.gov.dz");
+  });
+
   it("answers Montreal consular registration in Arabic and Darija without criminal-record advice", () => {
     const montreal = { in: "abroad" as const, country: "Canada", city: "Montreal" };
     for (const [q, lang] of [["كيف أسجل في القنصلية؟", "ar"], ["كيفاش نسجل في القنصلية؟", "dz"]] as const) {

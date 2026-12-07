@@ -57,6 +57,8 @@ const detectLang = (t) => {
 const topicOf = (t) => {
   const s = t.toLowerCase();
   const rules = [
+    ["consular_visa", /^(?:visa |modalités visas)/],
+    ["consular_registration", /^(?:l[’']immatriculation|immatriculation consulaire|consular registration|le transfert d[ue] dossier)/],
     ["passport", /passeport|passport|جواز/],
     ["cni", /carte d'identit|identity card|بطاقة التعريف/],
     ["birth_certificate", /12s|acte de naissance|birth certificate|شهادة الميلاد/],
@@ -114,7 +116,8 @@ for (const ds of ids) {
     const text = (it.text || "").replace(/^.*The Wayback Machine - https?:\/\/web\.archive\.org\S*\s*$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
     let url = raw;
     let archived_url;
-    let fetched = new Date().toISOString().slice(0, 10);
+    const crawlDate = Date.parse(it.crawledAt ?? "");
+    let fetched = new Date(Number.isFinite(crawlDate) ? crawlDate : Date.now()).toISOString().slice(0, 10);
     const m = WAYBACK.exec(raw);
     if (m) {
       archived_url = raw;

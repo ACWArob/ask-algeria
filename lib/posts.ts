@@ -124,7 +124,7 @@ const PLACES: [string[], string, Office][] = [
   [["pontoise", "cergy"], "Pontoise", fr("pontoise", "Consulate of Algeria in Pontoise")],
   [["créteil", "creteil"], "Créteil", fr("creteil", "Consulate of Algeria in Créteil")],
   [["bobigny", "saint-denis", "seine-saint-denis"], "Bobigny", fr("bobigny", "Consulate of Algeria in Bobigny")],
-  [["lyon", "ليون"], "Lyon", fr("lyon", "Consulate General of Algeria in Lyon")],
+  [["lyon", "ليون"], "Lyon", { ...fr("lyon", "Consulate General of Algeria in Lyon"), domains: ["consulat-lyon-algerie.fr", "cglyon.mfa.gov.dz"] }],
   [["marseille", "مرسيليا"], "Marseille", fr("marseille", "Consulate General of Algeria in Marseille")],
   [["lille", "ليل"], "Lille", fr("lille", "Consulate General of Algeria in Lille")],
   [["strasbourg"], "Strasbourg", fr("strasbourg", "Consulate General of Algeria in Strasbourg")],
