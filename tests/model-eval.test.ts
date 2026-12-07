@@ -64,6 +64,7 @@ it.skipIf(!RUN)("DeepSeek vs Claude, step by step", async () => {
   vi.stubEnv("MOCK_LLM", "0");
   vi.stubEnv("ANSWER_CACHE", "off");
   vi.stubEnv("AI_DAILY_PER_IP", "100000");
+  vi.stubEnv("AI_HOURLY_PER_IP", "0");
   vi.stubEnv("RATE_LIMIT_PER_MIN", "100000");
   vi.stubEnv("ANSWER_DEADLINE_MS", "60000");
   vi.stubEnv("AI_PRIMARY_PROVIDER", "off");

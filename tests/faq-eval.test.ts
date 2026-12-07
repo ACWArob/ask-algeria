@@ -65,6 +65,7 @@ it.skipIf(!RUN)("common questions: retrieval + baseline answers", async () => {
   vi.stubEnv("MOCK_LLM", "0");
   vi.stubEnv("ANSWER_CACHE", "off");
   vi.stubEnv("AI_DAILY_PER_IP", "1000000");
+  vi.stubEnv("AI_HOURLY_PER_IP", "0");
   vi.stubEnv("AI_DAILY_BUDGET_USD", "40");
   vi.stubEnv("RATE_LIMIT_PER_MIN", "1000000");
   vi.stubEnv("ANSWER_DEADLINE_MS", "90000");

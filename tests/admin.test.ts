@@ -73,10 +73,10 @@ describe("admin bypass in the spending guard", () => {
   it("an admin skips only the per-visitor limit", async () => {
     const e = { AI_DAILY_PER_IP: "2" };
     for (let i = 0; i < 2; i++) expect((await allowAi("7.7.7.7", "ask", e, NOON)).ok).toBe(true);
-    expect(await allowAi("7.7.7.7", "ask", e, NOON)).toEqual({ ok: false, reason: "quota" });
+    expect(await allowAi("7.7.7.7", "ask", e, NOON)).toMatchObject({ ok: false, reason: "quota" });
     for (let i = 0; i < 10; i++) expect((await allowAi("7.7.7.7", "ask", e, NOON, true)).ok).toBe(true);
     // The same address without the cookie is still limited.
-    expect(await allowAi("7.7.7.7", "ask", e, NOON)).toEqual({ ok: false, reason: "quota" });
+    expect(await allowAi("7.7.7.7", "ask", e, NOON)).toMatchObject({ ok: false, reason: "quota" });
   });
 
   it("admin asks don't use up the visitor's own allowance", async () => {

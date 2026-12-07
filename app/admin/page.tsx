@@ -59,7 +59,8 @@ export default async function AdminPage(props: { searchParams: Promise<{ error?:
     <main id="main" className="mx-auto max-w-2xl px-4 pb-16 pt-16">
       <h1 className="display text-2xl font-bold">Admin</h1>
       <p className="mt-2 text-muted">
-        Tester mode is on for this browser: the per-visitor limit ({process.env.AI_DAILY_PER_IP || 40}/day) is skipped.
+        Tester mode is on for this browser: the per-IP limits ({process.env.AI_HOURLY_PER_IP || 15}/hour,{" "}
+        {process.env.AI_DAILY_PER_IP || 60}/day) are skipped.
         The daily budget and the AI kill switch still apply.
       </p>
       <h2 className="mt-8 font-semibold">Today (UTC)</h2>

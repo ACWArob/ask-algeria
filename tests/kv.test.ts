@@ -3,64 +3,12 @@ import { Kv, kvConfig, setSharedKv, sharedKv } from "@/lib/kv";
 import { allowAi, overBudget, reserveAiCall, resetSpend, spentToday } from "@/lib/spend";
 import { KvAnswerStore, MemoryAnswerStore, answerStore, resetAnswerStore, type CachedAnswer } from "@/lib/answer-cache";
 import type { AskMeta } from "@/lib/types";
+import { fakeUpstash } from "./fake-upstash";
 
 vi.mock("server-only", () => ({}));
 
 const NOON = Date.parse("2026-11-03T12:00:00Z");
 const URL_ = "https://eu1-test.upstash.io";
-
-/** A fake Upstash REST /pipeline endpoint over a Map (enough Redis for these tests). Records every request. */
-function fakeUpstash() {
-  const data = new Map<string, string>();
-  const ttl = new Map<string, number>();
-  const requests: { url: string; auth: string | null; body: string[][] }[] = [];
-  const run = (c: string[]): unknown => {
-    const [op, k, ...a] = c;
-    switch (op) {
-      case "GET":
-        return data.get(k) ?? null;
-      case "SET":
-        data.set(k, a[0]);
-        if (a[1] === "EX") ttl.set(k, Number(a[2]));
-        return "OK";
-      case "INCR":
-        data.set(k, String(Number(data.get(k) ?? 0) + 1));
-        return Number(data.get(k));
-      case "INCRBYFLOAT":
-        data.set(k, String(Number(data.get(k) ?? 0) + Number(a[0])));
-        return data.get(k); // Upstash returns the float as a string
-      case "EVAL": {
-        const [, settledKey, heldKey, costArg, limitArg, secondsArg, actualArg] = a;
-        const held = Number(data.get(heldKey) ?? 0);
-        const settled = Number(data.get(settledKey) ?? 0);
-        const cost = Number(costArg);
-        if (actualArg === undefined) {
-          if (Math.round((settled + held + cost) * 1e8) > Number(limitArg)) return 0;
-          data.set(heldKey, String(held + cost));
-          ttl.set(heldKey, Number(secondsArg));
-          return 1;
-        }
-        data.set(settledKey, String(settled + Number(actualArg)));
-        data.set(heldKey, String(held - cost));
-        ttl.set(settledKey, Number(secondsArg));
-        return data.get(settledKey);
-      }
-      case "EXPIRE":
-        ttl.set(k, Number(a[0]));
-        return 1;
-      default:
-        throw new Error(`unsupported ${op}`);
-    }
-  };
-  const fetch = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
-    const body = JSON.parse(String(init?.body)) as string[][];
-    requests.push({ url: String(input), auth: new Headers(init?.headers).get("authorization"), body });
-    return new Response(JSON.stringify(body.map((c) => ({ result: run(c) }))), { status: 200 });
-  });
-  const kv = new Kv({ url: `${URL_}/`, token: "tok", fetch: fetch as unknown as typeof globalThis.fetch });
-  const commands = () => requests.reduce((n, r) => n + r.body.length, 0);
-  return { data, ttl, requests, fetch, kv, commands };
-}
 
 /** fetch that never answers but honours the abort signal, like a hung network call. */
 const hangingFetch = vi.fn(
@@ -196,7 +144,7 @@ describe("spending guard with a shared store", () => {
     f.data.set("aa:spend:2026-11-03", "0.02"); // spent elsewhere
     expect(await allowAi("1.1.1.1", "ask", { AI_DAILY_BUDGET_USD: "0.01", AI_DAILY_PER_IP: "40" }, NOON)).toEqual({ ok: false, reason: "budget" });
     expect(f.requests).toHaveLength(1);
-    expect(f.requests[0].body.map((c) => c[0])).toEqual(["GET", "INCR", "EXPIRE"]);
+    expect(f.requests[0].body.map((c) => c[0])).toEqual(["GET", "EVAL"]);
     expect(overBudget({ AI_DAILY_BUDGET_USD: "0.01" }, NOON)).toBe(true); // last known total, no extra command
     expect(f.requests).toHaveLength(1);
   });
@@ -239,16 +187,16 @@ describe("spending guard with a shared store", () => {
     expect(key).not.toContain("9.9.9.9");
     expect(f.ttl.get(key)).toBe(172800);
     f.data.set(key, "2"); // another instance served this visitor meanwhile
-    expect(await allowAi("9.9.9.9", "ask", env, NOON)).toEqual({ ok: false, reason: "quota" });
+    expect(await allowAi("9.9.9.9", "ask", env, NOON)).toMatchObject({ ok: false, reason: "quota" });
     const before = f.requests.length;
-    expect(await allowAi("9.9.9.9", "ask", env, NOON)).toEqual({ ok: false, reason: "quota" });
+    expect(await allowAi("9.9.9.9", "ask", env, NOON)).toMatchObject({ ok: false, reason: "quota" });
     expect(f.requests.length).toBe(before); // already blocked in memory → no store call
   });
 
   it("with the per-visitor limit off, nothing is counted per visitor in the store but the shared spend still stops everyone", async () => {
     const f = fakeUpstash();
     setSharedKv(f.kv);
-    const env = { AI_DAILY_BUDGET_USD: "0.01" };
+    const env = { AI_DAILY_BUDGET_USD: "0.01", AI_HOURLY_PER_IP: "0", AI_DAILY_PER_IP: "0" };
     for (let i = 0; i < 5; i++) expect((await allowAi("9.9.9.9", "ask", env, NOON)).ok).toBe(true);
     expect([...f.data.keys()].some((k) => k.startsWith("aa:quota:"))).toBe(false);
     f.data.set("aa:spend:2026-11-03", "0.02");
@@ -270,7 +218,7 @@ describe("spending guard with a shared store", () => {
     const admit = () => allowAi("same visitor", "ask", { AI_DAILY_PER_IP: "1" }, NOON);
     const results = await Promise.all([admit(), admit(), admit()]);
     expect(results.filter((result) => result.ok)).toHaveLength(1);
-    expect(results.filter((result) => !result.ok)).toEqual([
+    expect(results.filter((result) => !result.ok)).toMatchObject([
       { ok: false, reason: "quota" }, { ok: false, reason: "quota" },
     ]);
   });

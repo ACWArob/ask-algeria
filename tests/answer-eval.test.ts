@@ -61,6 +61,7 @@ it.skipIf(!RUN)("DeepSeek vs Claude on real questions", async () => {
   vi.stubEnv("ANTHROPIC_API_KEY", "via-openrouter");
   vi.stubEnv("AI_DAILY_BUDGET_USD", "5");
   vi.stubEnv("AI_DAILY_PER_IP", "1000");
+  vi.stubEnv("AI_HOURLY_PER_IP", "0");
   vi.stubEnv("ANSWER_DEADLINE_MS", "25000");
   vi.stubEnv("VERCEL", "");
   vi.stubEnv("PUBLIC_SITE", "");

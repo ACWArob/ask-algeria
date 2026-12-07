@@ -62,12 +62,20 @@ const PAUSED: Record<Block, Record<Locale, string>> = {
     dz: "الأجوبة المكتوبة حبسناها حتى لغدوة على خاطر كاين بزاف الطلب. النتايج تاع الصفحات الرسمية لفوق، الأدلة وليستة السفارات راهم يخدمو.",
   },
   quota: {
-    en: "You've reached today's limit of written answers. Try again tomorrow; the results from official pages, the guides and the embassy list still work.",
-    fr: "Vous avez atteint la limite de réponses rédigées pour aujourd'hui. Réessayez demain ; les résultats des pages officielles, les guides et la liste des ambassades restent disponibles.",
-    ar: "بلغت الحد اليومي للإجابات المكتوبة. حاول غدًا؛ ما زالت نتائج الصفحات الرسمية والأدلة وقائمة السفارات متاحة.",
-    dz: "وصلت للحد تاع اليوم في الأجوبة المكتوبة. عاود غدوة؛ النتايج تاع الصفحات الرسمية، الأدلة وليستة السفارات راهم يخدمو.",
+    en: "You've reached the limit of written answers for now. You can ask again {when}. The free search results from official pages, the guides and the embassy list still work.",
+    fr: "Vous avez atteint la limite de réponses rédigées pour le moment. Vous pourrez réessayer {when}. La recherche gratuite dans les pages officielles, les guides et la liste des ambassades restent disponibles.",
+    ar: "بلغت حد الإجابات المكتوبة حاليًا. يمكنك المحاولة من جديد {when}. ما زالت نتائج البحث المجاني في الصفحات الرسمية والأدلة وقائمة السفارات متاحة.",
+    dz: "وصلت للحد تاع الأجوبة المكتوبة دروك. تقدر تعاود {when}. النتايج تاع البحث المجاني في الصفحات الرسمية، الأدلة وليستة السفارات راهم يخدمو.",
   },
 };
+
+/** The per-IP limit notice with the time left until it resets ("in 20 minutes", "dans 5 heures"). */
+function quotaNotice(lang: Locale, retryAfterMs: number): string {
+  const minutes = Math.max(1, Math.ceil(retryAfterMs / 60_000));
+  const format = new Intl.RelativeTimeFormat(lang === "ar" || lang === "dz" ? "ar-DZ" : lang, { numeric: "always" });
+  const when = minutes <= 60 ? format.format(minutes, "minute") : format.format(Math.ceil(minutes / 60), "hour");
+  return PAUSED.quota[lang].replace("{when}", when);
+}
 
 /** Wilaya (province) portals: local procedures inside Algeria. */
 const WILAYA_PORTALS = (sourcesJson as { domain: string; category?: string }[])
@@ -133,7 +141,7 @@ export async function POST(req: Request) {
   };
   // Scope gate (lib/topic-gate.ts): only Algerian government services and procedures. Anything else (code, homework,
   // jailbreaks, other countries' services…) is refused here, before the cache, the spending guard and every model call.
-  // Not counted as an "ask" and never charged to the visitor's daily quota.
+  // Not counted as an "ask" and never charged to the visitor's per-IP limits.
   const scope = topicGate(question, context, prevAnswer);
   if (!scope.ok) {
     count("ask_blocked_offtopic");
@@ -225,7 +233,7 @@ export async function POST(req: Request) {
     return new Response(`${JSON.stringify(meta)}\n${known.answer}`, { headers });
   }
 
-  // Spending guard (lib/spend.ts): kill switch, daily budget, per-visitor quota. Cached answers above stay free.
+  // Spending guard (lib/spend.ts): kill switch, daily budget, per-IP limits. Cached answers above stay free.
   if (!mock) {
     // Out of API credit or a bad key a moment ago: no slow failing call, the free results stay on screen.
     if (aiBlockedNow()) {
@@ -233,14 +241,15 @@ export async function POST(req: Request) {
       const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed, paused: true };
       return new Response(`${JSON.stringify(meta)}\n${PAUSED.disabled[quickLang]}`, { headers });
     }
-    // Tester mode (lib/admin.ts): a valid admin cookie skips only the per-visitor limit; the budget still applies.
+    // Tester mode (lib/admin.ts): a valid admin cookie skips only the per-IP limits; the budget still applies.
     const admin = await adminFromRequest(req);
     const allowed = await allowAi(clientIp(req.headers), "ask", process.env, Date.now(), admin);
     if (allowed.ok && admin) count("ask_admin");
     if (!allowed.ok) {
       logAsk("skip", "none", 0, { blocked: allowed.reason });
       const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed, paused: true };
-      return new Response(`${JSON.stringify(meta)}\n${PAUSED[allowed.reason][quickLang]}`, { headers });
+      const notice = allowed.reason === "quota" ? quotaNotice(quickLang, allowed.retryAfterMs ?? 0) : PAUSED[allowed.reason][quickLang];
+      return new Response(`${JSON.stringify(meta)}\n${notice}`, { headers });
     }
   }
 

@@ -48,7 +48,7 @@ Most visitors never trigger an AI call: the first answer comes from free search.
 Spending guards:
 - a kill switch (`AI_DISABLED=1`), under which free search, guides and cached answers keep working;
 - a daily budget across all servers;
-- a per-visitor daily quota and a page cap on uploaded PDFs;
+- per-IP limits on written answers (15 an hour, 60 a day) and translations, and a page cap on uploaded PDFs;
 - a monthly spend limit on the API account.
 
 Details and per-request costs are in [docs/cost.md](docs/cost.md).
@@ -84,7 +84,7 @@ npm run build                # also rebuilds the search index
 | `AUTH_SECRET` | optional | Separate cookie-signing key; rotate it to sign everyone out. Also keys the hashed IPs (or set `IP_HASH_SECRET`) |
 | `AI_DISABLED` | optional | `1` turns off every AI call |
 | `AI_DAILY_BUDGET_USD` | optional | Daily AI budget across all servers (default 5) |
-| `AI_DAILY_PER_IP`, `TRANSLATE_DAILY_PER_IP` | optional | Daily quotas per visitor: answers (unset or 0 = no limit; e.g. 40 turns it on) and translations (default 10) |
+| `AI_HOURLY_PER_IP`, `AI_DAILY_PER_IP`, `TRANSLATE_DAILY_PER_IP` | optional | Limits per IP: written answers per hour (default 15) and per day (default 60), translations per day (default 10). 0 = off |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | optional | Upstash Redis for the shared budget, quotas and answer cache (added automatically by the Vercel integration) |
 | `FEEDBACK_WEBHOOK_URL` | optional | Forwards feedback and contact messages to a Google Apps Script that saves them to a Sheet and emails contact messages ([scripts/feedback-webhook.gs](scripts/feedback-webhook.gs)) |
 | `FEEDBACK_WEBHOOK_KEY` | optional | Shared key the script checks, so only the site can post to it |

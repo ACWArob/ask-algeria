@@ -114,12 +114,16 @@ Assumptions behind the hosting columns (**not measured on Vercel**):
 
 ## Per-visitor limits and abuse
 
-**Rollout status at the time of writing:**
+Written answers are limited to **15 per IP per UTC hour and 60 per day** (`AI_HOURLY_PER_IP`, `AI_DAILY_PER_IP`;
+0 = off). A value set in the Vercel environment overrides the default; it was not checked.
 
-- In `ea1fcba`, `AI_DAILY_PER_IP` is **off** when unset or 0, and there is no hourly limit. The Vercel environment
-  value was not checked.
-- Shared defaults of **15 written answers per IP per hour and 60 per day** are a separate change, not yet in `main`.
-  The figures below **assume** those defaults; check the deployed code before relying on them.
+The counts are in the shared store, so every server instance sees the same one. The key is a keyed hash of the address
+the hosting platform reports (IPv6 by /64). Only requests admitted for a new written answer count: off-topic refusals,
+clarifying questions, cached and "answered before" answers, and refused requests do not. A visitor over a limit is told
+when it resets, and free search keeps working. The admin cookie skips these limits only.
+
+**Trade-off (CGNAT).** Algerian mobile carriers put many subscribers behind one IP address, so these limits are shared
+by everyone behind it and real people can hit them. Raise the values (or set 0) if that happens.
 
 Per answer, abuse is modelled at $0.0010 (typical) to $0.0021 (long follow-ups with the answer at the 1,400-token cap).
 
@@ -130,7 +134,7 @@ Per answer, abuse is modelled at $0.0010 (typical) to $0.0021 (long follow-ups w
 | 50 IPs | $3.00 to the $5 cap |
 | 84 or more IPs (40 with the longest answers) | **$5 cap** |
 
-| Limit off (current code default) | |
+| Both limits off (`0`) | |
 |---|---|
 | One source | can use up the day's $5 within hours |
 | Worst case | **$5 per UTC day, $150 per 30 days** ($10 in 24 hours that span midnight UTC) |
@@ -147,7 +151,8 @@ Per answer, abuse is modelled at $0.0010 (typical) to $0.0021 (long follow-ups w
 |---|---|---|
 | Kill switch (AI off, free search keeps working) | `AI_DISABLED=1` | off |
 | Daily budget (reserves room before each call; settles using reported token usage) | `AI_DAILY_BUDGET_USD` | 5 (above 20 needs `AI_BUDGET_OVERRIDE=1`) |
-| Written answers per visitor per day | `AI_DAILY_PER_IP` | off in `ea1fcba` (see rollout status above) |
+| Written answers per IP per UTC hour | `AI_HOURLY_PER_IP` | 15 (0 = off) |
+| Written answers per IP per UTC day | `AI_DAILY_PER_IP` | 60 (0 = off) |
 | Document translations per visitor per day | `TRANSLATE_DAILY_PER_IP` | 10 |
 | PDF pages per translation (PDFs whose pages can't be counted: max 1.5 MB) | `TRANSLATE_MAX_PDF_PAGES` | 10 |
 | Requests per minute per visitor | `RATE_LIMIT_PER_MIN` | 20 |
@@ -176,17 +181,17 @@ Free search and guides stay available, and cached answers can still be served fr
 
 The daily settled spend key is `aa:spend:<day>`, and active reservations use `aa:held:<day>`. Redis atomically
 checks both values before admitting each call. Unconfirmed settlements keep the reservation for that day. Daily keys
-expire after two days, as does the visitor quota key `aa:quota:<kind>:<day>:<hashed IP>`. Cache entries
+expire after two days, as does the visitor quota key `aa:quota:<kind>:<day or hour>:<hashed IP>`. Cache entries
 `aa:ans:<hash>` expire after 24 hours.
 
 | Request | Commands (each command in a pipeline counted) |
 |---|---|
 | Free search | 0, plus metrics |
 | Written answer, cache miss, limit off | 8: reported-answer list 1 (read at most every 30 s per instance) + cache GET 1 + guard 1 + spend 2 per model call × 2 + cache SET 1 |
-| Same with a per-visitor limit | 10 with the daily limit; about 12 assumed once the hourly limit is added |
+| Same with the per-IP limits (default) | 9, counting the quota script as one command |
 | Follow-up answer (not cached) | 2 fewer than a cache miss (no cache GET or SET) |
 | Cache hit | 0–2 |
-| Document translation | 8 (guard 3 + concurrency slot 3 + spend 2) |
+| Document translation | 7 (guard 2 + concurrency slot 3 + spend 2) |
 | Daily metrics (`lib/metrics.ts`) | 0–4 per request: INCRBY + EXPIRE per counter, at most one flush per 10 s per instance |
 
 ## DeepSeek on OpenRouter (eval of 2026-12-05, off by default)

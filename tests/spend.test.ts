@@ -40,25 +40,15 @@ describe("spending guard", () => {
   it("limits each visitor per day, separately for answers and translations", async () => {
     const env = { AI_DAILY_PER_IP: "3", TRANSLATE_DAILY_PER_IP: "1" };
     for (let i = 0; i < 3; i++) expect((await allowAi("9.9.9.9", "ask", env, NOON)).ok).toBe(true);
-    expect(await allowAi("9.9.9.9", "ask", env, NOON)).toEqual({ ok: false, reason: "quota" });
+    expect(await allowAi("9.9.9.9", "ask", env, NOON)).toMatchObject({ ok: false, reason: "quota" });
     expect((await allowAi("8.8.8.8", "ask", env, NOON)).ok).toBe(true);
     expect((await allowAi("9.9.9.9", "translate", env, NOON)).ok).toBe(true);
     expect((await allowAi("9.9.9.9", "translate", env, NOON)).ok).toBe(false);
   });
 
-  it("has no per-visitor limit when AI_DAILY_PER_IP is unset or 0, and the budget and kill switch still apply", async () => {
-    for (const env of [{}, { AI_DAILY_PER_IP: "0" }, { AI_DAILY_PER_IP: "" }]) {
-      resetSpend();
-      for (let i = 0; i < 120; i++) expect((await allowAi("9.9.9.9", "ask", env, NOON)).ok).toBe(true);
-    }
-    // one env value turns the limit back on
-    resetSpend();
-    const on = { AI_DAILY_PER_IP: "2" };
-    expect((await allowAi("9.9.9.9", "ask", on, NOON)).ok).toBe(true);
-    expect((await allowAi("9.9.9.9", "ask", on, NOON)).ok).toBe(true);
-    expect(await allowAi("9.9.9.9", "ask", on, NOON)).toEqual({ ok: false, reason: "quota" });
-    // the daily budget and the kill switch are untouched
-    resetSpend();
+  it("keeps the budget and kill switch when both per-IP limits are 0", async () => {
+    const off = { AI_DAILY_PER_IP: "0", AI_HOURLY_PER_IP: "0" };
+    for (let i = 0; i < 120; i++) expect((await allowAi("9.9.9.9", "ask", off, NOON)).ok).toBe(true);
     expect(await allowAi("9.9.9.9", "ask", { AI_DISABLED: "1" }, NOON)).toEqual({ ok: false, reason: "disabled" });
     const budget = { AI_DAILY_BUDGET_USD: "0.01" };
     for (let i = 0; i < 10; i++) {

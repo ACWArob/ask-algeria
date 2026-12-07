@@ -2,7 +2,7 @@
  * Spending guard for Claude calls. Three layers, all free to run:
  *   1. Kill switch: AI_DISABLED=1 → no model calls at all (free search, guides and cached answers keep working).
  *   2. Daily budget: reserve room for each call before it starts, then settle with provider usage.
- *   3. Per-visitor daily quotas for written answers and document translations.
+ *   3. Per-IP quotas: written answers per hour and per day, document translations per day.
  * Hosted and public deployments require shared Redis for paid calls. Local development can use memory.
  * The provider workspace's own billing limit remains the final ceiling (see docs/cost.md).
  */
@@ -62,7 +62,10 @@ let spent = 0;
 let held = 0;
 /** Last known all-instances total for `day` from the shared store (0 without one). */
 let shared = 0;
+/** Per-IP counts when there is no shared store (local development), by window key. */
 const perIp = new Map<string, number>();
+/** Visitors already refused, until their window resets: repeat attempts cost no store request. */
+const refused = new Map<string, number>();
 /** Shared keys live two days, so a day's key is still there just after midnight UTC and then disappears. */
 const KEY_TTL_S = 2 * 24 * 60 * 60;
 const spendKey = (d: string) => `aa:spend:${d}`;
@@ -98,7 +101,47 @@ function needsSharedStore(env: Record<string, string | undefined>): boolean {
  */
 const ipSecret = () => process.env.IP_HASH_SECRET || process.env.AUTH_SECRET || process.env.SITE_PASSWORD || "ask-algeria-quota";
 export const hashIp = (ip: string, secret = ipSecret()) => createHmac("sha256", `aa-ip:${secret}`).update(ip).digest("base64url").slice(0, 22);
-const quotaKey = (kind: string, d: string, ip: string) => `aa:quota:${kind}:${d}:${hashIp(ip)}`;
+const quotaKey = (kind: string, window: string, ip: string) => `aa:quota:${kind}:${window}:${hashIp(ip)}`;
+
+// Checks both windows and counts only an admitted request, atomically: a refused retry must not use up the day.
+// KEYS: spend, hour, day. ARGV: budget, hourly limit, daily limit (0 = off), TTL. Returns 1 = hour full, 2 = day full.
+const QUOTA_ADMIT = `
+if tonumber(redis.call("GET", KEYS[1]) or "0") >= tonumber(ARGV[1]) then
+  return 0
+end
+local hourly = tonumber(ARGV[2])
+local daily = tonumber(ARGV[3])
+if daily > 0 and tonumber(redis.call("GET", KEYS[3]) or "0") >= daily then
+  return 2
+end
+if hourly > 0 and tonumber(redis.call("GET", KEYS[2]) or "0") >= hourly then
+  return 1
+end
+if hourly > 0 then
+  redis.call("INCR", KEYS[2])
+  redis.call("EXPIRE", KEYS[2], ARGV[4])
+end
+if daily > 0 then
+  redis.call("INCR", KEYS[3])
+  redis.call("EXPIRE", KEYS[3], ARGV[4])
+end
+return 0
+`;
+const HOUR_MS = 60 * 60 * 1000;
+/** Time until the next UTC hour or UTC midnight. */
+const untilReset = (now: number, windowMs: number) => windowMs - (now % windowMs);
+
+function remember(map: Map<string, number>, key: string, value: number) {
+  if (map.size > 50_000) {
+    // Bound memory under a flood of addresses: drop the oldest entries only, never everyone's count.
+    let dropped = 0;
+    for (const k of map.keys()) {
+      map.delete(k);
+      if (++dropped >= 10_000) break;
+    }
+  }
+  map.set(key, value);
+}
 
 function roll(now: number) {
   const d = today(now);
@@ -108,6 +151,7 @@ function roll(now: number) {
     held = 0;
     shared = 0;
     perIp.clear();
+    refused.clear();
   }
 }
 
@@ -127,7 +171,7 @@ export async function allowAi(
   env: Record<string, string | undefined> = process.env,
   now = Date.now(),
   admin = false,
-): Promise<{ ok: true } | { ok: false; reason: Block }> {
+): Promise<{ ok: true } | { ok: false; reason: Block; retryAfterMs?: number }> {
   if (env.AI_DISABLED === "1" || env.AI_DISABLED === "true") return { ok: false, reason: "disabled" };
   // Public without a secret: visitor IPs would be hashed with a constant anyone can read in the repo. No paid calls.
   if (isPublic(env) && !env.IP_HASH_SECRET && !env.AUTH_SECRET) {
@@ -140,13 +184,14 @@ export async function allowAi(
     console.warn(`[spend] daily budget reached: $${total().toFixed(4)}${shared ? " (all instances)" : " (this instance)"}`);
     return { ok: false, reason: "budget" };
   }
-  // Per-visitor daily limit: AI_DAILY_PER_IP for answers (unset or 0 = no limit; set e.g. 40 to turn it back on),
-  // TRANSLATE_DAILY_PER_IP for translations (default 10).
-  const limit = kind === "ask" ? num(env.AI_DAILY_PER_IP, 0) : num(env.TRANSLATE_DAILY_PER_IP, 10);
-  if (admin || limit <= 0) {
-    // No per-visitor count: an admin in tester mode (lib/admin.ts), or the limit is off. The kill switch and budget were
-    // checked above; the shared spend is read again so another instance's spending still stops everyone. The visitor's
-    // own count is untouched.
+  // Per-IP limits (docs/cost.md, "Per-IP limits"). Written answers: AI_HOURLY_PER_IP (default 15) and AI_DAILY_PER_IP
+  // (default 60) per UTC hour and day. Translations: TRANSLATE_DAILY_PER_IP (default 10). 0 turns a limit off.
+  const hourly = kind === "ask" ? num(env.AI_HOURLY_PER_IP, 15) : 0;
+  const daily = kind === "ask" ? num(env.AI_DAILY_PER_IP, 60) : num(env.TRANSLATE_DAILY_PER_IP, 10);
+  if (admin || (hourly <= 0 && daily <= 0)) {
+    // No per-visitor count: an admin in tester mode (lib/admin.ts), or both limits are off. The kill switch and budget
+    // were checked above; the shared spend is read again so another instance's spending still stops everyone. The
+    // visitor's own count is untouched.
     const kv = sharedKv();
     if (!kv && needsSharedStore(env)) return { ok: false, reason: "disabled" };
     if (kv) {
@@ -159,39 +204,37 @@ export async function allowAi(
     }
     return { ok: true };
   }
-  const key = `${kind}:${ip}`;
-  const n = perIp.get(key) ?? 0;
-  if (n >= limit) return { ok: false, reason: "quota" };
+  const visitor = `${kind}:${ip}`;
+  const blockedFor = (refused.get(visitor) ?? 0) - now;
+  if (blockedFor > 0) return { ok: false, reason: "quota", retryAfterMs: blockedFor };
 
-  let count = n + 1;
+  const hour = new Date(now).toISOString().slice(0, 13);
+  const asked = day;
+  const hourKey = quotaKey(kind, hour, ip);
+  const dayKey = quotaKey(kind, asked, ip);
+  const refuse = (full: number) => {
+    const retryAfterMs = untilReset(now, full === 2 ? 24 * HOUR_MS : HOUR_MS);
+    remember(refused, visitor, now + retryAfterMs);
+    return { ok: false as const, reason: "quota" as const, retryAfterMs };
+  };
   const kv = sharedKv();
   if (!kv && needsSharedStore(env)) return { ok: false, reason: "disabled" };
-  if (kv) {
-    const asked = day;
-    const qk = quotaKey(kind, asked, ip);
-    const r = await kv.pipeline([["GET", spendKey(asked)], ["INCR", qk], ["EXPIRE", qk, KEY_TTL_S]], { critical: true });
-    if (!r || r[1] === null || !Number.isFinite(Number(r[1]))) return { ok: false, reason: "disabled" };
-    const all = Number(r[0] ?? 0);
-    if (Number.isFinite(all) && asked === day) shared = Math.max(shared, all);
-    if (total() >= budget) return { ok: false, reason: "budget" };
-    count = Math.max(count, Number(r[1]));
-    if (asked !== day) return count > limit ? { ok: false, reason: "quota" } : { ok: true };
-    if (count > limit) {
-      perIp.set(key, limit);
-      return { ok: false, reason: "quota" };
-    }
-    count = Math.max(count, perIp.get(key) ?? 0);
+  if (!kv) {
+    if (daily > 0 && (perIp.get(dayKey) ?? 0) >= daily) return refuse(2);
+    if (hourly > 0 && (perIp.get(hourKey) ?? 0) >= hourly) return refuse(1);
+    remember(perIp, hourKey, (perIp.get(hourKey) ?? 0) + 1);
+    remember(perIp, dayKey, (perIp.get(dayKey) ?? 0) + 1);
+    return { ok: true };
   }
-  if (perIp.size > 50_000) {
-    // Bound memory under a flood of addresses: drop the oldest entries only, never everyone's count.
-    let dropped = 0;
-    for (const k of perIp.keys()) {
-      perIp.delete(k);
-      if (++dropped >= 10_000) break;
-    }
-  }
-  perIp.set(key, count);
-  return { ok: true };
+  const r = await kv.pipeline(
+    [["GET", spendKey(asked)], ["EVAL", QUOTA_ADMIT, 3, spendKey(asked), hourKey, dayKey, budget, hourly, daily, KEY_TTL_S]],
+    { critical: true },
+  );
+  if (!r || r[1] === null || !Number.isFinite(Number(r[1]))) return { ok: false, reason: "disabled" };
+  const all = Number(r[0] ?? 0);
+  if (Number.isFinite(all) && asked === day) shared = Math.max(shared, all);
+  if (total() >= budget) return { ok: false, reason: "budget" };
+  return Number(r[1]) > 0 ? refuse(Number(r[1])) : { ok: true };
 }
 
 /** Text input bound in UTF-8 bytes plus room for the provider's message framing. */
@@ -324,6 +367,7 @@ export function resetSpend() {
   held = 0;
   shared = 0;
   perIp.clear();
+  refused.clear();
 }
 
 /** Rough page count of a PDF (counts page objects); 0 if it can't tell. */
