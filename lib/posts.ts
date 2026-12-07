@@ -361,8 +361,14 @@ export interface GeoHint {
   city?: string;
 }
 
-export function readGeo(headers: Headers): GeoHint | null {
-  const raw = headers.get("x-nf-geo");
+/**
+ * On Vercel or Netlify only that platform's own location headers are read: the others reach us exactly as the
+ * visitor sent them (same rule as clientIp in lib/ratelimit.ts).
+ */
+export function readGeo(headers: Headers, env: Record<string, string | undefined> = process.env): GeoHint | null {
+  const onVercel = Boolean(env.VERCEL);
+  const onNetlify = !onVercel && Boolean(env.NETLIFY);
+  const raw = onVercel ? null : headers.get("x-nf-geo");
   if (raw) {
     try {
       const j = JSON.parse(Buffer.from(raw, "base64").toString("utf8")) as {
@@ -376,7 +382,7 @@ export function readGeo(headers: Headers): GeoHint | null {
     }
   }
   // Vercel: x-vercel-ip-country (ISO), x-vercel-ip-country-region (ISO 3166-2 code, e.g. "CO"), x-vercel-ip-city (URL-encoded).
-  const vc = headers.get("x-vercel-ip-country");
+  const vc = onNetlify ? null : headers.get("x-vercel-ip-country");
   if (vc) {
     const city = headers.get("x-vercel-ip-city");
     let cityName: string | undefined;
@@ -387,7 +393,7 @@ export function readGeo(headers: Headers): GeoHint | null {
     }
     return { country: vc.toUpperCase(), region: headers.get("x-vercel-ip-country-region") ?? undefined, city: cityName };
   }
-  const c = headers.get("x-country") ?? headers.get("cf-ipcountry");
+  const c = onVercel || onNetlify ? null : (headers.get("x-country") ?? headers.get("cf-ipcountry"));
   return c ? { country: c.toUpperCase() } : null;
 }
 
