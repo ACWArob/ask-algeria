@@ -126,6 +126,7 @@ export async function allowAi(
   kind: "ask" | "translate",
   env: Record<string, string | undefined> = process.env,
   now = Date.now(),
+  admin = false,
 ): Promise<{ ok: true } | { ok: false; reason: Block }> {
   if (env.AI_DISABLED === "1" || env.AI_DISABLED === "true") return { ok: false, reason: "disabled" };
   // Public without a secret: visitor IPs would be hashed with a constant anyone can read in the repo. No paid calls.
@@ -138,6 +139,21 @@ export async function allowAi(
   if (total() >= budget) {
     console.warn(`[spend] daily budget reached: $${total().toFixed(4)}${shared ? " (all instances)" : " (this instance)"}`);
     return { ok: false, reason: "budget" };
+  }
+  if (admin) {
+    // Tester mode (lib/admin.ts): skips only the per-visitor limit below. Kill switch and budget were checked above;
+    // the shared spend is read again so another instance's spending still stops an admin. The visitor's own count is untouched.
+    const kv = sharedKv();
+    if (!kv && needsSharedStore(env)) return { ok: false, reason: "disabled" };
+    if (kv) {
+      const asked = day;
+      const r = await kv.pipeline([["GET", spendKey(asked)]], { critical: true });
+      if (!r) return { ok: false, reason: "disabled" };
+      const all = Number(r[0] ?? 0);
+      if (Number.isFinite(all) && asked === day) shared = Math.max(shared, all);
+      if (total() >= budget) return { ok: false, reason: "budget" };
+    }
+    return { ok: true };
   }
   const limit = kind === "ask" ? num(env.AI_DAILY_PER_IP, 40) : num(env.TRANSLATE_DAILY_PER_IP, 10);
   const key = `${kind}:${ip}`;

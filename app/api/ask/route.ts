@@ -25,6 +25,7 @@ import { followUps } from "@/lib/followups";
 import { answerCacheKey, answerStore, corpusVersion, isCacheable } from "@/lib/answer-cache";
 import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
 import { count, METRICS, type Metric } from "@/lib/metrics";
+import { adminFromRequest } from "@/lib/admin";
 import { allowAi, budgetShare, registerPrice, reserveAiCall, textTokenBound, unbilledRejection, type Block, type Usage } from "@/lib/spend";
 import { localExpansion, localExpansionDecision } from "@/lib/expand-local";
 import { refusalText, topicGate } from "@/lib/topic-gate";
@@ -223,7 +224,10 @@ export async function POST(req: Request) {
       const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed, paused: true };
       return new Response(`${JSON.stringify(meta)}\n${PAUSED.disabled[quickLang]}`, { headers });
     }
-    const allowed = await allowAi(clientIp(req.headers), "ask");
+    // Tester mode (lib/admin.ts): a valid admin cookie skips only the per-visitor limit; the budget still applies.
+    const admin = await adminFromRequest(req);
+    const allowed = await allowAi(clientIp(req.headers), "ask", process.env, Date.now(), admin);
+    if (allowed.ok && admin) count("ask_admin");
     if (!allowed.ok) {
       logAsk("skip", "none", 0, { blocked: allowed.reason });
       const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed, paused: true };

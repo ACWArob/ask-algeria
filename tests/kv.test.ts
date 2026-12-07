@@ -245,6 +245,16 @@ describe("spending guard with a shared store", () => {
     expect(f.requests.length).toBe(before); // already blocked in memory → no store call
   });
 
+  it("an admin skips the shared per-visitor count but still sees the shared spend", async () => {
+    const f = fakeUpstash();
+    setSharedKv(f.kv);
+    const env = { AI_DAILY_PER_IP: "1", AI_DAILY_BUDGET_USD: "0.01" };
+    for (let i = 0; i < 5; i++) expect((await allowAi("9.9.9.9", "ask", env, NOON, true)).ok).toBe(true);
+    expect([...f.data.keys()].some((k) => k.startsWith("aa:quota:"))).toBe(false);
+    f.data.set("aa:spend:2026-11-03", "0.02"); // another instance spent the day's budget
+    expect(await allowAi("9.9.9.9", "ask", env, NOON, true)).toEqual({ ok: false, reason: "budget" });
+  });
+
   it("admits only one simultaneous request when a visitor has one slot left", async () => {
     setSharedKv(fakeUpstash().kv);
     const admit = () => allowAi("same visitor", "ask", { AI_DAILY_PER_IP: "1" }, NOON);
