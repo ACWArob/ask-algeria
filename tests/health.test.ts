@@ -36,6 +36,28 @@ describe("AI health for the uptime monitor", () => {
 });
 
 describe("/api/health", () => {
+  it("checks access without making a billable request even with a configured key", async () => {
+    const llm = await import("@/lib/llm");
+    const countTokens = vi.fn().mockResolvedValue({ input_tokens: 1 });
+    const create = vi.fn().mockResolvedValue({});
+    const client = vi.spyOn(llm, "anthropic").mockReturnValue(
+      { messages: { countTokens, create } } as unknown as ReturnType<typeof llm.anthropic>,
+    );
+    vi.stubEnv("ANTHROPIC_API_KEY", "test");
+    vi.stubEnv("MOCK_LLM", "0");
+    vi.stubEnv("AI_CREDIT_CHECK", "on");
+    try {
+      const { GET } = await import("@/app/api/health/route");
+      const response = await GET(new Request("http://x/api/health"));
+      expect((await response.json()).ai.access).toBe("ok");
+      expect(countTokens).toHaveBeenCalledOnce();
+      expect(create).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+      client.mockRestore();
+    }
+  });
+
   it("answers 200 with search working and nothing private", async () => {
     const { GET } = await import("@/app/api/health/route");
     const r = await GET(new Request("http://x/api/health"));
@@ -91,20 +113,5 @@ describe("recent credit/key errors", () => {
     expect(aiStatus(s, t + 2000)).toBe("failing");
     expect(authErrorCounts(s, t + 2000)).toEqual({ lastHour: 1, last24h: 1 });
     expect(aiStatus(s, t + 16 * 60_000)).toBe("ok");
-  });
-});
-
-describe("credit check", () => {
-  it("records an empty balance as a credit error, at most every 30 minutes", async () => {
-    const { checkAiCredit, aiState, aiStatus, resetHealth } = await import("@/lib/health");
-    resetHealth();
-    const t = 1_900_000_000_000;
-    const fail = vi.fn().mockRejectedValue({ status: 400, message: "Your credit balance is too low to access the Anthropic API." });
-    expect(await checkAiCredit(fail, t)).toBe("credit");
-    expect(aiStatus(await aiState(), t + 1000)).toBe("failing");
-    expect(await checkAiCredit(fail, t + 10 * 60_000)).toBe("credit");
-    expect(fail).toHaveBeenCalledOnce();
-    const ok = vi.fn().mockResolvedValue({});
-    expect(await checkAiCredit(ok, t + 31 * 60_000)).toBe("ok");
   });
 });

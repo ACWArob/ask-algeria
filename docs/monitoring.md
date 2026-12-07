@@ -5,9 +5,7 @@
 - `ai.status`: `ok`, `idle` or `failing`. It shows `failing` for 15 minutes after any "no credit" or "bad key" error, even if
   a later call worked, and for 30 minutes after other API errors with no success since.
 - `ai.access`: the API key is accepted (free token-count check, every 10 minutes per server).
-- `ai.credit`: there is API credit (one ~10-token paid call every 30 minutes per server, a fraction of a cent a day).
-  Switch it off with `AI_CREDIT_CHECK=off`.
-- `ai.authErrors`: credit/key errors in the last hour and 24 hours.
+- `ai.authErrors`: credit/key errors in the last hour and 24 hours. Balance errors are recorded when a written answer or translation fails.
 - `store`: the shared Redis store (budget, quotas, cache).
 
 ## External monitor (recommended: GitHub's 10-minute cron really runs only a few times a day)
