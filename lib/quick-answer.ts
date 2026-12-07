@@ -153,7 +153,7 @@ type L4 = Record<"en" | "fr" | "ar" | "dz", string>;
 export interface GuideLike {
   /** `onlyIf`: a section shown only when the question matches it (leaving the register is not how to join it). */
   sections: { id: string; title: L4; points: { text: L4; cites: string[] }[]; onlyIf?: RegExp }[];
-  fees?: { office: L4; items: L4; payment: L4; cites: string[] }[];
+  fees?: { inAlgeria?: true; office: L4; items: L4; payment: L4; cites: string[] }[];
 }
 export interface GuideAnswer {
   sections: { title: string; points: { text: string; sources: number[] }[] }[];
@@ -237,7 +237,10 @@ export function guideAnswer(
     left -= take.length;
   }
   if (!out.length) return null;
-  const feeRow = (guide.fees ?? []).find((f) => mine.some((r) => r.test(f.office.en)) && f.cites.some((c) => !skipSource(c)));
+  const feeRow = (guide.fees ?? []).find((f) =>
+    (f.inAlgeria ? inAlgeria === true : mine.some((r) => r.test(f.office.en))) &&
+    f.cites.some((c) => !skipSource(c)),
+  );
   return {
     sections: out,
     ...(feeRow ? { fee: { office: feeRow.office[locale], items: feeRow.items[locale], payment: feeRow.payment[locale], sources: feeRow.cites.map(num) } } : {}),

@@ -1321,5 +1321,34 @@
   "q": "Rani f Londres w bghit n3mel procuration l khouya bach ybi3 l'appartement. Wach lazmen nji ana bidi?",
   "lang": "dz",
   "want": "london.*power-of-attorney"
- }
+ },
+  {
+    "id": "lyon-casier",
+    "q": "Comment demander un extrait n°3 du casier judiciaire au consulat à Lyon ?",
+    "lang": "fr",
+    "want": "cglyon.mfa.gov.dz/fr/social-legal-affairs/criminal-record",
+    "wantFacts": ["5 euros", "acte de naissance"]
+  },
+  {
+    "id": "montreal-registration",
+    "q": "Quels documents fournir pour une première immatriculation au consulat à Montréal ?",
+    "lang": "fr",
+    "want": "cgmontreal.mfa.gov.dz/fr/consular-services/consular-registration-1",
+    "wantFacts": ["visa d’entrée canadien", "Hydro Québec", "scolarité"]
+  },
+  {
+    "id": "algeria-passport-stamp",
+    "q": "Combien coûte le passeport biométrique normal ou urgent en Algérie ?",
+    "lang": "fr",
+    "want": "F2023086.pdf#page=16",
+    "wantFacts": ["6 000 DA", "9 000 DA", "25 000 DA", "45 000 DA"],
+    "where": { "in": "dz", "wilaya": "Alger" }
+  },
+  {
+    "id": "lyon-lost-passport",
+    "q": "J’ai perdu mon passeport algérien à Lyon, que dois-je faire ?",
+    "lang": "fr",
+    "want": "cglyon.mfa.gov.dz/fr/consular-services/declaration-of-loss",
+    "wantFacts": ["police française", "en personne", "nationalité algérienne"]
+  }
 ]

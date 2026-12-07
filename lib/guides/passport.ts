@@ -10,7 +10,7 @@ import type { Locale } from "@/lib/i18n";
 type L = Record<Locale, string>;
 export interface GuidePoint { text: L; cites: string[] }
 export interface GuideSection { id: string; title: L; points: GuidePoint[] }
-export interface FeeRow { office: L; items: L; payment: L; cites: string[] }
+export interface FeeRow { inAlgeria?: true; office: L; items: L; payment: L; cites: string[] }
 
 const W = "passport-embwashington-biometric-passport";
 const WD = "passport-embwashington-biometric-documents";
@@ -261,6 +261,23 @@ export const PASSPORT_GUIDE = {
     },
   ] as GuideSection[],
   fees: [
+    {
+      inAlgeria: true,
+      cites: ["joradp-domestic-passport-fees", "joradp-domestic-passport-28-page-fees", "joradp-domestic-passport-payment"],
+      office: { en: "Passports issued in Algeria", fr: "Passeports délivrés en Algérie", ar: "جوازات السفر الصادرة في الجزائر", dz: "الباسبورات اللي يخرجو في الدزاير" },
+      items: {
+        en: "28 pages (standard / expedited): adults 6,000 / 25,000 DZD, minors 3,000 / 12,000 DZD. 48 pages: adults 9,000 / 45,000 DZD, minors 4,500 / 22,500 DZD. Expedited processing takes up to five days from filing.",
+        fr: "28 pages : adulte 6 000 DA en procédure normale et 25 000 DA en accélérée, mineur 3 000 DA et 12 000 DA. 48 pages : adulte 9 000 DA en procédure normale et 45 000 DA en accélérée, mineur 4 500 DA et 22 500 DA. La procédure accélérée prend au maximum cinq jours après le dépôt.",
+        ar: "28 صفحة (عادي / مستعجل): البالغ 6 000 / 25 000 دج، القاصر 3 000 / 12 000 دج. 48 صفحة: البالغ 9 000 / 45 000 دج، القاصر 4 500 / 22 500 دج. مدة الإجراء السريع خمسة أيام كحد أقصى من الإيداع.",
+        dz: "28 صفحة (عادي / مستعجل): الكبير 6 000 / 25 000 دج، الصغير 3 000 / 12 000 دج. 48 صفحة: الكبير 9 000 / 45 000 دج، الصغير 4 500 / 22 500 دج. المستعجل ياخذ حتى خمسة أيام من نهار تديپوزي.",
+      },
+      payment: {
+        en: "Pay online or at the tax office, which issues a receipt.",
+        fr: "Paiement électronique ou auprès du receveur des impôts contre quittance.",
+        ar: "الدفع إلكترونيًا أو لدى قابض الضرائب مقابل وصل.",
+        dz: "خلّص أونلاين ولا عند قباضة الضرائب ويعطوك وصل.",
+      },
+    },
     { cites: [W, WD], office: { en: "Embassy in Washington", fr: "Ambassade à Washington", ar: "السفارة في واشنطن", dz: "السفارة في واشنطن" },
       items: { en: "28 pages: $75 adults (19+), $37.50 minors and students · 48 pages: $112.50 adults, $56.25 minors and students", fr: "28 pages : 75 $ adultes (19 ans et +), 37,50 $ mineurs et étudiants · 48 pages : 112,50 $ adultes, 56,25 $ mineurs et étudiants", ar: "28 صفحة: 75 دولارًا للبالغين (19 سنة فما فوق)، 37.50 للقُصّر والطلبة · 48 صفحة: 112.50 للبالغين، 56.25 للقُصّر والطلبة", dz: "28 صفحة: 75 دولار للكبار (19 وفوق)، 37.50 للصغار والطلبة · 48 صفحة: 112.50 للكبار، 56.25 للصغار والطلبة" },
       payment: { en: "U.S. Post Office money order only", fr: "Mandat postal américain uniquement", ar: "حوالة بريدية أمريكية فقط", dz: "غير مونداة البوسطة الأمريكية" } },

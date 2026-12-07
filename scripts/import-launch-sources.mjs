@@ -114,6 +114,43 @@ const records = [
     url: "https://www.mesrs.dz/wp-content/uploads/2023/07/decret_presidentiel_nd_14-196_5b2639b9e3a75.pdf#page=3", lang: "fr", topic: "education",
     text: "Le chapitre 4 du décret présidentiel n° 14-196 traite de la formation résidentielle à l’étranger dans des disciplines indisponibles en Algérie ou dans des spécialisations complémentaires. Pour les étudiants, l’article 27 prévoit notamment le diplôme requis, un classement de major de promotion et le respect des critères publiés par la commission nationale et l’établissement. Ce décret de 2014 ne fixe pas le calendrier d’un appel à candidatures en cours.",
   },
+  // Consular procedure pages and the domestic tariff in Article 136 of the stamp code.
+  {
+    id: "cglyon-criminal-record",
+    title: "Casier judiciaire : extrait n° 3 — Consulat général d’Algérie à Lyon",
+    url: "https://cglyon.mfa.gov.dz/fr/social-legal-affairs/criminal-record", lang: "fr", topic: "criminal_record",
+    text: "Le consulat d’Algérie à Lyon reçoit les demandes de bulletin n° 3 des ressortissants immatriculés et nés en Algérie, ainsi que des étrangers qui ont résidé en Algérie. Pour demander le casier judiciaire, le demandeur se présente lui-même au bureau du rez-de-chaussée, en face de l’ascenseur, et paie un timbre de 5 euros. Le formulaire est disponible sur la page du consulat. Pièces du casier judiciaire : pièce d’identité algérienne ; acte de naissance pour un Algérien de naissance ; justificatifs d’identité et de résidence en Algérie pour un étranger. Le bulletin est établi en arabe, avec une version française sur demande.",
+  },
+  {
+    id: "cgmontreal-consular-registration",
+    title: "Première immatriculation consulaire : pièces à fournir — Consulat général d’Algérie à Montréal",
+    url: "https://cgmontreal.mfa.gov.dz/fr/consular-services/consular-registration-1", lang: "fr", topic: "consular_registration",
+    text: "Première immatriculation consulaire à Montréal, documents (originaux et copies) : formulaire daté et signé ; trois photos récentes identiques (3,5 × 4,5 cm) ; copie de la première page du passeport et de la page du visa d’entrée canadien ; copie de la carte nationale d’identité algérienne ; copie du statut canadien valide (permis de travail ou d’études, carte ou confirmation de résidence permanente, carte ou certificat de citoyenneté) ; acte de naissance en arabe et en français ; justificatif de domicile de moins de trois mois (bail, reçu de loyer, facture Hydro Québec ou Bell).\nDocuments complémentaires pour l’immatriculation consulaire à Montréal selon la situation : déclaration sur l’honneur du logeur légalisée par la mairie si hébergé ; acte de mariage ou copie du livret de famille ; copie du jugement de divorce pour une femme divorcée avec exequatur si le jugement est étranger ; justificatif d’emploi (fiche de paie ou carte de retraité) ; certificat de scolarité ou lettre d’admission.\nLe dépôt se fait en personne, avec une exception postale pour les résidents de villes éloignées. La carte est gratuite et se retire au consulat sur présentation du passeport algérien. La page officielle donne aussi les listes pour les mineurs de moins de 19 ans et pour le renouvellement.",
+  },
+  {
+    id: "joradp-domestic-passport-fees",
+    title: "Prix du passeport biométrique délivré en Algérie : tarif normal et urgent — Code du timbre, article 136",
+    url: "https://www.joradp.dz/FTP/JO-FRANCAIS/2023/F2023086.pdf#page=16", lang: "fr", topic: "passport",
+    text: "Pour un passeport biométrique délivré en Algérie, le droit de timbre ordinaire pour un adulte est de 6 000 DA (28 pages) ou 9 000 DA (48 pages). Le passeport biométrique délivré en Algérie en procédure accélérée (tarif urgent), avec un délai maximal de cinq jours après le dépôt, coûte 25 000 DA (28 pages) ou 45 000 DA (48 pages). Pour un mineur, le tarif ordinaire est de 3 000 DA (28 pages) ou 4 500 DA (48 pages), et le tarif accéléré de 12 000 DA (28 pages) ou 22 500 DA (48 pages). Les montants de 28 pages et le délai figurent à l’article 34 de la loi de finances pour 2021 (Journal officiel n° 83, page 16). L’article 32 de la loi de finances pour 2024 fixe les montants de 48 pages. L’article 44 de la loi de finances pour 2026 permet le paiement auprès du receveur des impôts contre quittance ou par voie électronique.",
+  },
+  {
+    id: "joradp-domestic-passport-28-page-fees",
+    title: "Passeport délivré en Algérie, livret de 28 pages — Loi de finances pour 2021",
+    url: "https://www.joradp.dz/FTP/jo-francais/2020/F2020083.pdf#page=16", lang: "fr", topic: "passport",
+    text: "L’article 34 de la loi de finances pour 2021 fixe le droit de timbre du passeport de 28 pages délivré en Algérie à 6 000 DA pour un adulte et 3 000 DA pour un mineur. En procédure accélérée, le tarif du livret de 28 pages est de 25 000 DA pour un adulte ou 12 000 DA pour un mineur, avec un délai maximal de cinq jours après le dépôt. Les tarifs de 48 pages ont été modifiés par la loi de finances pour 2024.",
+  },
+  {
+    id: "joradp-domestic-passport-payment",
+    title: "Paiement du droit de timbre du passeport en Algérie — Loi de finances pour 2026",
+    url: "https://dgb.mf.gov.dz/wp-content/uploads/2026/01/LF-2026.pdf#page=37", lang: "fr", topic: "passport",
+    text: "L’article 44 de la loi de finances pour 2026 modifie l’article 136 du code du timbre pour le passeport délivré en Algérie. Le droit de timbre peut être acquitté par voie électronique ou auprès du receveur des impôts, qui remet une quittance.",
+  },
+  {
+    id: "cglyon-passport-loss",
+    title: "Passeport algérien perdu ou volé : déclaration de perte — Consulat général d’Algérie à Lyon",
+    url: "https://cglyon.mfa.gov.dz/fr/consular-services/declaration-of-loss", lang: "fr", topic: "passport",
+    text: "En cas de perte ou de vol d’un passeport algérien, faire une déclaration auprès de la police française, puis se présenter en personne au consulat général d’Algérie à Lyon. Apporter la déclaration de perte ou de vol faite à la police française et une pièce d’identité qui prouve la nationalité algérienne. Le consulat publie les formalités de renouvellement dans sa rubrique Passeport et carte nationale d’identité.",
+  },
 ];
 
 const corpus = JSON.parse(readFileSync(corpusPath, "utf8"));

@@ -212,7 +212,6 @@ export function instantSearch(
       else officeFallback = own;
     }
   }
-  const hasOfficeAnswer = Boolean(quick || officeFallback);
   // 2. Else the matching guide (curated, in the reader's language), keeping points that fit their office.
   const gslug = guides[0]?.slug;
   if (!quick && gslug) {
@@ -240,6 +239,7 @@ export function instantSearch(
   }
   // 2b. The guide had nothing for this person: their own office's facts, even in another language, beat nothing.
   if (!quick && officeFallback) quick = officeFallback;
+  const hasOfficeAnswer = quick?.from === "pages";
   const registration = gslug === "consular-registration";
   if (!quick) {
     // 3. Best lines of the top pages. Once the person's office abroad is known, another consulate's page is not

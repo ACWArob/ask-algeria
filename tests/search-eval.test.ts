@@ -12,6 +12,7 @@ type EvalCase = {
   where?: Parameters<typeof instantSearch>[4];
   geo?: { country: string; region?: string; city?: string };
   forbidUrl?: string;
+  wantFacts?: string[];
   wantQuick?: string;
   wantOffice?: string;
   askPlace?: boolean;
@@ -41,6 +42,18 @@ it("finds a relevant official page in the top 3 for at least 95% of the eval que
       const rank = top.findIndex((page) => pattern.test(`${page.title} ${page.url}`));
       if (rank === -1) misses.push(`${label} -> ${top.map((page) => page.title.slice(0, 40)).join(" | ") || "(none)"}`);
       else reciprocalRank += 1 / (rank + 1);
+      if (c.wantFacts) {
+        const numbers = new Set(result.quick?.sources.filter((source) => pattern.test(source.url)).map((source) => source.n));
+        const points = result.quick?.sections.flatMap((section) => section.points) ?? [];
+        const fee = result.quick?.fee;
+        if (fee) points.push({ text: fee.items, sources: fee.sources });
+        const facts = points
+          .filter((point) => point.sources.some((source) => numbers.has(source)))
+          .map((point) => point.text).join(" ");
+        if (rank === -1 || !c.wantFacts.every((phrase) => facts.includes(phrase))) {
+          behaviorFailures.push(`${label}: expected matching top-three source and cited free answer details`);
+        }
+      }
     }
     if (c.forbidUrl) {
       const forbidden = new RegExp(c.forbidUrl, "i");

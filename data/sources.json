@@ -482,6 +482,21 @@
     "pages": 1
   },
   {
+    "name_en": "Directorate General of the Budget",
+    "name_fr": "Direction Générale du Budget",
+    "name_ar": "المديرية العامة للميزانية",
+    "domain": "dgb.mf.gov.dz",
+    "url": "https://dgb.mf.gov.dz/",
+    "category": "tax-business",
+    "languages": ["fr", "ar"],
+    "description": "Ministry of Finance budget directorate and official finance laws",
+    "priority": 2,
+    "reachable": true,
+    "fetch_status": "ok",
+    "evidence": "Official 2026 Finance Law PDF, Article 44 on domestic passport stamp payment",
+    "pages": 1
+  },
+  {
     "name_en": "Directorate General of Taxes",
     "name_fr": "Direction Générale des Impôts",
     "name_ar": "المديرية العامة للضرائب",
