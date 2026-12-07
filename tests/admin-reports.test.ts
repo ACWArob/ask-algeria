@@ -20,11 +20,14 @@ afterEach(() => vi.unstubAllEnvs());
 const file = (over: Record<string, unknown> = {}, ref?: string) =>
   fileReport(sanitizeReport({ reason: "wrong_info", question: "q", answer: "a", ref, ...over }));
 
-async function call(method: "GET" | "POST", opts: { auth?: "cookie" | "bearer" | "badbearer" | "none"; body?: unknown; query?: string; form?: boolean; ip?: string } = {}) {
+const RTOKEN = "r".repeat(40); // made up, for tests only
+
+async function call(method: "GET" | "POST", opts: { auth?: "cookie" | "bearer" | "badbearer" | "reports" | "none"; body?: unknown; query?: string; form?: boolean; ip?: string } = {}) {
   const { GET, POST } = await import("@/app/api/admin/reports/route");
   const headers: Record<string, string> = { "x-vercel-forwarded-for": opts.ip ?? "9.4.4.4" };
   if (opts.auth === "cookie") headers.cookie = `${ADMIN_COOKIE}=${await signAdminCookie(env)}`;
   if (opts.auth === "bearer") headers.authorization = `Bearer ${TOKEN}`;
+  if (opts.auth === "reports") headers.authorization = `Bearer ${RTOKEN}`;
   if (opts.auth === "badbearer") headers.authorization = `Bearer ${"x".repeat(40)}`;
   let body: BodyInit | undefined;
   if (opts.body !== undefined) {
@@ -83,5 +86,57 @@ describe("/api/admin/reports", () => {
   it("the bearer token does not grant the per-visitor-limit bypass on /api/ask", async () => {
     const { adminFromRequest } = await import("@/lib/admin");
     expect(await adminFromRequest(new Request("http://x/api/ask", { headers: { authorization: `Bearer ${TOKEN}` } }), env)).toBe(false);
+  });
+});
+
+describe("the export token for the kotrai server (REPORTS_TOKEN)", () => {
+  beforeEach(() => vi.stubEnv("REPORTS_TOKEN", RTOKEN));
+
+  it("is off until REPORTS_TOKEN is set to 16+ characters", async () => {
+    vi.stubEnv("REPORTS_TOKEN", "");
+    expect((await call("GET", { auth: "reports", ip: "9.5.0.1" })).status).toBe(401);
+    vi.stubEnv("REPORTS_TOKEN", "short");
+    expect((await call("GET", { auth: "reports", ip: "9.5.0.2" })).status).toBe(401);
+  });
+
+  it("exports reports, and marks them, with the bearer token", async () => {
+    const a = await file({ question: "one" });
+    const r = await call("GET", { auth: "reports", query: "?status=all", ip: "9.5.0.3" });
+    expect(r.status).toBe(200);
+    expect((await r.json()).reports.map((x: { id: string }) => x.id)).toEqual([a.id]);
+    const m = await call("POST", { auth: "reports", body: { updates: [{ id: a.id, status: "fixed", note: "n" }] }, ip: "9.5.0.4" });
+    expect((await m.json()).updated).toEqual([a.id]);
+  });
+
+  it("is idempotent: asking again returns the same reports and changes nothing", async () => {
+    await file({ question: "one" });
+    await file({ question: "two" });
+    const before = await listReports();
+    const a = await (await call("GET", { auth: "reports", query: "?status=all", ip: "9.5.0.5" })).json();
+    const b = await (await call("GET", { auth: "reports", query: "?status=all", ip: "9.5.0.6" })).json();
+    expect(b).toEqual(a);
+    expect(await listReports()).toEqual(before);
+  });
+
+  it("?since= returns only newer reports, so a poller can ask for what it hasn't seen", async () => {
+    const old = await fileReport(sanitizeReport({ reason: "other", question: "old", answer: "a" }), Date.parse("2026-12-01T00:00:00Z"));
+    const fresh = await fileReport(sanitizeReport({ reason: "other", question: "new", answer: "a" }), Date.parse("2026-12-07T00:00:00Z"));
+    const j = await (await call("GET", { auth: "reports", query: "?status=all&since=2026-12-05T00:00:00Z", ip: "9.5.0.7" })).json();
+    expect(j.reports.map((x: { id: string }) => x.id)).toEqual([fresh.id]);
+    const all = await (await call("GET", { auth: "reports", query: "?status=all&since=not-a-date", ip: "9.5.0.8" })).json();
+    expect(all.reports.map((x: { id: string }) => x.id).sort()).toEqual([old.id, fresh.id].sort());
+  });
+
+  it("the export token cannot sign in to /admin and gives no per-visitor-limit bypass", async () => {
+    const { adminTokenMatches, adminFromRequest } = await import("@/lib/admin");
+    expect(await adminTokenMatches(process.env, RTOKEN)).toBe(false);
+    expect(await adminFromRequest(new Request("http://x/api/ask", { headers: { authorization: `Bearer ${RTOKEN}` } }))).toBe(false);
+  });
+
+  it("a wrong token and a token in the URL are refused, and wrong guesses are rate-limited", async () => {
+    expect((await call("GET", { auth: "badbearer", ip: "9.5.1.1" })).status).toBe(401);
+    expect((await call("GET", { auth: "none", query: `?token=${RTOKEN}&status=all`, ip: "9.5.1.2" })).status).toBe(401);
+    for (let i = 0; i < 6; i++) await call("GET", { auth: "badbearer", ip: "9.5.1.3" });
+    expect((await call("GET", { auth: "reports", ip: "9.5.1.3" })).status).toBe(401); // locked out for this address, even with the right token
   });
 });

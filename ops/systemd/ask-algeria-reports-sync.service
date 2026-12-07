@@ -1,0 +1,13 @@
+[Unit]
+Description=Copy Ask Algeria "Is this wrong?" reports to Notion
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/ask-algeria
+# Secrets live here, outside the repo, mode 600 (see NOTION-SETUP.md): REPORTS_TOKEN, NOTION_TOKEN, NOTION_REPORTS_DB.
+# Only this timer reads this file; the triage agents get agent.env, which has no REPORTS_TOKEN.
+EnvironmentFile=%h/.config/ask-algeria/sync.env
+# node comes from the login shell's PATH on this server, so the path is spelled out.
+ExecStart=%h/.local/share/vite-plus/bin/node scripts/reports-sync.mjs

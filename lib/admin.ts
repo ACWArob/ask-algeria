@@ -34,6 +34,15 @@ export async function adminTokenMatches(env: AdminEnv, typed: string): Promise<b
   return t !== null && safeEqual(typed, t);
 }
 
+/**
+ * Does the typed token match REPORTS_TOKEN? That is a separate, narrower token for the machine that copies reports to
+ * Notion: the reports endpoint accepts it, nothing else does (no /admin sign-in, no limit bypass). Off below 16 characters.
+ */
+export async function reportsTokenMatches(env: AdminEnv, typed: string): Promise<boolean> {
+  const t = env.REPORTS_TOKEN?.trim() ?? "";
+  return t.length >= MIN_TOKEN && safeEqual(typed, t);
+}
+
 function b64url(bytes: ArrayBuffer): string {
   let s = "";
   for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
