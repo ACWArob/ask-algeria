@@ -122,3 +122,4 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 - 2026-10-26 — streams dropped in Chrome at ~4.5 s — don't tie the stream to `req.signal`; client retries once buffered.
 - 2026-10-26 — said an `sk-ant-usr` key wouldn't work; it did — test before claiming a credential is invalid.
 - 2026-12-06 — a chatbot with a broad prompt answers anything (code, recipes, jailbreaks) and every such question costs a paid call — the scope gate lives in code before any model call (lib/topic-gate.ts); tune its word lists against the real question sets in tests/topic-gate.test.ts so real questions are never refused.
+- 2026-12-06 — `git add tests` swept in another session's untracked test file — stage files by name, and check `git status` for files you didn't write before committing.

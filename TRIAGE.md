@@ -39,4 +39,4 @@ Adam sees the same list at `/admin` (admin cookie only). The loop below is for a
 
 - Sign-in attempts (including the script's calls) share the admin rate limit: 10 per 10 minutes per address. One export plus one `mark` call per status is enough, so send all ids of a status in one `mark`.
 - Reports keep 180 days. They hold no IP and no personal data beyond what the visitor typed (emails, phone numbers and ID numbers are removed before storing).
-- If the script says the answer isn't JSON, a Vercel bot challenge is in front of the API: tell Adam; don't try to get around it.
+- Vercel's bot challenge answers non-browser requests with HTTP 429 (`x-vercel-mitigated: challenge`) on every path except `/api/health`, so the script gets "non-JSON" until Adam adds a Firewall rule in Vercel (Project → Firewall → Custom Rule: path equals `/api/admin/reports` → Bypass). The endpoint is safe to expose that way: it needs the admin token and is rate-limited. Until then, tell Adam; don't try to get around the challenge.
