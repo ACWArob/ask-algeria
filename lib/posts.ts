@@ -280,7 +280,7 @@ const VISIT_BEFORE = /(?<![\p{L}])(?:visit(?:ing)?|visiter|visite (?:à|a|de)|vo
 const RELATIVE_LIVES =
   /(?<![\p{L}])(?:mother|mom|mum|father|dad|parents?|brother|sister|wife|husband|son|daughter|family|grand(?:mother|father|parents)|mère|père|frère|s(?:oe|œ)ur|femme|mari|fils|fille|famille|أمي|امي|أبي|ابي|والدي|والدتي|أخي|اخي|أختي|اختي|زوجتي|زوجي|عائلتي|يما|بابا|خويا|ختي)(?![\p{L}])[^.?!؟]{0,20}?(?<![\p{L}])(?:lives?|living|is|habite|vit|réside|est|يسكن|تسكن|ساكن|ساكنة|راهو|راهي)\s+(?:in|à|a|en|في|ف|ب)?\s*$/iu;
 
-export function detectPost(text: string): PostHint | null {
+export function detectPost(text: string, residenceOnly = false): PostHint | null {
   const t = text.replace(/[’']/g, "'");
   // 1. Named cities/countries (longest names first so "new york city" beats "york").
   const entries = PLACES.flatMap(([names, place, office]) => names.map((n) => [n, place, office] as const)).sort(
@@ -303,6 +303,8 @@ export function detectPost(text: string): PostHint | null {
   }
   // Overlapping matches ("وأنا في الجزائر" + "الجزائر العاصمة"): the one that runs further names the place more precisely.
   const kept = found.filter((f) => !found.some((g) => g !== f && g.pos > f.pos && g.pos < f.pos + f.len && g.pos + g.len > f.pos + f.len));
+  // residenceOnly: only a place the person says they live in ("I live in Marseille"), for earlier turns of a chat.
+  if (residenceOnly) return kept.filter((f) => f.at === -1).sort((a, b) => b.len - a.len)[0]?.hint ?? null;
   if (kept.length) return kept.sort((a, b) => a.at - b.at || b.len - a.len)[0].hint;
   // 2. "LA" written in capitals means Los Angeles in practice.
   if (/(?<![\p{L}])LA(?![\p{L}])/u.test(t)) return { place: "Los Angeles, California", ...SF };

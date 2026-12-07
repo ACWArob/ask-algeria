@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/i18n";
 import { BIRTH_REGISTRATION, glossaryQueries, questionTopics } from "@/lib/detect";
 import { detectMultiPostCountry, detectPost, LOCATION_FIRST, postFromGeo, readGeo, WILAYAS, type PostHint } from "@/lib/posts";
 import { allMissionHosts, isMissionContactQuestion, missionPostFromText, missionHosts, nationalityCountry, locationDependent, matchMissions, MISSIONS, otherMissionHosts } from "@/lib/missions";
-import { coversTopic, guideAnswer, pageOnTopic, quickAnswer, type QuickPage } from "@/lib/quick-answer";
+import { coversOwnWords, coversTopic, guideAnswer, pageOnTopic, quickAnswer, type QuickPage } from "@/lib/quick-answer";
 import { searchChunks } from "@/lib/search";
 import { expandQuery } from "@/lib/synonyms";
 import { corpusById } from "@/lib/corpus";
@@ -120,7 +120,7 @@ export function instantSearch(
   const askedCountry = detectMultiPostCountry(question);
   // Naming their own country ("I'm in France") keeps the saved city; naming another country replaces it.
   const saved = askedCountry && askedCountry !== whereCountry(where) ? null : where;
-  const stated = detectPost(question) ?? missionPostFromText(question) ?? resolveWhere(saved) ?? detectPost(context) ?? (askedCountry ? null : detectPost(subject));
+  const stated = detectPost(question) ?? missionPostFromText(question) ?? detectPost(context, true) ?? resolveWhere(saved) ?? detectPost(context) ?? (askedCountry ? null : detectPost(subject));
   const namedCountry = askedCountry ?? detectMultiPostCountry(context) ?? whereCountry(saved) ?? detectMultiPostCountry(subject);
   const geo = stated || namedCountry || !headers || !locationDependent(topics, question) ? null : postFromGeo(readGeo(headers));
   const post: PostHint | null = stated ?? geo;
@@ -147,6 +147,10 @@ export function instantSearch(
   if (!hits.length && exp.conceptCount > 0 && exp.conceptCount < exp.groups.length) {
     hits = findHits(exp.groups.slice(0, exp.conceptCount));
   }
+  // No service in the question at all ("best pizza in Lyon", "help"): a page that only matches the place name is not an
+  // answer. Without this the office's pages came back for any question that named the city.
+  const placeText = [post?.place, country, namedCountry, where && (where.in === "abroad" ? `${where.country} ${where.city ?? ""}` : where.wilaya)].filter(Boolean).join(" ");
+  hits = hits.filter((h) => coversOwnWords(searchText, placeText, h.title, corpus.get(h.docId)?.text ?? h.text));
 
   const pages: InstantPage[] = [];
   const quickPages: QuickPage[] = [];
@@ -251,6 +255,7 @@ export function instantSearch(
   }
 
   let mission: InstantMission | undefined;
+  let missionHostsOf = new Set<string>();
   const contactQuestion = isMissionContactQuestion(question);
   const needsRegistrationContact = registration && !hasOfficeAnswer && post;
   if (!post?.inAlgeria && (contactQuestion || needsRegistrationContact)) {
@@ -258,6 +263,7 @@ export function instantSearch(
       ? matchMissions(question, post?.domains ?? [], 1, context)[0]
       : MISSIONS.find((mission) => missionHosts(mission).some((host) => officeHosts.has(host)));
     if (m && m.status !== "unverified") {
+      missionHostsOf = new Set(missionHosts(m));
       mission = {
         name: locale === "fr" ? m.name_fr : m.name_en,
         address: m.address || undefined,
@@ -269,6 +275,15 @@ export function instantSearch(
         checked: m.checked || undefined,
       };
     }
+  }
+
+  // Hours, address or phone of the office, and the office card is there: it is the answer. Lines from other pages
+  // ("stations are open every day", visa-form fields) under it are noise; only the office's own pages stay as links.
+  const contactOnly = exp.concepts.every((c) => c === "contact" || c === "appointment" || c === "abroad");
+  if (mission && contactQuestion && contactOnly) {
+    if (quick?.from === "pages") quick = undefined;
+    const mine = pages.filter((p) => officeHosts.has(p.domain) || missionHostsOf.has(p.domain));
+    pages.splice(0, pages.length, ...mine);
   }
 
   const needsContactPlace = contactQuestion && !post && !mission;

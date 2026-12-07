@@ -85,6 +85,20 @@ export function coversTopic(question: string, title: string, text: string): bool
   return false;
 }
 
+/**
+ * A question with no known service in it ("best pizza in Lyon", "help"): a page counts only when it contains one of the
+ * question's own words that is not just the place name. Questions that name a service are not filtered here.
+ */
+export function coversOwnWords(question: string, placeText: string, title: string, text: string): boolean {
+  const exp = expandQuery(question);
+  if (exp.conceptCount > 0) return true;
+  const place = new Set(searchTokens(placeText));
+  const own = exp.groups.filter((g) => !g.every((seq) => seq.every((t) => place.has(t))));
+  const toks = searchTokens(`${title} ${text.slice(0, 8000)}`);
+  const set = new Set(toks);
+  return own.some((g) => coversGroup(toks, set, g));
+}
+
 export function quickAnswer(question: string, pages: QuickPage[], maxFacts = 5): QuickAnswer | null {
   const exp = expandQuery(question);
   const groups = exp.groups;

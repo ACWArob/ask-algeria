@@ -29,7 +29,7 @@ import { allowAi, budgetShare, registerPrice, reserveAiCall, textTokenBound, unb
 import { localExpansion, localExpansionDecision } from "@/lib/expand-local";
 import { hostOf, isMissionHost, mentionsMission, missionPostFromText, nationalityCountry, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
 import { isOfficialUrl } from "@/lib/official-hosts";
-import { coversTopic } from "@/lib/quick-answer";
+import { coversOwnWords, coversTopic } from "@/lib/quick-answer";
 import { checkAnswer, wrongScript } from "@/lib/answer-check";
 import { callPrimary, overflowAt, primaryCoolingDown, primaryFor, PrimaryError } from "@/lib/primary";
 
@@ -144,7 +144,7 @@ export async function POST(req: Request) {
   const savedWhere = parseWhere(body.where);
   const askedCountryNow = detectMultiPostCountry(question);
   const where = askedCountryNow && askedCountryNow !== whereCountry(savedWhere) ? null : savedWhere;
-  const statedPost = detectPost(question) ?? missionPost ?? missionPostFromText(question) ?? resolveWhere(where) ?? detectPost(context);
+  const statedPost = detectPost(question) ?? missionPost ?? missionPostFromText(question) ?? detectPost(context, true) ?? resolveWhere(where) ?? detectPost(context);
   // Fall back to the approximate location of the connection (e.g. Netlify geo), but say so in the answer.
   // Never when they named a country ("France"): then we ask which city instead of using where the connection is.
   const namedCountry = detectMultiPostCountry(`${context} ${question}`) ?? whereCountry(where);
@@ -249,7 +249,10 @@ export async function POST(req: Request) {
   // "passeport") is not a source. Kept when it would leave nothing, so a follow-up still gets its pages.
   const corpusMap = corpusById();
   const onTopic = found.filter((h) => coversTopic(question, h.title, corpusMap.get(h.docId)?.text ?? h.text));
-  const topical = onTopic.length ? onTopic : found;
+  // A first question with no service in it ("best pizza in Lyon"): pages that only match the place are noise, not sources.
+  const placeText = [post?.place, namedCountry, where && (where.in === "abroad" ? `${where.country} ${where.city ?? ""}` : where.wilaya)].filter(Boolean).join(" ");
+  const ownWords = context ? onTopic : onTopic.filter((h) => coversOwnWords(question, placeText, h.title, corpusMap.get(h.docId)?.text ?? h.text));
+  const topical = onTopic.length ? ownWords : found;
   // Their own office has pages here: another consulate's pages (same country) would only mix offices up.
   const ownHosts = new Set((post && !post.inAlgeria ? post.domains : []).map((d) => d.replace(/^www\./, "").toLowerCase()));
   const own = (h: { domain: string }) => ownHosts.has(h.domain.replace(/^www\./, "").toLowerCase());

@@ -379,3 +379,51 @@ describe("naming their own country keeps the saved city", () => {
     expect(instantSearch("how do I renew my passport?", "en", undefined, "France Lyon").quick).toBeTruthy();
   });
 });
+
+describe("off-topic and empty questions with a known place (2026-12-06 launch test)", () => {
+  const lyon = { in: "abroad", country: "France", city: "Lyon" } as const;
+  it("a question with no service in it matches nothing but the place name: no pages, no quick answer", () => {
+    for (const [q, l] of [["What is the best pizza in Lyon?", "en"], ["quelle est la meilleure pizza à Lyon ?", "fr"], ["help", "en"]] as const) {
+      const r = instantSearch(q, l, undefined, "", lyon);
+      expect(r.pages, q).toEqual([]);
+      expect(r.quick, q).toBeUndefined();
+    }
+  });
+  it("a real question that names the place keeps its results", () => {
+    const r = instantSearch("What are the opening hours of the consulate in Lyon?", "en", undefined, "", lyon);
+    expect(r.office?.name).toMatch(/Lyon/);
+    const p = instantSearch("renew passport Lyon", "en", undefined, "", lyon);
+    expect(p.pages.length).toBeGreaterThan(0);
+  });
+});
+
+describe("office contact questions answer with the office card, not with unrelated page lines", () => {
+  const lyon = { in: "abroad", country: "France", city: "Lyon" } as const;
+  it("opening hours of the consulate in Lyon: the card is there, no train-station hours or visa-form fields under it", () => {
+    for (const [q, l] of [["What are the opening hours of the consulate?", "en"], ["Quelle est l'adresse du consulat ?", "fr"]] as const) {
+      const r = instantSearch(q, l, undefined, "", lyon);
+      expect(r.mission?.hours ?? r.mission?.address, q).toBeTruthy();
+      if (r.quick) expect(r.quick.from, q).not.toBe("pages");
+      const lyonHosts = /lyon|amb-algerie/;
+      for (const p of r.pages) expect(p.domain, `${q} ${p.domain}`).toMatch(lyonHosts);
+    }
+  });
+  it("no saved place: the connection's office card still shows, with no passport or laissez-passer lines", () => {
+    const h = new Headers({ "x-vercel-ip-country": "US", "x-vercel-ip-country-region": "CO", "x-vercel-ip-city": "Colorado Springs" });
+    const r = instantSearch("opening hours of the consulate", "en", h);
+    expect(r.mission?.name).toBeTruthy();
+    expect(r.quick?.from === "pages").toBeFalsy();
+  });
+});
+
+describe("a place the person said they live in, earlier in the chat, beats the saved place", () => {
+  const montreal = { in: "abroad", country: "Canada", city: "Montreal" } as const;
+  it("'I live in Marseille…' then a follow-up stays on Marseille", () => {
+    const r = instantSearch("and for my son who is 10?", "en", undefined, "I live in Marseille, how do I renew my passport?", montreal);
+    expect(r.office?.name).toMatch(/Marseille/);
+  });
+  it("a place that is only mentioned (nationality, trip) does not replace the saved place", () => {
+    const r = instantSearch("and what do I bring?", "en", undefined, "visa for tourists from Spain", montreal);
+    expect(r.office?.name ?? "").toMatch(/Montreal/);
+  });
+});

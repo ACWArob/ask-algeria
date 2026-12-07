@@ -49,3 +49,15 @@ describe("free quick answer", () => {
     expect(ar.quick?.sections.flatMap((s) => s.points).some((p) => /[؀-ۿ]/.test(p.text))).toBe(true);
   });
 });
+
+describe("coversOwnWords (questions with no service in them)", () => {
+  it("a page that only matches the place name does not count; a page with the question's own words does", async () => {
+    const { coversOwnWords } = await import("@/lib/quick-answer");
+    const consulate = "Consulate General of Algeria in Lyon. Address: 126 Rue Vauban, 69006 Lyon. Hours: Tuesday to Saturday.";
+    expect(coversOwnWords("What is the best pizza in Lyon?", "Lyon France", "Consulate Lyon", consulate)).toBe(false);
+    expect(coversOwnWords("help", "Lyon France", "Consulate Lyon", consulate)).toBe(false);
+    expect(coversOwnWords("best pizza in Lyon", "Lyon France", "Pizza recipes", "The best pizza dough rests overnight.")).toBe(true);
+    // A question that names a service is never filtered here.
+    expect(coversOwnWords("renew my passport", "Lyon France", "Consulate Lyon", consulate)).toBe(true);
+  });
+});
