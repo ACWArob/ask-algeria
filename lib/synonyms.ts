@@ -57,7 +57,7 @@ export const CONCEPTS: Record<string, string[]> = {
   bem: ["bem", "brevet", "شهادة التعليم المتوسط", "بيام"],
   university: ["university", "université", "universite", "الجامعة", "جامعة", "progres", "étudiant", "student", "inscription universitaire", "préinscription", "orientation", "طالب"],
   student_housing: ["onou", "webonou", "résidence universitaire", "cité universitaire", "student residence", "student housing", "hébergement universitaire", "الإقامة الجامعية", "الإيواء الجامعي", "bourse et hébergement"],
-  scholarship: ["scholarship", "scholarships", "bourse", "bourses", "boursier", "boursiers", "bourse d'études", "منحة دراسية", "منح دراسية", "منحة للدراسة", "الدراسة في الخارج", "études à l'étranger", "étudier à l'étranger", "study abroad", "formation résidentielle à l'étranger", "nakra f l'étranger", "nakra barra"],
+  scholarship: ["scholarship", "scholarships", "bourse", "bourses", "boursier", "boursiers", "bourse d'études", "منحة دراسية", "منح دراسية", "منحة للدراسة", "ملف المنحة", "الدراسة في الخارج", "études à l'étranger", "étudier à l'étranger", "study abroad", "formation résidentielle à l'étranger", "nakra f l'étranger", "nakra barra"],
   equivalence: ["equivalence", "équivalence", "معادلة", "معادلة الشهادة", "diploma recognition", "reconnaissance de diplôme"],
   electricity_gas: ["sonelgaz", "électricité", "electricite", "electricity", "gaz", "gas", "كهرباء", "سونلغاز", "facture d'électricité"],
   water: ["water", "eau", "ade", "ماء", "facture d'eau", "seaal"],
@@ -80,7 +80,7 @@ export const CONCEPTS: Record<string, string[]> = {
 
 /** Question words that say nothing about the topic: never required on a page. */
 const FILLER = new Set(
-  "père pere mère mere frère frere soeur sœur father mother brother sister dad mom mum أبي ابي أمي امي والدي والدتي was born moved move moving live lives living habite habiter j'habite réside resident algérienne algeriennes algériens ساكن ساكنة نسكن أسكن اسكن راني apply applying get getting need needed want obtain request please help does there about which where when who what online obtenir faire avoir suis veux faut demande demander quoi quel quelle quels aide info information algeria algerian algérie algerie algérien الجزائر dz نحب حاب بغيت لازم باش ندير نخرج نجيب واش كيفاش wach kifach kifech bach lazem ndir nheb nkhrej"
+  "père pere mère mere frère frere soeur sœur father mother brother sister بنتي ولدي dad mom mum أبي ابي أمي امي والدي والدتي was born moved move moving live lives living habite habiter j'habite réside resident algérienne algeriennes algériens ساكن ساكنة نسكن أسكن اسكن راني apply applying get getting need needed want obtain request please help does there about which where when who what online obtenir faire avoir suis veux faut demande demander quoi quel quelle quels aide info information rani bghit lazmen n3mel khouya algeria algerian algérie algerie algérien الجزائر dz نحب حاب بغيت لازم باش ندير نخرج نجيب واش كيفاش wach kifach kifech bach lazem ndir nheb nkhrej"
     .split(" ")
     .map((w) => normalizeTerm(w))
     .filter((w): w is string => Boolean(w)),

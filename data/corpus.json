@@ -13887,5 +13887,16 @@
   "domain": "cgdubai.mfa.gov.dz",
   "fetched": "2026-12-06",
   "extraction": "summary"
+ },
+ {
+  "id": "consulat-toulouse-life-certificate",
+  "title": "Certificat de vie-protection — Consulat d’Algérie à Toulouse",
+  "url": "https://consulat-toulouse-algerie.fr/etat-civil/certificat-vie-protection/",
+  "lang": "fr",
+  "topic": "civil_status",
+  "text": "Le consulat d’Algérie à Toulouse exige la présence de l’intéressé pour le certificat de vie-protection. Le demandeur apporte sa carte d’immatriculation consulaire, ainsi que son livret de famille ou une copie intégrale de son acte de naissance.",
+  "domain": "consulat-toulouse-algerie.fr",
+  "fetched": "2026-12-06",
+  "extraction": "summary"
  }
 ]

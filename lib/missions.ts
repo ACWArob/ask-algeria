@@ -137,6 +137,8 @@ const MISSION_WORD =
 const CONTACT_WORD =
   /(address|phone|telephone|number|call|email|e-mail|contact|hours|opening|open\b|located|location|where is|where's|how (?:do|can) i (?:reach|get to)|adresse|t[ée]l[ée]phone|num[ée]ro|horaire|heures? d'ouverture|ouvert|joindre|contacter|o[uù] (?:se trouve|est)|courriel|عنوان|العنوان|هاتف|الهاتف|رقم|تيليفون|تلفون|نمرو|أوقات|اوقات|ساعات|توقيت|أين|اين|وين|فين|بريد|إيميل|ايميل|الاتصال|نتصل|اتصل|(?<![\p{L}])win(?![\p{L}])|wach l3onwan|numero|closed|holiday|friday|saturday|sunday|weekend|ferm[ée]|f[ée]ri[ée]|vendredi|samedi|dimanche|محلول|يحل|يسد|مسدود|مفتوح|تفتح|يفتح|مغلق|يغلق|الجمعة|السبت|الأحد|العيد|عطلة|m7loula|ysedou)/iu;
 
+const ADDRESS_CHANGE = /(?<![\p{L}])(?:change (?:of |my |your |the )?address|chang(?:ement d['’]|er (?:mon |l['’])?)adresse|(?:تغيير|تبديل) العنوان)(?![\p{L}])/giu;
+
 const WHICH_WORD = /(which|nearest|closest|quel(?:le)?|le plus proche|la plus proche|أي|اي|أقرب|اقرب|واش من|chkoun|wach men)/iu;
 
 /** French (and common Darija/Arabizi) names of mission cities that differ from the English one. */
@@ -224,7 +226,7 @@ export function mentionsMission(text: string): boolean {
 
 /** Question is about finding or contacting an embassy/consulate (address, phone, hours, where it is, which one). */
 export function isMissionContactQuestion(text: string): boolean {
-  return MISSION_WORD.test(text) && (CONTACT_WORD.test(text) || WHICH_WORD.test(text));
+  return MISSION_WORD.test(text) && (CONTACT_WORD.test(text.replace(ADDRESS_CHANGE, " ")) || WHICH_WORD.test(text));
 }
 
 const wordRe = (w: string) => new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu");

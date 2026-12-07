@@ -276,7 +276,7 @@ export const WILAYAS: { name: string; ar: string }[] = (() => {
 /** Procedures that depend on the person's office: ask where they live first (no mixed answer from random consulates). */
 export const LOCATION_FIRST = ["passport", "cni", "birth_certificate", "civil_status", "criminal_record", "nationality", "consular_registration", "legalization", "national_service", "driving_vehicle"];
 
-const VISIT_BEFORE = /(?<![\p{L}])(?:visit(?:ing)?|visiter|visite (?:à|a|de)|voyager (?:à|a|en)|vacances (?:à|a|en)|holiday in|trip to|travel to|زيارة|نزور|يزور|تزور|رحلة (?:إلى|الى))\s*$/iu;
+const VISIT_BEFORE = /(?<![\p{L}])(?:visit(?:ing)?|visiter|visite (?:à|a|de)|voyager (?:à|a|en)|vacances (?:à|a|en)|holiday in|trip to|travel to|going to|heading to|زيارة|نزور|يزور|تزور|رحلة (?:إلى|الى))\s*$/iu;
 const RELATIVE_LIVES =
   /(?<![\p{L}])(?:mother|mom|mum|father|dad|parents?|brother|sister|wife|husband|son|daughter|family|grand(?:mother|father|parents)|mère|père|frère|s(?:oe|œ)ur|femme|mari|fils|fille|famille|أمي|امي|أبي|ابي|والدي|والدتي|أخي|اخي|أختي|اختي|زوجتي|زوجي|عائلتي|يما|بابا|خويا|ختي)(?![\p{L}])[^.?!؟]{0,20}?(?<![\p{L}])(?:lives?|living|is|habite|vit|réside|est|يسكن|تسكن|ساكن|ساكنة|راهو|راهي)\s+(?:in|à|a|en|في|ف|ب)?\s*$/iu;
 

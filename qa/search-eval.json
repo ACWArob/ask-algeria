@@ -1169,7 +1169,7 @@
   "id": "S17",
   "q": "certificat de vie pour ma retraite algérienne, j'habite à Toulouse",
   "lang": "fr",
-  "want": "certificat.de.vie|life.certificate",
+  "want": "consulat-toulouse-algerie\\.fr/etat-civil/certificat-vie-protection",
   "where": {
    "in": "abroad",
    "country": "France",
@@ -1303,5 +1303,23 @@
   "lang": "dz",
   "askPlace": true,
   "forbidUrl": "."
+ },
+ {
+  "id": "en-09",
+  "q": "I'm a US citizen going to Algiers for two weeks. What does the tourist visa cost and how early should I apply?",
+  "lang": "en",
+  "want": "cgsanfrancisco.*visa"
+ },
+ {
+  "id": "dz-09",
+  "q": "بنتي تقرا في فرنسا و عندها منحة. شنو الوثائق اللي خاصها تعطي للقنصلية باش يتعالج ملف المنحة؟",
+  "lang": "dz",
+  "want": "etudiants-boursiers|suivi-des-boursiers"
+ },
+ {
+  "id": "dz-12",
+  "q": "Rani f Londres w bghit n3mel procuration l khouya bach ybi3 l'appartement. Wach lazmen nji ana bidi?",
+  "lang": "dz",
+  "want": "london.*power-of-attorney"
  }
 ]

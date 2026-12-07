@@ -181,11 +181,25 @@ describe("instant search (no AI)", () => {
     expect(r.pages.some((p) => p.domain.startsWith("wilaya"))).toBe(false);
   });
 
+  it("keeps the change-of-address procedure distinct from a consulate address lookup", () => {
+    const result = instantSearch("change of address consulate", "en");
+    expect(result.pages.slice(0, 3).some((page) => /transfert|transfer|residence|résidence/i.test(page.title + page.url))).toBe(true);
+  });
+
   it("asks where the consulate is before showing its hours", () => {
     const result = instantSearch("واش القنصلية محلولة نهار الجمعة؟ وواش يسدّو في العيد؟", "dz");
     expect(result.askPlace?.chips).toContain("فرانسا");
     expect(result.pages).toEqual([]);
     expect(result.quick).toBeUndefined();
+  });
+
+  it.each([
+    ["I'm a US citizen going to Algiers for two weeks. What does the tourist visa cost and how early should I apply?", "en", /cgsanfrancisco.*visa/],
+    ["بنتي تقرا في فرنسا و عندها منحة. شنو الوثائق اللي خاصها تعطي للقنصلية باش يتعالج ملف المنحة؟", "dz", /etudiants-boursiers|suivi-des-boursiers/],
+    ["Rani f Londres w bghit n3mel procuration l khouya bach ybi3 l'appartement. Wach lazmen nji ana bidi?", "dz", /london.*power-of-attorney/],
+  ] as const)("finds an official source for %s", (question, lang, expected) => {
+    const result = instantSearch(question, lang);
+    expect(result.pages.slice(0, 3).some((page) => expected.test(page.url))).toBe(true);
   });
 
   it("finds Nantes’s tourist visa checklist when the trip is to Algiers", () => {

@@ -137,9 +137,17 @@ export function instantSearch(
   const exp = expandQuery(searchText);
   const queries = [...new Set([searchText, exp.query, ...glossaryQueries(`${context} ${searchText}`)].filter(Boolean))];
   if (post && !post.inAlgeria) queries.push(`${searchText} ${post.place}`);
-  const hits = searchChunks(queries, 12, { boostDomains: post?.domains ?? [], topics, excludeDomains, groups: exp.groups, conceptCount: exp.conceptCount, minCoverage: 0.4 });
-
   const corpus = corpusById();
+  const findHits = (groups: typeof exp.groups) =>
+    searchChunks(queries, 12, { boostDomains: post?.domains ?? [], topics, excludeDomains, groups, conceptCount: exp.conceptCount, minCoverage: 0.4 })
+      .filter((hit) => coversTopic(searchText, hit.title, corpus.get(hit.docId)?.text ?? hit.text));
+  let hits = findHits(exp.groups);
+  // A long question in another language may have extra words absent from the official page.
+  // Retry with the procedure concepts while keeping the same office restrictions and subject check.
+  if (!hits.length && exp.conceptCount > 0 && exp.conceptCount < exp.groups.length) {
+    hits = findHits(exp.groups.slice(0, exp.conceptCount));
+  }
+
   const pages: InstantPage[] = [];
   const quickPages: QuickPage[] = [];
   const seen = new Set<string>();
@@ -151,8 +159,6 @@ export function instantSearch(
     if (seen.has(h.docId)) continue;
     seen.add(h.docId);
     const rec = corpus.get(h.docId);
-    // Off-topic pages that only share a word like "renew" are left out (the question names a subject, they don't).
-    if (!coversTopic(searchText, h.title, rec?.text ?? h.text)) continue;
     if (rec) quickPages.push({ title: h.title, url: h.url, domain: h.domain.replace(/^www\./, ""), text: rec.text, office: officeHosts.has(h.domain.replace(/^www\./, "")) });
     pages.push({
       title: h.title,

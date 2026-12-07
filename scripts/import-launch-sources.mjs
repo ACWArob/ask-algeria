@@ -19,6 +19,12 @@ const records = [
     text: "Selon la présentation par le Cleiss des articles 26 à 34 de la convention franco-algérienne de sécurité sociale, chaque État paie les périodes d’assurance relevant de sa législation. Des périodes d’assurance accomplies dans l’autre État peuvent être retenues si nécessaire à la liquidation. La convention prévoit aussi l’exportation des pensions et applique les règles de liquidation des pensions personnelles aux pensions de survivants.",
   },
   {
+    id: "consulat-toulouse-life-certificate",
+    title: "Certificat de vie-protection — Consulat d’Algérie à Toulouse",
+    url: "https://consulat-toulouse-algerie.fr/etat-civil/certificat-vie-protection/", lang: "fr", topic: "civil_status",
+    text: "Le consulat d’Algérie à Toulouse exige la présence de l’intéressé pour le certificat de vie-protection. Le demandeur apporte sa carte d’immatriculation consulaire, ainsi que son livret de famille ou une copie intégrale de son acte de naissance.",
+  },
+  {
     id: "cgmontreal-birth-transcription",
     title: "Transcription de naissance — Consulat général d’Algérie à Montréal",
     url: "https://cgmontreal.mfa.gov.dz/fr/consular-services/civil-status-1/ranscription-of-civil-records", lang: "fr", topic: "civil_status",
