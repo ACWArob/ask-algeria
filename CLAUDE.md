@@ -54,6 +54,7 @@ lint + typecheck + affected tests pass, build passes, and you've said how you ve
 Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit secrets (ANTHROPIC_API_KEY, SITE_PASSWORD, Apify token).
 
 ## Lessons
+- 2026-12-06 — readGeo trusted x-nf-geo / cf-ipcountry on Vercel, where clients can send them (same bug class as clientIp) — any request header read for location, IP or identity must be the current platform's own.
 - 2026-12-06 — long travel and Darija questions returned empty search despite exact official pages — retry with service concepts when coverage rejects every candidate, preserving office and subject exclusions.
 - 2026-12-06 — the search eval passed while Nantes visa and office-specific queries missed — test saved location, connection headers, guide selection and forbidden sources.
 - 2026-12-06 — a fee from an uncited page passed the answer gate — check numbers, durations and subject against the citations attached to each sentence before caching.
