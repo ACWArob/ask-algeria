@@ -295,7 +295,9 @@ export function buildPacket(i: PacketInput): Packet {
         procedure: s.letterSubject[i.letterLang],
       }),
     ];
-    const ids = [v(d.nin) && fill(L.nin, { nin: iso(v(d.nin)) }), v(d.consularNo) && fill(L.consular, { number: iso(v(d.consularNo)) })].filter(Boolean);
+    // The consular registration number is for people abroad: in Algeria the field is hidden, so a number kept from an earlier choice stays out.
+    const consularNo = i.place === "algeria" ? "" : v(d.consularNo);
+    const ids = [v(d.nin) && fill(L.nin, { nin: iso(v(d.nin)) }), consularNo && fill(L.consular, { number: iso(consularNo) })].filter(Boolean);
     if (ids.length) paragraphs.push(ids.join(" "));
     paragraphs.push(L.enclosed);
     const contact = [v(d.phone), v(d.email)].filter(Boolean).map(iso).join(" · ");
@@ -316,7 +318,7 @@ export function buildPacket(i: PacketInput): Packet {
   const birth = isoToDate(v(d.birthDate));
   docs.push({
     ...ui, kind: "details", title: t.docs.details, intro: t.detailsIntro,
-    rows: DETAIL_FIELDS.map((f) => {
+    rows: DETAIL_FIELDS.filter((f) => !(f === "consularNo" && i.place === "algeria")).map((f) => {
       const alt = [i.formLabels.fr[f], i.formLabels.ar[f]].filter((x) => x && x !== t.fields[f]).join(" / ");
       const value = f === "birthDate" && birth ? `${i.formatDate(birth, i.uiLang)} (${v(d.birthDate)})` : v(d[f]);
       return { label: t.fields[f], alt, value };

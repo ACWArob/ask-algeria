@@ -75,6 +75,12 @@ const PRINT_CSS = `
   main { max-width: none !important; padding: 0 !important; }
   .packet-doc { border: 0 !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; background: #fff !important; }
   .packet-doc a { color: #000; text-decoration: none; }
+  .packet-doc li, .packet-doc tr { break-inside: avoid; page-break-inside: avoid; }
+  .packet-doc h2, .packet-doc h3 { break-after: avoid; page-break-after: avoid; }
+  .packet-doc li > label { padding-block: 0.4rem; }
+  .packet-doc table { font-size: 0.875rem; line-height: 1.35; }
+  .packet-doc > p:last-child { margin-top: 1rem; }
+  .packet-doc th, .packet-doc td { padding-block: 0.25rem; }
   @page { margin: 16mm; }
 }
 `;
@@ -371,7 +377,7 @@ export function PrepareClient({ dict, locale, procedures, letters, formLabels, i
 
 function DocView({ doc, packet, opensNew }: { doc: PacketDoc; packet: Packet; opensNew: string }) {
   return (
-    <article lang={doc.lang} dir={doc.dir} className="packet-doc rounded-3xl border border-line bg-surface p-5 sm:p-8" aria-labelledby={`doc-${doc.kind}`}>
+    <article lang={doc.lang} dir={doc.dir} className="packet-doc break-words rounded-3xl border border-line bg-surface p-5 sm:p-8" aria-labelledby={`doc-${doc.kind}`}>
       {doc.kind !== "letter" && (
         <p className="border-b border-line pb-2 text-xs text-muted">
           {packet.brand} · {packet.independent} · {packet.title}
@@ -504,7 +510,7 @@ function DocBody({ doc, opensNew }: { doc: PacketDoc; opensNew: string }) {
       return (
         <>
           <p className="text-muted">{doc.intro}</p>
-          <table className="mt-4 w-full border-collapse text-[0.9375rem]">
+          <table className="mt-4 w-full table-fixed border-collapse text-[0.9375rem]">
             <tbody>
               {doc.rows.map((r) => (
                 <tr key={r.label}>

@@ -16,7 +16,7 @@ export function safeUrl(u: string): string {
 
 const CSS = `
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:46rem;padding:2rem 1.25rem;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;color:#111;background:#fff}
+body{overflow-wrap:anywhere;margin:0 auto;max-width:46rem;padding:2rem 1.25rem;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;color:#111;background:#fff}
 [dir=rtl] body,body[dir=rtl]{line-height:1.85}
 .top{font-size:.8rem;color:#555;border-bottom:1px solid #ccc;padding-bottom:.5rem;margin-bottom:1.5rem}
 h1{font-size:1.5rem;margin:0 0 .25rem}
@@ -30,10 +30,10 @@ ul.check input{margin-top:.35rem;width:1rem;height:1rem;flex:none}
 .extras,.others{margin-top:1.5rem;border:1px dashed #888;border-radius:.4rem;padding:.25rem .9rem .6rem}
 .extras h2,.others h2{margin-top:.75rem}
 .extras .sub,.others .sub{font-size:.9rem}
-ol.src{padding-inline-start:1.4rem;font-size:.9rem}
+ol.src{padding-inline-start:2rem;font-size:.9rem}
 ol.src a,.links a{color:#0b5a32;word-break:break-word}
 .url{display:block;font-size:.8rem;color:#555;direction:ltr;text-align:start;word-break:break-all}
-table{width:100%;border-collapse:collapse}
+table{width:100%;table-layout:fixed;border-collapse:collapse}
 th,td{border:1px solid #bbb;padding:.5rem .6rem;text-align:start;vertical-align:top}
 th{width:40%;font-weight:600}
 th small{display:block;font-weight:400;color:#555}
@@ -46,7 +46,7 @@ td{min-height:2rem}
 .sig .line{display:inline-block;min-width:12rem;border-bottom:1px solid #333;height:3rem}
 .foot{margin-top:2rem;border-top:1px solid #ccc;padding-top:.5rem;font-size:.8rem;color:#555}
 @page{margin:16mm}
-@media print{body{padding:0;max-width:none}a{color:#000}}
+@media print{body{padding:0;max-width:none;font-size:15px;line-height:1.45}a{color:#000}li,tr{break-inside:avoid;page-break-inside:avoid}h1,h2{break-after:avoid;page-break-after:avoid}table{font-size:.875rem;line-height:1.35}th,td{padding:.25rem .6rem}.foot{margin-top:1rem}}
 `;
 
 export function docBody(doc: PacketDoc): string {

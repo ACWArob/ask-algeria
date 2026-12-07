@@ -3,19 +3,13 @@ import { formatDate } from "@/lib/dates";
 import { EXEMPTION_POINTS } from "@/lib/exemption";
 import { fmt, type Locale } from "@/lib/i18n";
 import { EXTRA } from "@/lib/i18n-extra";
+import { printOnlyCss } from "@/lib/print-card";
 import { sourceMeta } from "@/lib/source-meta";
 
 const ID = "exemption-card";
 
 // Print only this card when its button is used (the button sets data-print-only on <html>).
-const PRINT_CSS = `
-@media print {
-  html[data-print-only="${ID}"] body * { visibility: hidden !important; }
-  html[data-print-only="${ID}"] #${ID}, html[data-print-only="${ID}"] #${ID} * { visibility: visible !important; }
-  html[data-print-only="${ID}"] #${ID} { position: absolute; inset-inline: 0; top: 0; margin: 0 !important; border: 1px solid #000 !important; background: #fff !important; color: #000 !important; }
-  html[data-print-only="${ID}"] #${ID} a { color: #000 !important; }
-}
-`;
+const PRINT_CSS = printOnlyCss(ID);
 
 function safeDecode(u: string): string {
   try {
