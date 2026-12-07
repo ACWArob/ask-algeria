@@ -55,7 +55,8 @@ export interface InstantResult {
 
 /** Which guide answers which question topic (topics from lib/detect questionTopics). */
 const GUIDE_TOPICS: Record<string, string[]> = {
-  passport: ["passport", "cni"],
+  passport: ["passport"],
+  "identity-card": ["cni"],
   "birth-12s": ["birth_certificate"],
   "civil-status": ["civil_status"],
   "criminal-record": ["criminal_record"],
@@ -264,8 +265,9 @@ export function instantSearch(
     }
   }
 
+  const needsContactPlace = contactQuestion && !post && !mission;
   let askPlace: InstantResult["askPlace"];
-  if (!post && topics.some((t) => LOCATION_FIRST.includes(t))) {
+  if (needsContactPlace || !post && topics.some((t) => LOCATION_FIRST.includes(t))) {
     const c = country ? askCity(country, locale) : askCountry(locale);
     if (c) {
       const q = c.text.match(/\*\*(.+?)\*\*/)?.[1] ?? c.text;
@@ -274,7 +276,7 @@ export function instantSearch(
   }
 
   // No place at all yet: the guide's points would mix "living in Algeria" and "abroad". Show them once they pick.
-  if (askPlace && !country) quick = undefined;
+  if (needsContactPlace || askPlace && !country) quick = undefined;
 
   return {
     ...(quick ? { quick } : {}),
@@ -282,6 +284,6 @@ export function instantSearch(
     ...(askPlace ? { askPlace } : {}),
     ...(post ? { office: { place: localPlace(post, locale), name: officeName(post.post, locale), site: post.site, inAlgeria: Boolean(post.inAlgeria), fromConnection: !stated } } : {}),
     ...(mission ? { mission } : {}),
-    pages,
+    pages: needsContactPlace ? [] : pages,
   };
 }

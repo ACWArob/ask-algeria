@@ -1191,6 +1191,7 @@
     "source_url": "https://www.embassyalgeria.ca/visas",
     "checked": "2026-10-30",
     "status": "verified",
+    "alt_websites": ["https://cgmontreal.mfa.gov.dz/"],
     "extra_sources": [
       "https://www.consulatalgeriemontreal.com/v1.0/contact.php"
     ],

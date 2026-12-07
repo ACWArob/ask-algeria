@@ -1004,5 +1004,304 @@
   "q": "Comment obtenir une bourse de formation résidentielle à l'étranger ?",
   "lang": "fr",
   "want": "decret_presidentiel_nd_14-196"
+ },
+ {
+  "id": "S1",
+  "q": "renouveler le passeport biométrique de mes enfants, nous habitons à Lyon",
+  "lang": "fr",
+  "want": "cglyon\\.mfa\\.gov\\.dz/.+passport-renewal",
+  "where": {
+   "in": "abroad",
+   "country": "France",
+   "city": "Lyon"
+  },
+  "forbidUrl": "algeria-cgny|algerian-consulate\\.org\\.uk"
+ },
+ {
+  "id": "S2",
+  "q": "my baby was born in Montreal, how do I register the birth with the Algerian consulate",
+  "lang": "en",
+  "want": "civil.status|transcri|naissance",
+  "where": {
+   "in": "abroad",
+   "country": "Canada",
+   "city": "Montreal"
+  }
+ },
+ {
+  "id": "S3",
+  "q": "كيفاش نجدد الباسبور تاعي",
+  "lang": "dz",
+  "want": "passeport|جواز",
+  "where": {
+   "in": "dz",
+   "wilaya": "Alger"
+  },
+  "wantQuick": "passport"
+ },
+ {
+  "id": "S4",
+  "q": "autorisation paternelle pour que mon fils mineur voyage seul en Algérie",
+  "lang": "fr",
+  "want": "autorisation.*(?:paternelle|voyage)|travel",
+  "where": {
+   "in": "abroad",
+   "country": "France",
+   "city": "Paris"
+  }
+ },
+ {
+  "id": "S5",
+  "q": "bourse pour étudier à l'étranger étudiant algérien",
+  "lang": "fr",
+  "want": "mesrs\\.dz.*(?:14-196|DCEU)|bourse"
+ },
+ {
+  "id": "S6",
+  "q": "معادلة شهادة جامعية أجنبية في الجزائر",
+  "lang": "ar",
+  "want": "equivalen|معادل",
+  "where": {
+   "in": "dz",
+   "wilaya": "Alger"
+  }
+ },
+ {
+  "id": "S7",
+  "q": "I live in Manchester and need an Algerian criminal record extract",
+  "lang": "en",
+  "want": "(?:london|algerian-consulate\\.org\\.uk).*(?:judicial|criminal|casier)",
+  "where": {
+   "in": "abroad",
+   "country": "United Kingdom",
+   "city": "Manchester"
+  }
+ },
+ {
+  "id": "S8",
+  "q": "carte consulaire première immatriculation Marseille",
+  "lang": "fr",
+  "want": "immatriculation|consular.registration",
+  "where": {
+   "in": "abroad",
+   "country": "France",
+   "city": "Marseille"
+  }
+ },
+ {
+  "id": "S9",
+  "q": "I lost my passport while on holiday in Barcelona, what do I do",
+  "lang": "en",
+  "want": "laissez|loss|perte|مرور|استعجال"
+ },
+ {
+  "id": "S10",
+  "q": "kifach ndir sursis ta3 service national w ana fi fransa",
+  "lang": "dz",
+  "want": "service.national|الخدمة الوطنية|deferment|sursis",
+  "where": {
+   "in": "abroad",
+   "country": "France",
+   "city": "Paris"
+  }
+ },
+ {
+  "id": "S11",
+  "q": "كيف أعمل وكالة في دبي لأخي في الجزائر",
+  "lang": "ar",
+  "want": "procuration|توكيل|power.of.attorney|وكالة",
+  "where": {
+   "in": "abroad",
+   "country": "United Arab Emirates",
+   "city": "Dubai"
+  }
+ },
+ {
+  "id": "S12",
+  "q": "كيف أستخرج شهادة الميلاد 12خ وأنا في الجزائر العاصمة",
+  "lang": "ar",
+  "want": "12[Ssخ]|شهادة.*ميلاد",
+  "where": {
+   "in": "dz",
+   "wilaya": "Alger"
+  }
+ },
+ {
+  "id": "S13",
+  "q": "mon père est décédé à Paris, comment rapatrier le corps en Algérie",
+  "lang": "fr",
+  "want": "consulat-paris-algerie\\.fr/autorisation-transfert-corps",
+  "where": {
+   "in": "abroad",
+   "country": "France",
+   "city": "Paris"
+  }
+ },
+ {
+  "id": "S14",
+  "q": "transcrire mon mariage célébré en France à l'état civil algérien",
+  "lang": "fr",
+  "want": "consulat-nantes-algerie\\.fr.*(?:mariage|civil|transcri)",
+  "where": {
+   "in": "abroad",
+   "country": "France",
+   "city": "Nantes"
+  },
+  "wantOffice": "Nantes"
+ },
+ {
+  "id": "S15",
+  "q": "do British citizens need a visa to visit Algeria",
+  "lang": "en",
+  "want": "(?:cglondon|algerian-consulate\\.org\\.uk).*visa"
+ },
+ {
+  "id": "S16",
+  "q": "كيف أسجل في قرعة الحج",
+  "lang": "ar",
+  "want": "onpo\\.dz|/communique-2/",
+  "where": {
+   "in": "dz",
+   "wilaya": "Alger"
+  }
+ },
+ {
+  "id": "S17",
+  "q": "certificat de vie pour ma retraite algérienne, j'habite à Toulouse",
+  "lang": "fr",
+  "want": "certificat.de.vie|life.certificate",
+  "where": {
+   "in": "abroad",
+   "country": "France",
+   "city": "Toulouse"
+  }
+ },
+ {
+  "id": "S18",
+  "q": "retour définitif en Algérie avec ma voiture, certificat de changement de résidence",
+  "lang": "fr",
+  "want": "changement.de.résidence|F2025088\\.pdf|change.of.residence",
+  "where": {
+   "in": "abroad",
+   "country": "France",
+   "city": "Lille"
+  }
+ },
+ {
+  "id": "S19",
+  "q": "combien d'euros allocation touristique voyage à l'étranger",
+  "lang": "fr",
+  "want": "bank-of-algeria\\.dz.*(?:voyage|change)|allocation.*tourist|droit.de.change",
+  "where": {
+   "in": "dz",
+   "wilaya": "Oran"
+  }
+ },
+ {
+  "id": "S20",
+  "q": "عدل 3 كيفاش نخلص الشطر الأول",
+  "lang": "dz",
+  "want": "F2024043\\.pdf",
+  "where": {
+   "in": "dz",
+   "wilaya": "Oran"
+  },
+  "wantQuick": "aadl"
+ },
+ {
+  "id": "S21",
+  "q": "kifach nsajel f minha ta3 lbatala",
+  "lang": "dz",
+  "want": "minha\\.anem\\.dz|F2026006\\.pdf|allocation.chômage",
+  "where": {
+   "in": "dz",
+   "wilaya": "Setif"
+  }
+ },
+ {
+  "id": "S22",
+  "q": "how do I register as an auto-entrepreneur freelancer in Algeria",
+  "lang": "en",
+  "want": "anae\\.dz|auto.entrepreneur",
+  "where": {
+   "in": "dz",
+   "wilaya": "Alger"
+  }
+ },
+ {
+  "id": "S23",
+  "q": "I moved to Canada, how do I get a certificate to exchange my Algerian driving licence",
+  "lang": "en",
+  "want": "capacit|capacity",
+  "where": {
+   "in": "abroad",
+   "country": "Canada",
+   "city": "Ottawa"
+  }
+ },
+ {
+  "id": "S24",
+  "q": "my grandfather was Algerian, can I get Algerian citizenship",
+  "lang": "en",
+  "want": "nationalit|citizenship",
+  "where": {
+   "in": "abroad",
+   "country": "United States",
+   "city": "New York"
+  }
+ },
+ {
+  "id": "S25",
+  "q": "kifach ndir carte d'identité biométrique",
+  "lang": "dz",
+  "want": "carte.nationale.d.identit|بطاقة التعريف|cnibe",
+  "where": {
+   "in": "dz",
+   "wilaya": "Constantine"
+  },
+  "wantQuick": "identity-card"
+ },
+ {
+  "id": "fr-09",
+  "q": "Je suis français et je veux visiter Alger. Quels documents faut-il pour un visa touristique à Nantes, et quel est le délai ?",
+  "lang": "fr",
+  "want": "consulat-nantes-algerie\\.fr/visas/visa-touristique",
+  "wantOffice": "Nantes",
+  "geo": {
+   "country": "US",
+   "region": "CO",
+   "city": "Boulder"
+  }
+ },
+ {
+  "id": "en-08",
+  "q": "My mother lives in Algiers and wants to visit me in California. Can the Algerian consulate in San Francisco issue her a US visa?",
+  "lang": "en",
+  "want": "cgsanfrancisco.*visa",
+  "wantOffice": "San Francisco",
+  "forbidUrl": "wilaya-",
+  "geo": {
+   "country": "US",
+   "region": "CO",
+   "city": "Boulder"
+  }
+ },
+ {
+  "id": "ar-11",
+  "q": "ما هي مدة الخدمة الوطنية ومن يجب عليه أداؤها؟",
+  "lang": "ar",
+  "want": "الخدمة الوطنية|service.national|national.service",
+  "wantQuick": "national-service",
+  "where": {
+   "in": "dz",
+   "wilaya": "Alger"
+  }
+ },
+ {
+  "id": "dz-11",
+  "q": "واش القنصلية محلولة نهار الجمعة؟ و واش يسدّو في العيد؟",
+  "lang": "dz",
+  "askPlace": true,
+  "forbidUrl": "."
  }
 ]

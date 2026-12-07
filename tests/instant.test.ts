@@ -11,13 +11,20 @@ describe("instant search (no AI)", () => {
     expect(s.length).toBeLessThan(260);
   });
 
+  it("recognizes Darija possessives and attached articles as the same service terms", async () => {
+    const { expandQuery } = await import("@/lib/synonyms");
+    for (const [text, topic] of [["كيفاش نجدد باسبوري", "passport"], ["بغيت نبدل بجوازها", "passport"], ["نخلص لبوسطة", "post"], ["وجوازي", "passport"]] as const) {
+      expect(expandQuery(text).concepts, text).toContain(topic);
+    }
+  });
+
   it("common misspellings still reach the right guide", () => {
     const cases: [string, string][] = [
       ["pasport renual", "passport"],
       ["passprt renewal", "passport"],
       ["renew pasport", "passport"],
       ["acte de naissence", "birth-12s"],
-      ["wach lazem bach ndir carte nationale", "passport"],
+      ["wach lazem bach ndir carte nationale", "identity-card"],
     ];
     for (const [q, slug] of cases) expect(instantSearch(q, "en").guides.map((g) => g.slug), q).toContain(slug);
   });
@@ -75,6 +82,12 @@ describe("instant search (no AI)", () => {
     const result = instantSearch("Comment renouveler mon passeport biométrique ?", "fr", undefined, "", lyon);
     expect(result.pages[0]?.url).toBe("https://cglyon.mfa.gov.dz/fr/consular-services/passport-renewal");
     expect(result.quick?.sources[0]?.domain).toBe("cglyon.mfa.gov.dz");
+  });
+
+  it("finds Montreal’s birth-transcription procedure after a baby is born there", () => {
+    const montreal = { in: "abroad" as const, country: "Canada", city: "Montreal" };
+    const result = instantSearch("my baby was born in Montreal, how do I register the birth with the Algerian consulate", "en", undefined, "", montreal);
+    expect(result.pages.slice(0, 3).map((page) => page.url)).toContain("https://cgmontreal.mfa.gov.dz/fr/consular-services/civil-status-1/ranscription-of-civil-records");
   });
 
   it("answers Montreal consular registration in Arabic and Darija without criminal-record advice", () => {
@@ -166,6 +179,37 @@ describe("instant search (no AI)", () => {
     expect(r.office?.inAlgeria).toBe(false);
     expect(r.pages.length).toBeGreaterThan(0);
     expect(r.pages.some((p) => p.domain.startsWith("wilaya"))).toBe(false);
+  });
+
+  it("asks where the consulate is before showing its hours", () => {
+    const result = instantSearch("واش القنصلية محلولة نهار الجمعة؟ وواش يسدّو في العيد؟", "dz");
+    expect(result.askPlace?.chips).toContain("فرانسا");
+    expect(result.pages).toEqual([]);
+    expect(result.quick).toBeUndefined();
+  });
+
+  it("finds Nantes’s tourist visa checklist when the trip is to Algiers", () => {
+    const question = "Je suis français et je veux visiter Alger. Quels documents faut-il pour un visa touristique à Nantes, et quel est le délai ?";
+    const result = instantSearch(question, "fr");
+    expect(result.pages.slice(0, 3).map((page) => page.url)).toContain("https://consulat-nantes-algerie.fr/visas/visa-touristique/");
+  });
+
+  it("routes a Dubai power-of-attorney question to the Dubai consulate", () => {
+    const result = instantSearch("كيف أعمل وكالة في دبي لأخي في الجزائر", "ar");
+    expect(result.office?.site).toContain("cgdubai.mfa.gov.dz");
+    expect(result.pages.slice(0, 3).map((page) => page.domain)).toContain("cgdubai.mfa.gov.dz");
+  });
+
+  it("finds the Arabic Defence Ministry overview for the national service age and duration", () => {
+    const result = instantSearch("ما هي مدة الخدمة الوطنية ومن يجب عليه أداؤها؟", "ar", undefined, "", { in: "dz", wilaya: "Alger" });
+    expect(result.pages.slice(0, 3).map((page) => page.url)).toContain("https://www.mdn.dz/site_principal/sommaire/service/presentation_ar.php");
+  });
+
+  it("uses the identity card procedure for a CNIBE question", () => {
+    const result = instantSearch("kifach ndir carte d'identité biométrique", "dz", undefined, "", { in: "dz", wilaya: "Constantine" });
+    expect(result.quick?.slug).toBe("identity-card");
+    expect(result.quick?.sources[0]?.url).toContain("carte-nationale-didentite");
+    expect(result.quick?.fee).toBeUndefined();
   });
 
   it("answers contact questions with the mission's details", () => {

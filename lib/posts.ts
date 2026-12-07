@@ -138,8 +138,8 @@ const PLACES: [string[], string, Office][] = [
   [["saint-étienne", "saint-etienne", "st-etienne", "st etienne"], "Saint-Étienne", fr("saint-etienne", "Consulate of Algeria in Saint-Étienne")],
   [["nantes"], "Nantes", fr("nantes", "Consulate of Algeria in Nantes")],
   // Canada
-  [["montreal", "montréal", "مونتريال", "quebec", "québec"], "Montreal", { post: "Consulate General of Algeria in Montreal", site: "http://consulatalgeriemontreal.com", domains: ["consulatalgeriemontreal.com"] }],
-  [["sherbrooke", "laval", "longueuil", "trois-rivières", "trois-rivieres", "halifax", "nova scotia", "nouvelle-écosse", "new brunswick", "nouveau-brunswick", "moncton", "newfoundland", "terre-neuve", "prince edward island", "île-du-prince-édouard"], "Eastern Canada", { post: "Consulate General of Algeria in Montreal", site: "http://consulatalgeriemontreal.com", domains: ["consulatalgeriemontreal.com"] }],
+  [["montreal", "montréal", "مونتريال", "quebec", "québec"], "Montreal", { post: "Consulate General of Algeria in Montreal", site: "http://consulatalgeriemontreal.com", domains: ["consulatalgeriemontreal.com", "cgmontreal.mfa.gov.dz"] }],
+  [["sherbrooke", "laval", "longueuil", "trois-rivières", "trois-rivieres", "halifax", "nova scotia", "nouvelle-écosse", "new brunswick", "nouveau-brunswick", "moncton", "newfoundland", "terre-neuve", "prince edward island", "île-du-prince-édouard"], "Eastern Canada", { post: "Consulate General of Algeria in Montreal", site: "http://consulatalgeriemontreal.com", domains: ["consulatalgeriemontreal.com", "cgmontreal.mfa.gov.dz"] }],
   // Ottawa's consular section covers Ontario, the West, the territories and Gatineau (embassyalgeria.ca/consulat).
   [["toronto", "تورونتو", "تورنتو", "ontario", "أونتاريو", "اونتاريو", "mississauga", "hamilton", "brampton", "kitchener", "waterloo", "gatineau", "outaouais", "vancouver", "فانكوفر", "british columbia", "colombie-britannique", "calgary", "كالغاري", "edmonton", "إدمونتون", "alberta", "ألبرتا", "winnipeg", "manitoba", "saskatchewan", "regina", "saskatoon", "yukon", "victoria bc"], "Ontario / Western Canada", { post: "Embassy of Algeria in Ottawa (consular section)", site: "https://www.embassyalgeria.ca", domains: ["embassyalgeria.ca"] }],
   [["ottawa", "أوتاوا"], "Ottawa", { post: "Embassy of Algeria in Ottawa (consular section)", site: "https://www.embassyalgeria.ca", domains: ["embassyalgeria.ca"] }],
@@ -154,7 +154,8 @@ const PLACES: [string[], string, Office][] = [
   [["madrid", "مدريد", "spain", "espagne", "españa", "إسبانيا", "اسبانيا", "سبانيا", "sbanya", "spania"], "Spain", mfa("embmadrid", "Embassy of Algeria in Madrid")],
   [["riyadh", "riyad", "الرياض", "saudi", "السعودية"], "Saudi Arabia", mfa("embriyadh", "Embassy of Algeria in Riyadh")],
   [["jeddah", "djeddah", "جدة"], "Jeddah", mfa("cgjeddah", "Consulate General of Algeria in Jeddah")],
-  [["abu dhabi", "dubai", "uae", "emirates", "أبوظبي", "دبي", "الإمارات"], "United Arab Emirates", mfa("embabudhabi", "Embassy of Algeria in Abu Dhabi")],
+  [["dubai", "dubaï", "دبي"], "Dubai", mfa("cgdubai", "Consulate General of Algeria in Dubai")],
+  [["abu dhabi", "uae", "emirates", "أبوظبي", "الإمارات"], "United Arab Emirates", mfa("embabudhabi", "Embassy of Algeria in Abu Dhabi")],
   [["doha", "qatar", "قطر", "الدوحة"], "Qatar", mfa("embdoha", "Embassy of Algeria in Doha")],
   // Inside Algeria
   // All 69 wilayas (58 + 11 created by the Nov 2025 territorial law); portal domain where an official one is known.

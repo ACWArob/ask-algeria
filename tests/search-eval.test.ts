@@ -4,22 +4,57 @@ import { readFileSync } from "node:fs";
 vi.mock("server-only", () => ({}));
 const { instantSearch } = await import("@/lib/instant");
 
-/**
- * Free-search quality gate: qa/search-eval.json holds real-style questions (en/fr/ar/Darija/Arabizi, typos,
- * cross-language) with a regex the title/URL of a relevant page must match. A good page must be in the top 3.
- * When you add synonyms or data, keep this at or above the bar; add the query that failed in real use.
- */
+type EvalCase = {
+  id?: string;
+  q: string;
+  lang: "en" | "fr" | "ar" | "dz";
+  want?: string;
+  where?: Parameters<typeof instantSearch>[4];
+  geo?: { country: string; region?: string; city?: string };
+  forbidUrl?: string;
+  wantQuick?: string;
+  wantOffice?: string;
+  askPlace?: boolean;
+};
+
+/** Measure top-three retrieval and check specific wrong-office, guide, and clarification regressions. */
 it("finds a relevant official page in the top 3 for at least 95% of the eval questions", () => {
-  const cases = JSON.parse(readFileSync("qa/search-eval.json", "utf8")) as { q: string; lang: "en" | "fr" | "ar" | "dz"; want: string }[];
+  const cases = JSON.parse(readFileSync("qa/search-eval.json", "utf8")) as EvalCase[];
   const misses: string[] = [];
+  const behaviorFailures: string[] = [];
   const t0 = Date.now();
+  let ranked = 0;
+  let reciprocalRank = 0;
   for (const c of cases) {
-    const re = new RegExp(c.want, "i");
-    const top = instantSearch(c.q, c.lang).pages.slice(0, 3);
-    if (!top.some((p) => re.test(`${p.title} ${p.url}`))) misses.push(`${c.q} -> ${top.map((p) => p.title.slice(0, 40)).join(" | ") || "(none)"}`);
+    const headers = new Headers();
+    if (c.geo) {
+      headers.set("x-vercel-ip-country", c.geo.country);
+      if (c.geo.region) headers.set("x-vercel-ip-country-region", c.geo.region);
+      if (c.geo.city) headers.set("x-vercel-ip-city", encodeURIComponent(c.geo.city));
+    }
+    const result = instantSearch(c.q, c.lang, headers, "", c.where);
+    const label = c.id ?? c.q;
+    const top = result.pages.slice(0, 3);
+    if (c.want) {
+      ranked++;
+      const pattern = new RegExp(c.want, "i");
+      const rank = top.findIndex((page) => pattern.test(`${page.title} ${page.url}`));
+      if (rank === -1) misses.push(`${label} -> ${top.map((page) => page.title.slice(0, 40)).join(" | ") || "(none)"}`);
+      else reciprocalRank += 1 / (rank + 1);
+    }
+    if (c.forbidUrl) {
+      const forbidden = new RegExp(c.forbidUrl, "i");
+      const pages = [...result.pages, ...(result.quick?.sources ?? [])];
+      const found = pages.find((page) => forbidden.test(page.url));
+      if (found) behaviorFailures.push(`${label}: unexpected ${found.url}`);
+    }
+    if (c.wantQuick && result.quick?.slug !== c.wantQuick) behaviorFailures.push(`${label}: expected quick guide ${c.wantQuick}`);
+    if (c.wantOffice && !result.office?.name.includes(c.wantOffice)) behaviorFailures.push(`${label}: expected office ${c.wantOffice}`);
+    if (c.askPlace && !result.askPlace) behaviorFailures.push(`${label}: expected a place question`);
   }
-  const rate = 1 - misses.length / cases.length;
-  console.log(`search eval: ${cases.length - misses.length}/${cases.length} in top 3, ${Math.round((Date.now() - t0) / cases.length)} ms/query`);
+  const rate = 1 - misses.length / ranked;
+  console.log(`search eval: ${ranked - misses.length}/${ranked} in top 3, MRR@3 ${(reciprocalRank / ranked).toFixed(3)}, ${Math.round((Date.now() - t0) / cases.length)} ms/query`);
   if (process.env.SEARCH_EVAL_VERBOSE === "1") for (const miss of misses) console.log(miss);
+  expect(behaviorFailures).toEqual([]);
   expect(rate, misses.join("\n")).toBeGreaterThanOrEqual(0.95);
 }, 60_000);

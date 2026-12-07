@@ -33,6 +33,7 @@ export const CONCEPTS: Record<string, string[]> = {
   legalization: ["legalization", "legalisation", "légalisation", "apostille", "authentication", "certification conforme", "copie conforme", "تصديق", "مصادقة", "مطابقة للأصل", "legalize", "legalise", "légaliser", "legaliser", "تصديق الوثائق", "نصدق", "nsadda9"],
   national_service: ["national service", "military service", "service national", "service militaire", "الخدمة الوطنية", "الخدمة العسكرية", "سرفيس", "sarvis", "recensement", "régularisation militaire"],
   visa: ["visa", "تأشيرة", "فيزا", "entry visa", "visa d'entrée"],
+  tourist_visa: ["tourist visa", "visa touristique", "تأشيرة سياحية", "فيزا سياحية"],
   residence_permit: ["residence permit", "carte de séjour", "titre de séjour", "séjour", "بطاقة الإقامة", "permis de séjour"],
   licence_capacity: ["certificat de capacité", "certificat de capacite", "certificate of capacity", "capacity certificate", "exchange my driving licence", "exchange my algerian driving licence", "exchange my driving license", "exchange my algerian driving license", "exchange driving licence", "driving licence exchange", "licence exchange", "échange de permis", "échange du permis", "شهادة الكفاءة", "شهادة القدرة", "استبدال رخصة السياقة", "تبديل رخصة السياقة"],
   driving: ["driving licence", "driving license", "driver's license", "permis de conduire", "رخصة السياقة", "permis", "lpermis"],
@@ -40,6 +41,7 @@ export const CONCEPTS: Record<string, string[]> = {
   customs: ["customs", "douane", "douanes", "dédouanement", "import", "importation", "الجمارك", "جمارك", "ديوانة", "duties", "droits de douane"],
   currency_declaration: ["currency declaration", "declare cash", "declare currency", "déclaration de devises", "déclarer des devises", "التصريح بالعملة", "التصريح بالعملات"],
   housing: ["aadl", "عدل", "logement", "housing", "سكن", "lpp", "lpl", "social housing", "logement social", "location-vente"],
+  first_payment: ["first installment", "first instalment", "first payment", "première tranche", "premier versement", "الشطر الأول", "أول دفعة", "الدفعة الأولى"],
   unemployment: ["unemployment", "unemployment benefit", "unemployment allowance", "allocation chômage", "allocation chomage", "chômage", "chomage", "منحة البطالة", "بطالة", "minha", "chômeur"],
   employment: ["job", "jobs", "emploi", "employment", "travail", "anem", "demandeur d'emploi", "job seeker", "تشغيل", "khedma", "recrutement", "recruitment"],
   social_security: ["cnas", "casnos", "sécurité sociale", "social security", "assurance sociale", "الضمان الاجتماعي", "ضمان", "كناس", "affiliation", "attestation d'affiliation", "el hanaa", "الهناء"],
@@ -55,7 +57,7 @@ export const CONCEPTS: Record<string, string[]> = {
   bem: ["bem", "brevet", "شهادة التعليم المتوسط", "بيام"],
   university: ["university", "université", "universite", "الجامعة", "جامعة", "progres", "étudiant", "student", "inscription universitaire", "préinscription", "orientation", "طالب"],
   student_housing: ["onou", "webonou", "résidence universitaire", "cité universitaire", "student residence", "student housing", "hébergement universitaire", "الإقامة الجامعية", "الإيواء الجامعي", "bourse et hébergement"],
-  scholarship: ["scholarship", "scholarships", "bourse", "bourses", "boursier", "boursiers", "bourse d'études", "منحة دراسية", "منح دراسية", "منحة للدراسة", "الدراسة في الخارج", "études à l'étranger", "étudier à l'étranger", "study abroad", "nakra f l'étranger", "nakra barra"],
+  scholarship: ["scholarship", "scholarships", "bourse", "bourses", "boursier", "boursiers", "bourse d'études", "منحة دراسية", "منح دراسية", "منحة للدراسة", "الدراسة في الخارج", "études à l'étranger", "étudier à l'étranger", "study abroad", "formation résidentielle à l'étranger", "nakra f l'étranger", "nakra barra"],
   equivalence: ["equivalence", "équivalence", "معادلة", "معادلة الشهادة", "diploma recognition", "reconnaissance de diplôme"],
   electricity_gas: ["sonelgaz", "électricité", "electricite", "electricity", "gaz", "gas", "كهرباء", "سونلغاز", "facture d'électricité"],
   water: ["water", "eau", "ade", "ماء", "facture d'eau", "seaal"],
@@ -78,7 +80,7 @@ export const CONCEPTS: Record<string, string[]> = {
 
 /** Question words that say nothing about the topic: never required on a page. */
 const FILLER = new Set(
-  "père pere mère mere frère frere soeur sœur father mother brother sister dad mom mum أبي ابي أمي امي والدي والدتي moved move moving live lives living habite habiter j'habite réside resident algérienne algeriennes algériens ساكن ساكنة نسكن أسكن اسكن راني apply applying get getting need needed want obtain request please help does there about which where when who what online obtenir faire avoir demande demander quoi quel quelle quels aide info information algeria algerian algérie algerie algérien الجزائر dz نحب حاب بغيت لازم باش ندير نخرج نجيب واش كيفاش wach kifach kifech bach lazem ndir nheb nkhrej"
+  "père pere mère mere frère frere soeur sœur father mother brother sister dad mom mum أبي ابي أمي امي والدي والدتي was born moved move moving live lives living habite habiter j'habite réside resident algérienne algeriennes algériens ساكن ساكنة نسكن أسكن اسكن راني apply applying get getting need needed want obtain request please help does there about which where when who what online obtenir faire avoir suis veux faut demande demander quoi quel quelle quels aide info information algeria algerian algérie algerie algérien الجزائر dz نحب حاب بغيت لازم باش ندير نخرج نجيب واش كيفاش wach kifach kifech bach lazem ndir nheb nkhrej"
     .split(" ")
     .map((w) => normalizeTerm(w))
     .filter((w): w is string => Boolean(w)),

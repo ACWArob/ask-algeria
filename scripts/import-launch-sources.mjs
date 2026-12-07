@@ -19,6 +19,18 @@ const records = [
     text: "Selon la présentation par le Cleiss des articles 26 à 34 de la convention franco-algérienne de sécurité sociale, chaque État paie les périodes d’assurance relevant de sa législation. Des périodes d’assurance accomplies dans l’autre État peuvent être retenues si nécessaire à la liquidation. La convention prévoit aussi l’exportation des pensions et applique les règles de liquidation des pensions personnelles aux pensions de survivants.",
   },
   {
+    id: "cgmontreal-birth-transcription",
+    title: "Transcription de naissance — Consulat général d’Algérie à Montréal",
+    url: "https://cgmontreal.mfa.gov.dz/fr/consular-services/civil-status-1/ranscription-of-civil-records", lang: "fr", topic: "civil_status",
+    text: "Le service d’état civil du consulat de Montréal transcrit les actes de naissance établis dans sa circonscription. Pour une naissance, le consulat demande le formulaire, les actes 12S ou passeports biométriques des parents, le livret de famille s’il y a lieu, ainsi que l’original et une copie de l’acte de naissance intégral délivré par l’autorité locale. Un simple certificat de naissance ne remplace pas la copie intégrale.",
+  },
+  {
+    id: "cgdubai-power-of-attorney",
+    title: "Power of attorney (procuration) — Consulate General of Algeria in Dubai",
+    url: "https://cgdubai.mfa.gov.dz/consular-services/others-services", lang: "en", topic: "legalization",
+    text: "The Algerian consulate’s services page explains how Algerian citizens in its district can grant power of attorney to a person in Algeria. The applicant attends in person with the completed form and signs it before the consular officer.",
+  },
+  {
     id: "consulat-paris-rapatriement-deces",
     title: "Décès et rapatriement : autorisation de transfert de corps du consulat d’Algérie à Paris",
     url: "https://consulat-paris-algerie.fr/autorisation-transfert-corps/", lang: "fr", topic: "civil_status",
@@ -71,6 +83,12 @@ const records = [
     title: "Douanes : bagages et effets personnels des voyageurs",
     url: "https://www.douane.gov.dz/IMG/pdf/depliant_se_2024_infos_fr.pdf#page=2", lang: "fr", topic: "tax",
     text: "La brochure 2024 des douanes distingue les effets à usage personnel ou familial des marchandises commerciales. Elle décrit les franchises à l’entrée pour plusieurs catégories de bagages et l’admission temporaire d’effets personnels pour les visiteurs non résidents, sur demande et avec engagement de réexportation.",
+  },
+  {
+    id: "mdn-national-service-overview-ar",
+    title: "مدة الخدمة الوطنية والسن القانوني — وزارة الدفاع الوطني",
+    url: "https://www.mdn.dz/site_principal/sommaire/service/presentation_ar.php", lang: "ar", topic: "national_service",
+    text: "توضح وزارة الدفاع الوطني أن أداء الخدمة الوطنية واجب على المواطنين الجزائريين عند بلوغ 19 سنة كاملة، وأن مدة أداء الخدمة الوطنية 12 شهراً.",
   },
   {
     id: "mdn-gendarmerie-urgence-1055",

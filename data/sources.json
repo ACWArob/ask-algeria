@@ -4532,5 +4532,39 @@
     "priority": 2,
     "reachable": true,
     "evidence": "Official French liaison body publishes the bilateral agreement."
+  },
+  {
+    "name_en": "Consulate General of Algeria in Montreal",
+    "name_fr": "Consulat général d’Algérie à Montréal",
+    "name_ar": "القنصلية العامة للجزائر في مونتريال",
+    "domain": "cgmontreal.mfa.gov.dz",
+    "url": "https://cgmontreal.mfa.gov.dz/",
+    "category": "diaspora",
+    "languages": [
+      "ar",
+      "fr",
+      "en"
+    ],
+    "languages_verified": false,
+    "description": "Civil-status transcription and consular services",
+    "priority": 2,
+    "evidence": "Official Ministry of Foreign Affairs consulate site."
+  },
+  {
+    "name_en": "Consulate General of Algeria in Dubai",
+    "name_fr": "Consulat général d’Algérie à Dubaï",
+    "name_ar": "القنصلية العامة للجزائر في دبي",
+    "domain": "cgdubai.mfa.gov.dz",
+    "url": "https://cgdubai.mfa.gov.dz/",
+    "category": "diaspora",
+    "languages": [
+      "ar",
+      "fr",
+      "en"
+    ],
+    "languages_verified": false,
+    "description": "Consular procedures and appointment information",
+    "priority": 2,
+    "evidence": "Official Ministry of Foreign Affairs consulate site."
   }
 ]
