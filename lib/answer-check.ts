@@ -9,6 +9,8 @@
  */
 import type { Locale } from "@/lib/i18n";
 import { isOfficialUrl } from "@/lib/official-hosts";
+import { scrubMeta } from "@/lib/scrub";
+import { expandQuery } from "@/lib/synonyms";
 
 export interface CheckSource {
   n: number;
@@ -90,6 +92,53 @@ const OFFICE_RE = [
 ];
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
+const CITATION_RE = /\[(\d{1,2})\]/g;
+const DURATION_RE = /(\d+)\s*(?:[–-]\s*(\d+)\s*)?(?:(?<workdays>working days?|business days?|jours? ouvrables?|أيام عمل)|(?<days>days?|jours?|يوما?|أيام|ايام|نهار)|(?<weeks>weeks?|semaines?|أسبوع|اسبوع|أسابيع|اسابيع|جمعة|جمعات)|(?<months>months?|mois|شهر|أشهر|اشهر|شهور)|(?<years>years?|ans?|ann[ée]es?|سنة|سنوات|سنين))(?!(?:\p{L}|\p{M}))/giu;
+function durations(value: string) {
+  const plain = westernDigits(value).replace(/[\u064B-\u065F]/g, "");
+  return [...plain.matchAll(DURATION_RE)].flatMap((match) => {
+    const unit = Object.keys(match.groups ?? {}).find((key) => match.groups?.[key]);
+    return [match[1], match[2]].filter(Boolean).map((number) => ({ number, key: `${number}:${unit}` }));
+  });
+}
+
+function unsupportedDurations(claim: string, reference: string) {
+  const known = new Set(durations(reference).map((duration) => duration.key));
+  return durations(claim).filter((duration) => !known.has(duration.key)).map((duration) => duration.number);
+}
+
+const sourceText = (source: CheckSource) => `${source.title ?? ""}\n${source.excerpts.join("\n")}`;
+const qualifiers = new Set(["renewal", "fees", "documents", "lost", "appointment", "contact", "minors", "abroad", "foreigner", "internet"]);
+const subjects = (value: string) => expandQuery(value).concepts.filter((concept) => !qualifiers.has(concept));
+
+function citationProblems(body: string, sources: CheckSource[], question: string): string[] {
+  const byNumber = new Map(sources.map((source) => [source.n, sourceText(source)]));
+  const topics = new Map<number, string[]>();
+  const problems = new Set<string>();
+  // Attach a citation that follows punctuation to the preceding sentence. Line breaks allow separate list items.
+  const sentences = body.replace(URL_RE, " ").replace(/([.!?؟])\s*((?:\[\d{1,2}\][ \t]*)+)/g, " $2$1 ")
+    .split(/\n+|(?<=[.!?؟])\s+/u);
+  for (const sentence of sentences) {
+    const ids = [...new Set([...sentence.matchAll(CITATION_RE)].map((m) => Number(m[1])))];
+    if (!ids.length || ids.some((id) => !byNumber.has(id))) continue;
+    const claim = sentence.replace(CITATION_RE, " ");
+    const reference = [question, ...ids.map((id) => byNumber.get(id))].join("\n");
+    const numbers = refNumbers(reference);
+    const missing = numberTokens(claim).filter((n) => !numbers.has(n));
+    if (missing.length) problems.add(`citation_number:${[...new Set(missing)].slice(0, 3).join(",")}`);
+    const missingDurations = unsupportedDurations(claim, reference);
+    if (missingDurations.length) problems.add(`citation_duration:${[...new Set(missingDurations)].slice(0, 3).join(",")}`);
+    const claimTopics = subjects(claim);
+    if (!claimTopics.length) continue;
+    for (const id of ids) {
+      const citationTopics = topics.get(id) ?? subjects(byNumber.get(id)!);
+      topics.set(id, citationTopics);
+      if (citationTopics.length && !claimTopics.some((topic) => citationTopics.includes(topic))) problems.add(`citation_topic:${id}`);
+    }
+  }
+  return [...problems];
+}
+
 export interface AnswerCheckInput {
   text: string;
   lang: Locale;
@@ -106,12 +155,14 @@ export function checkAnswer({ text, lang, sources, question = "", extraContext =
 
   const lp = languageProblem(body, lang);
   if (lp) reasons.push(lp);
+  if (scrubMeta(body) !== body) reasons.push("meta_text");
 
   // Citations: only [n] for the given pages, and at least one when pages were given.
   const cited = [...body.matchAll(/\[(\d{1,2})\]/g)].map((m) => Number(m[1]));
   const valid = new Set(sources.map((s) => s.n));
   if (cited.some((n) => !valid.has(n))) reasons.push("bad_citation");
   if (sources.length > 0 && !cited.length) reasons.push("no_citation");
+  if (cited.length) reasons.push(...citationProblems(body, sources, question));
 
   // Numbers must come from the pages (fees, dates, deadlines, phone numbers, ages, durations).
   const ref = `${sources.map((s) => `${s.title ?? ""}\n${s.excerpts.join("\n")}\n${s.url}`).join("\n")}\n${question}\n${extraContext}`;
@@ -120,11 +171,8 @@ export function checkAnswer({ text, lang, sources, question = "", extraContext =
   const unknownNumbers = numberTokens(withoutCitations).filter((d) => !refAll.has(d));
   if (unknownNumbers.length) reasons.push(`ungrounded_number:${[...new Set(unknownNumbers)].slice(0, 3).join(",")}`);
   // Short durations ("2–4 weeks", "3 jours", "5 أيام") are single digits but just as much a fact as a fee.
-  const DUR = /(\d+)\s*(?:[–-]\s*(\d+)\s*)?(?:days?|weeks?|months?|years?|working days|jours?|semaines?|mois|ans?|ann[ée]es?|يوما?|أيام|ايام|أسبوع|اسبوع|أسابيع|اسابيع|شهر|أشهر|اشهر|شهور|سنة|سنوات|سنين|نهار|جمعة|جمعات)(?![\p{L}])/giu;
-  // A duration must match a duration on the pages (same number next to a time unit), not just any digit there.
-  const durNums = (t: string) => [...westernDigits(t).matchAll(DUR)].flatMap((m) => [m[1], m[2]].filter(Boolean) as string[]);
-  const refDur = new Set(durNums(ref));
-  const badDur = durNums(withoutCitations).filter((n) => !refDur.has(n));
+  // A duration needs a number next to a time unit on the pages.
+  const badDur = unsupportedDurations(withoutCitations, ref);
   if (badDur.length) reasons.push(`ungrounded_duration:${[...new Set(badDur)].slice(0, 3).join(",")}`);
 
   // Links: official sites or the given pages only.

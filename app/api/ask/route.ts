@@ -349,6 +349,7 @@ export async function POST(req: Request) {
     if (!cache || !mayStore) return false;
     const outcome = { finishedNormally, text, meta, wrongLanguage: wrongScript(text.slice(0, 400), answerLang) };
     if (!isCacheable(outcome)) return false;
+    if (!mock && !checkAnswer({ text, lang: answerLang, sources: promptSources, question, extraContext: officeContext }).ok) return false;
     writes.push(cache.set(cacheKey, { meta, text }).catch((err) => console.error("[ask] cache set failed:", err instanceof Error ? err.message : err)));
     return true;
   };

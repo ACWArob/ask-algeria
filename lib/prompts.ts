@@ -118,7 +118,7 @@ export function officeSentence(lang: Locale, rawPlace: string, post: string): st
 }
 
 /** Bump when the answer prompt changes: it is part of the answer-cache key, so older cached answers are not reused. */
-export const PROMPT_VERSION = "2026-12-05c";
+export const PROMPT_VERSION = "2026-12-06a";
 
 export function answerSystemPrompt(lang: Locale, fallbackSites: string, ctx: AnswerContext = {}): string {
   const h = HEADINGS[lang];

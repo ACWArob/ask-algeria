@@ -116,10 +116,24 @@ describe("answer quality gate", () => {
     expect(checkAnswer({ text: good.replace("6000", "8000"), lang: "en", sources }).reasons.join()).toMatch(/ungrounded_number:8000/);
     expect(checkAnswer({ text: `${good} Call +33 4 78 00 00 00 [1].`, lang: "en", sources }).ok).toBe(false);
   });
+  it("ties fees and durations to the cited sentence, including citations after punctuation", () => {
+    const text = "The passport costs 6000 DA and takes 15 days.\n[2] Apply to the consulate for it [1].";
+    const result = checkAnswer({ text, lang: "en", sources });
+    expect(result.reasons).toContain("citation_number:6000,15");
+    expect(result.reasons).toContain("citation_duration:15");
+  });
+  it("does not treat the same number in a different time unit as support", () => {
+    const text = "The consulate says the passport takes 15 weeks to process after submission [1].";
+    expect(checkAnswer({ text, lang: "en", sources }).reasons).toContain("citation_duration:15");
+  });
+  it("rejects citations to a different subject and leaked self-talk", () => {
+    const text = "The user wants a reminder. The unemployment benefit can be requested from the national employment office [1].";
+    expect(checkAnswer({ text, lang: "en", sources }).reasons).toEqual(expect.arrayContaining(["citation_topic:1", "meta_text"]));
+  });
   it("accepts the same number written with spaces or Arabic digits", () => {
     expect(checkAnswer({ text: good.replace("6000", "6 000"), lang: "en", sources }).ok).toBe(true);
     const ar = "جواز السفر يكلف ٦٠٠٠ دج ويستغرق ١٥ يومًا حسب صفحة القنصلية العامة في ليون [1]. يمكن تقديم الطلب عبر الإنترنت أولًا من خلال المنصة الرسمية للوزارة [2].";
-    expect(checkAnswer({ text: ar, lang: "ar", sources }).ok).toBe(true);
+    expect(checkAnswer({ text: ar, lang: "ar", sources })).toEqual({ ok: true, reasons: [] });
   });
   it("fails a made-up consulate and an unofficial link", () => {
     expect(checkAnswer({ text: good.replace("Consulate General of Algeria in Lyon", "Consulate General of Algeria in Marseille"), lang: "en", sources }).reasons.join()).toMatch(/unknown_office/);
@@ -150,6 +164,26 @@ describe("steps: Claude answers, DeepSeek only for cheap steps and overflow", ()
     });
   const sim = [{ id: "s1", docId: "s1", title: "Report a stolen SIM card", url: "https://www.arpce.dz/sim", domain: "www.arpce.dz", lang: "en", topic: "telecom", text: "Report a stolen SIM card to your carrier within 24 hours.", score: 1 }];
   const mockSearch = async () => vi.spyOn(await import("@/lib/search"), "searchChunks").mockReturnValue(sim);
+
+  it("never caches a Claude reply with an invalid citation", async () => {
+    vi.stubEnv("ANSWER_CACHE", "on");
+    vi.stubEnv("AI_PRIMARY_PROVIDER", "off");
+    stream.mockImplementation(() => ({
+      async *[Symbol.asyncIterator]() {
+        yield { type: "content_block_delta", delta: { type: "text_delta", text: "The consulate handles passport renewal. Bring your application to the consulate [99]." } };
+      },
+      abort: vi.fn(),
+      finalMessage: async () => ({ usage: { input_tokens: 100, output_tokens: 30 }, stop_reason: "end_turn" }),
+    }));
+    const { POST } = await import("@/app/api/ask/route");
+    const request = () => new Request("http://test/api/ask", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ question: "Passport renewal", lang: "en", where: { in: "abroad", country: "France", city: "Lyon" } }),
+    });
+    for (let i = 0; i < 2; i++) expect(await (await POST(request())).text()).toContain("[99]");
+    expect(stream).toHaveBeenCalledTimes(2);
+  });
 
   it("keeps Claude as the answer model while spend is under the overflow mark", async () => {
     await mockSearch();
