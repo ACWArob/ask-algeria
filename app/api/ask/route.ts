@@ -27,6 +27,7 @@ import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
 import { count, METRICS, type Metric } from "@/lib/metrics";
 import { allowAi, budgetShare, registerPrice, reserveAiCall, textTokenBound, unbilledRejection, type Block, type Usage } from "@/lib/spend";
 import { localExpansion, localExpansionDecision } from "@/lib/expand-local";
+import { refusalText, topicGate } from "@/lib/topic-gate";
 import { hostOf, isMissionHost, mentionsMission, missionPostFromText, nationalityCountry, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
 import { isOfficialUrl } from "@/lib/official-hosts";
 import { coversOwnWords, coversTopic } from "@/lib/quick-answer";
@@ -128,6 +129,17 @@ export async function POST(req: Request) {
     else if (extra.ok === false) count("ask_failed");
     else if (calls > 0 || extra.mock) count("ask_answered");
   };
+  // Scope gate (lib/topic-gate.ts): only Algerian government services and procedures. Anything else (code, homework,
+  // jailbreaks, other countries' services…) is refused here, before the cache, the spending guard and every model call.
+  // Not counted as an "ask" and never charged to the visitor's daily quota.
+  const scope = topicGate(question, context, prevAnswer);
+  if (!scope.ok) {
+    count("ask_blocked_offtopic");
+    console.log(`[ask] ${JSON.stringify({ blocked: "offtopic", why: scope.why, mixed: scope.mixed, calls: 0, ms: Date.now() - started })}`);
+    const refusalLang = chooseAnswerLang(selected, detectLanguage(question), question, body.keepLang === true);
+    const meta: AskMeta = { type: "meta", answerLang: refusalLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed, refused: true };
+    return new Response(`${JSON.stringify(meta)}\n${refusalText(refusalLang, scope.mixed)}`, { headers });
+  }
   // A mission named in the question ("the consulate in Beijing") is the office they mean, even if that city
   // isn't in the place tables; it also beats the connection's location.
   // For any topic (a fee question names "the embassy in Washington" too), but only when the mission's city is written

@@ -40,4 +40,6 @@ export interface AskMeta {
   redactedServer: number;
   /** The spending guard said no: the text is a "paused" notice, so the page keeps the free results on screen. */
   paused?: boolean;
+  /** Outside Algerian government services: the text is a short refusal (no model was called). */
+  refused?: boolean;
 }

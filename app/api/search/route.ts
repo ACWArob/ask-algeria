@@ -6,6 +6,8 @@ import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { redact } from "@/lib/redact";
 import { parseWhere } from "@/lib/where";
 import { count } from "@/lib/metrics";
+import { detectLanguage, chooseAnswerLang } from "@/lib/detect";
+import { refusalText, topicGate } from "@/lib/topic-gate";
 
 export const runtime = "nodejs";
 
@@ -30,6 +32,13 @@ export async function POST(req: Request) {
   const context = typeof body.context === "string" ? redact(body.context.trim().slice(0, 500)).text : "";
   const previous = typeof body.previous === "string" ? redact(body.previous.trim().slice(-1500)).text : "";
   count("search");
+  // Out of scope (code, homework, jailbreaks…): no unrelated pages, the same short refusal the written answer would give.
+  const scope = topicGate(question, context || previous);
+  if (!scope.ok) {
+    const refusalLang = chooseAnswerLang(lang, detectLanguage(question), question, false);
+    console.log(`[search] ${JSON.stringify({ lang, refused: scope.why })}`);
+    return NextResponse.json({ guides: [], pages: [], refusal: refusalText(refusalLang, scope.mixed) }, { headers: { "Cache-Control": "no-store" } });
+  }
   const result = instantSearch(question, lang, req.headers, context, parseWhere(body.where), previous);
   // One line per search so we can compare how often people still ask for an AI answer.
   console.log(`[search] ${JSON.stringify({ lang, pages: result.pages.length, guides: result.guides.map((g) => g.slug), office: Boolean(result.office), mission: Boolean(result.mission) })}`);

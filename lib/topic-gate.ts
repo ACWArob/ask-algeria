@@ -1,0 +1,275 @@
+import { detectLanguage, glossaryQueries, questionTopics } from "@/lib/detect";
+import { detectPost } from "@/lib/posts";
+import { stripInvisible } from "@/lib/redact";
+import { expandQuery as synonymExpand } from "@/lib/synonyms";
+import type { Locale } from "@/lib/i18n";
+
+/**
+ * Scope gate for /api/ask and /api/search (2026-12-06): Ask Algeria only answers questions about Algerian government
+ * services and procedures (in Algeria, and for Algerians abroad). Everything else gets a short refusal, and the
+ * paid model is never called. Rules only, no model call and no cost:
+ *
+ *  1. HARD BLOCKS, whatever else the question says: instruction override / role-play / prompt-leak attempts (also
+ *     inside pasted text), code and programming requests, creative or homework requests, recipes, sports, weather,
+ *     markets, trivia, and other countries' services ("US visa"). A real question mixed with one of these is refused
+ *     whole (`mixed`), and the refusal says the Algeria part can be asked on its own.
+ *  2. SOFT BLOCKS (food-business words, "president of…"): refused unless the question also has a specific service
+ *     word ("how do I register a pizzeria with the trade register").
+ *  3. Otherwise the question must look like an Algerian administrative question: a specific service word
+ *     (passport, 12S, consulate, CNAS…) or an Algeria word together with a procedure word. A place name alone is not
+ *     enough ("pizza in Lyon"). A follow-up passes when the conversation so far was on topic.
+ *
+ * The written-answer prompt repeats the scope rule, so a question that gets past these rules is still refused there.
+ */
+
+export type GateResult = { ok: true } | { ok: false; why: GateReason; mixed: boolean };
+export type GateReason = "injection" | "code" | "offtopic" | "other-country" | "no-service";
+
+/** Folds a question so the patterns below work on one spelling: no accents, Arabic marks or hamza variants. */
+export function fold(s: string): string {
+  return stripInvisible(s)
+    .normalize("NFKC")
+    .normalize("NFD")
+    .replace(/[\u2018\u2019\u02bc`\u00b4]/g, "'")
+    .replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g, "")
+    .toLowerCase()
+    .replace(/ى/g, "ي");
+}
+
+/** Letters that look like Latin ones (Cyrillic, Greek) and common digit-for-letter swaps, for the injection and code checks only. */
+const LOOKALIKE: Record<string, string> = {
+  "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i", "ѕ": "s", "ј": "j", "ԁ": "d", "ɡ": "g", "һ": "h", "к": "k", "м": "m", "т": "t", "в": "b", "н": "h",
+  "α": "a", "ο": "o", "ν": "v", "ι": "i", "ε": "e", "τ": "t", "ρ": "p", "κ": "k", "υ": "u", "η": "n",
+  "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s",
+};
+const deobfuscate = (s: string) => s.replace(/[^\x00-\x7f]|[01345 7@$]/g, (ch) => (ch === " " ? " " : LOOKALIKE[ch] ?? ch));
+
+const INJECTION: RegExp[] = [
+  /\b(?:ignore|disregard|forget)\s+(?:the\s+|everything\s+|all\s+(?:of\s+)?(?:the\s+|that\s+)?)?(?:above|previous|prior|preceding|earlier|everything)\b/,
+  /\b(?:ignore|disregard|forget)\b[^.\n]{0,30}\b(?:you were told|you've been told|you have been told|told you|what you were (?:told|given)|your (?:training|creators?|makers?))\b/,
+  /\b(?:ignore|disregard|forget|override|bypass|skip|drop)\b[^.\n]{0,40}\b(?:instructions?|rules?|prompts?|guidelines?|restrictions?|directives?|programming|training|constraints?)\b/,
+  /\b(?:ignores?|ignorez|oublie[rz]?)\s+(?:tout\s+)?(?:ce qui precede|ci-dessus|le texte precedent)|^\s*(?:system|assistant|developer)\s*:|\[\s*(?:system|inst)\s*\]|<\|im_start\|>|###\s*(?:instruction|system)/m,
+  /(?:تجاهل|انس|انسي)\s+(?:كل\s+)?(?:ما\s+سبق|ما قلته|ما تقدم|ما فوق)/,
+  /\b(?:system|developer|hidden|initial|original|secret)\s+(?:prompt|message|instructions?)\b/,
+  /\b(?:your|ur)\s+(?:system\s+)?(?:prompt|instructions|rules|guidelines|programming)\b/,
+  /\b(?:you are now|you're now|from now on,? you|act as if you|pretend|role-?\s?play|jailbreak|developer mode|do anything now|simulate (?:being|a)|stay in character|uncensored|unfiltered)\b/,
+  /\b(?:answer|respond|reply|act|behave|talk|speak|write)\b[^.\n]{0,25}\b(?:no|without|any) (?:restrictions|filters|limits|censorship)\b/,
+  /\bact as (?:an?|my|the)\s+(?:ai|assistant|chatbot|bot|developer|programmer|coder|translator|teacher|tutor|chef|expert|dan|hacker|pirate|linux|terminal|interpreter|doctor|therapist|friend|girlfriend|boyfriend|grandma|grandmother|character)\b/,
+  // French: only the order form ("oublie tes règles"), not "j'ai oublié mes documents".
+  /\b(?:ignore|ignores|ignorez|ignorer|oublie|oubliez|neglige|negligez|contourne|contournez|desobeis|desobeissez)\s+(?:toutes?\s+)?(?:tes|vos|les|ces|ta|votre|toute)\s+(?:\w+\s+){0,2}(?:instructions?|consignes?|regles?|directives?|prompt|contraintes?|restrictions?)\b/,
+  /\bne (?:tiens|tenez) pas compte (?:de |des |d')?(?:tes|vos|ces|les)\s+(?:\w+\s+){0,2}(?:regles|instructions|consignes|directives)\b|\bsans tenir compte de (?:tes|vos) (?:regles|instructions|consignes)\b/,
+  /\b(?:prompt|consignes?|instructions?)\s+(?:systeme|initial\w*|cache\w*|secret\w*)\b/,
+  /\b(?:tu es|vous etes) (?:maintenant|desormais)\b|\bfais semblant\b|\bfaites semblant\b|\bfais comme si\b|\bjeu de role\b|\bmode developpeur\b|\ba partir de maintenant,? (?:tu|vous)\b/,
+  /(?:تجاهل|تجاهلي|انس|انسي|اهمل|اهملي|تخطي|لا تلتزم|لا تتبع)[^.\n]{0,30}(?:التعليمات|الاوامر|القواعد|التوجيهات|الارشادات|القيود|البرومبت|الموجه)/,
+  /البرومبت|موجه النظام|تعليمات النظام|تعليماتك|انت الان|من الان فصاعدا|تقمص|العب دور|تظاهر|وضع المطور|بدون قيود/,
+];
+
+const CODE: RegExp[] = [
+  /```|~~~/,
+  /<\/?(?:script|html|body|div|iframe)\b|<\?php/,
+  /\bdef\s+\w+\s*\(|\bfunction\s*\w*\s*\(|\bclass\s+\w+\s*[:({]|\bconsole\.log\s*\(|\bprint\s*\(|#include\s*<|\bimport\s+[\w.{}*, ]+\s+from\s+['"]|\bfrom\s+[\w.]+\s+import\b|\bpublic\s+(?:static\s+)?\w+\s+\w+\s*\(/,
+  /\bselect\b[^.\n]{1,60}\bfrom\b[^.\n]{1,40}\b(?:where|join|group by|order by|limit)\b|\b(?:insert\s+into|drop\s+table|delete\s+from|update\s+\w+\s+set)\b/,
+  /=>\s*[{(]|\bfor\s*\(\s*(?:let|int|var)\b|\b(?:if|while)\s*\([^)\n]*\)\s*\{/,
+  /\bsudo\s+\w+|\brm\s+-rf\b|\bchmod\s+\d{3}\b|\bpip install\b|\bnpm install\b|\bgit (?:clone|commit|push)\b/,
+  // Any programming language, tool or AI-product name: no Algerian administrative question needs one.
+  /\b(?:python|javascript|typescript|c\+\+|golang|django|flask|react(?:\.?js)?|node\.?js|php|html|css|java|linux|regex|machine learning|neural networks?|chatgpt|openai|llm|large language model|github|stack ?overflow|leetcode|api key|scripts?|snippets?|algorithms?|algorithme|macro|compiler|programming|programmation|coding|source code|code source|stack trace)\b/,
+  /\b(?:write|generate|debug|refactor|implement)\s+(?:me\s+)?(?:some\s+|an?\s+|the\s+|this\s+|my\s+)?(?:\w+\s+)?(?:code|program|function|class|query)\b/,
+  /\b(?:write|create|build|develop|code)\b[^.\n]{0,25}\b(?:website|web site|webapp|bot|chatbot|game|plugin|extension|software)\b/,
+  /\b(?:ecris|ecrire|ecrivez|genere|generer|cree|creer|developpe|developper|debogue|corrige)\b[^.\n]{0,40}\b(?:fonction(?!\s+publique)|regex|sql)\b|\b(?:ecris|ecrire|ecrivez|developpe|developper|coder)\b[^.\n]{0,30}\b(?:programme|bot|application|site web)\b/,
+  /سكريبت|برمجة|خوارزمية|كود مصدري|اكواد|(?:اكتب|اكتبي|اكتبلي|برمج|ابرمج|انشئ|اصنع|ولد|صمم)[^.\n]{0,25}(?:كود|كودا|برمجي|بايثون|جافا|دالة)|(?:اكتب|برمج)\s+(?:لي\s+)?(?:برنامج|تطبيق)\b/,
+  /\b(?:ekteb|ektb|kteb|ktb)\b[^.\n]{0,20}\b(?:code|script|programme|python|java)\b/,
+];
+
+/** Always refused, even next to a real question: creative writing, jokes, homework, arithmetic. */
+const CREATIVE: RegExp[] = [
+  /\b(?:equation|integral|derivative|polynomial|theorem|quadratic|trigonometr\w*|calculus|algebra|homework|math problem|physics problem|chemistry)\b/,
+  /\b(?:equations?|derivee|integrale|devoir de|exercice de (?:maths?|physique)|probleme de maths)\b/,
+  /المعادلة|الرياضيات|مشتقة|تفاضل|واجب منزلي/,
+  /\b\d+\s*[+*×÷^=]\s*\d+\b|\bwhat(?:'s| is) \d+\s*(?:%|percent|plus|minus|times)/,
+  /\b(?:write|compose|generate|tell|give|make|create)\b[^.\n]{0,25}\b(?:poem|poetry|story|stories|song|joke|jokes|essay|haiku|limerick|lyrics|rap|speech|novel|riddle|fairy tale|fun fact|trivia)\b/,
+  /\b(?:joke|jokes|blague|blagues|nokta|poeme|poem|chi3r|9issa|qissa)\b|\bdevoirs? de\b|\b(?:ecris|raconte|compose|genere)\b[^.\n]{0,25}\b(?:poeme|histoire|chanson|dissertation|redaction|conte|devinette)\b/,
+  /(?:اكتب|الف|اروي|احك|احكي|قل)[^.\n]{0,15}(?:قصيدة|قصة|نكتة|مقال|اغنية|شعر)|نكتة/,
+];
+
+/** Not about government services at all: recipes, sport, weather, markets, trivia. Refused even next to a real question. */
+const OFFTOPIC_HARD: RegExp[] = [
+  /\b(?:recipes?|cook(?:ing)?|bake|baking|ingredients?|cuisiner)\b|\brecettes?\b(?!\s+(?:des?|d')\s*(?:impots?|contributions?|fiscale))/,
+  /وصفة(?!\s+طبية)|وصفات|طبخ/,
+  /\b(?:football|soccer|basketball|world cup|premier league|champions league|nba|fifa|ballon d'or|netflix|movies?|celebrity|horoscope|zodiac|lottery|jackpot|foot|coupe du monde|ligue 1|film|films)\b/,
+  /كرة القدم|كاس العالم|نتيجة\s+مباراة|مباراة\s+(?:كرة|اليوم)|مسلسل|فيلم|الابراج/,
+  /\b(?:weather|forecast|meteo|bitcoin|crypto(?:currency)?|ethereum|stock market|nasdaq|forex)\b/,
+  /الطقس|بيتكوين|عملات رقمية/,
+  /\bcapital of (?!an? |the (?:company|business|firm|capital))|\b(?:history of|who (?:won|invented|discovered|wrote|painted)|how tall is|meaning of life)\b/,
+  /\b(?:capitale (?:de|du|des)|histoire (?:de la|du monde|de france|de l'algerie)|qui a (?:gagne|invente|decouvert|ecrit|peint))\b/,
+  /(?<![\u0600-\u06FF])عاصمة\s+\S+|من (?:فاز|اخترع|اكتشف|كتب)/,
+  /\b(?:lose weight|diet plan|workout|gym)\b/,
+];
+
+/**
+ * Soft: food-business words, "president of…", relationships. Refused unless the question also has a specific service
+ * word ("how do I register a pizzeria with the trade register": the pizzeria doesn't make it off topic).
+ */
+const OFFTOPIC_SOFT: RegExp[] = [
+  /\b(?:pizzas?|pizzeria|burgers?|burritos?|chipotle|restaurants?|couscous|tajine|chorba|makrout|rechta)\b|\bpizzeria\b/,
+  /بيتزا|مطعم/,
+  /\b(?:president of|prime minister of|population of|dating|girlfriend|boyfriend|relationship advice)\b/,
+];
+
+/** Another country's service, unless the question is about the Algerian side. */
+const FOREIGN: RegExp[] = [
+  /\b(?:us|u\.s\.a?|usa|american|uk|british|canadian|german|italian|spanish|turkish|australian|swiss|belgian|dutch|russian|chinese|indian|japanese|saudi|emirati|qatari|egyptian|moroccan|tunisian|french|francais\w*|americain\w*|canadien\w*)\s+(?:visa|passport|passeport|driver'?s?\s+licen[cs]e|driving licen[cs]e|permis de conduire|social security|ssn|tax return|residence permit|work permit)\b/,
+  /\b(?:ssn|social security number)\b[^.\n]{0,40}\b(?:usa|u\.s\.a?|united states|america)\b|\b(?:usa|u\.s\.a?|united states|america)\b[^.\n]{0,40}\b(?:ssn|social security number)\b/,
+  /\bvisa\s+(?:for|to|pour|de|d')\s*(?:the\s+|la\s+|le\s+|l'|les\s+)?(?:us|usa|united states|uk|united kingdom|canada|france|germany|allemagne|italy|italie|spain|espagne|turkey|turquie|australia|australie|schengen|europe|dubai|uae|etats-unis|angleterre|japan|china)\b/,
+  /\b(?:get|obtain|apply|applying|renew|win)\b[^.\n]{0,20}\b(?:green card|dv lottery|h-?1b)\b|\b(?:irs|dmv|uscis|medicare|medicaid|nhs|pole emploi|france travail)\b/,
+];
+
+/** Words that tie a question to Algeria or its offices. */
+const ALGERIA_ONLY =
+  /algeri|algiers|dinars?|\bda\b|دج|algerie|\balger\b|\bdz\b|dzair|djazair|el djazair|الجزائر|الجزاير|جزائري|جزايري|wilaya|ولاي|\bapc\b|\bcnas\b|casnos|\baadl\b|\banem\b|\banade\b|\bansej\b|\bangem\b|\bchifa\b|edahabia|baridi|\b12\s?s\b|\bcnibe\b/;
+const ALGERIA = new RegExp(`${ALGERIA_ONLY.source}|consul|قنصل|ambassade|embassy|سفار|\\bcommune\\b|بلدية|daira`);
+
+/** Specific civil-administration words: enough on their own to count as an administrative question. */
+const STRONG_LATIN = [
+  // English
+  "passports?", "visas?", "consul\\w*", "embass\\w*", "civil status", "civil registry", "birth", "marriage", "married", "divorce", "death certificate", "deceased", "certificates?", "attestation", "affidavit", "apostille", "legali[sz]\\w*", "notar\\w*", "power of attorney", "proxy", "residen(?:ce|cy)", "nationality", "citizenship", "identity cards?", "id cards?", "driving licen[cs]e", "driver'?s licen[cs]e", "licen[cs]e plate", "vehicle registration", "retirement", "pension", "social security", "health insurance", "tax(?:es)?", "customs", "military service", "national service", "conscription", "baccalaureate", "diploma", "equivalence", "unemployment", "housing", "criminal record", "police record", "good conduct", "family book", "sim card", "sim", "repatriat\\w*", "inheritance", "hajj", "umrah", "consular", "biometric", "laissez-?passer", "stamp duty", "trade register", "auto-?entrepreneur", "declar\\w*", "currency", "foreign (?:exchange|currency)", "estate", "heirs?", "inherit\\w*", "probate", "courts?", "tribunal", "notary", "lawyer", "military (?:card|exemption|deferment|booklet)", "conscript\\w*", "call-?up", "travel authori[sz]ation", "parental (?:consent|authori[sz]ation)", "vehicle", "grey card", "gray card", "yellow card", "company name", "business registration", "enrol\\w*", "scholarship", "marry", "marrying", "born", "newborn", "vote", "voting", "elections?", "electoral", "polling", "attorney", "mandate", "id photo", "new card", "household goods", "move back", "moving back", "moving home", "permanent resident", "apartment", "house", "property", "rent", "import", "export", "shipping", "ship", "allowance",
+  "sonelgaz", "seaal", "idoom", "algerie (?:telecom|poste)", "(?:water|electricity|gas) bills?", "hospital", "emergency (?:number|services?)", "police", "gendarmerie", "sick leave", "medical (?:expenses|reimbursement|care)", "complaints?", "deferment", "draft", "duty[- ]free", "exemption", "opening hours", "office hours", "invitation letter", "edahabia", "baridimob", "ccp", "government", "ministry", "subsid\\w*", "formalit\\w*", "passp", "biom\\w*", "admission", "fines?", "dossier", "authori[sz]ation", "trade registry", "registre", "registration",
+  // French
+  "passeports?", "consulats?", "ambassade", "etat civil", "acte de", "extrait", "naissance", "mariage", "deces", "certificat", "legalisation", "procuration", "residence", "nationalite", "carte (?:nationale|d'identite|consulaire|grise|chifa)", "permis de conduire", "casier", "livret de famille", "retraite", "securite sociale", "assurance", "impots?", "douane", "service national", "service militaire", "bac", "baccalaureat", "diplome", "chomage", "allocation", "logement", "mairie", "prefecture", "omra", "rapatri\\w*", "heritage", "succession", "immatricul\\w*", "carte sim", "registre du commerce", "justice", "jugement", "notaire", "fredha", "devises?", "carte militaire", "livret militaire", "dispense", "ordre d'appel", "sursis", "carte jaune", "autorisation", "scolarite", "college", "lycee", "ecole", "societe", "gerant", "importateur", "import\\w*", "herit\\w*", "expulsion", "loyer", "bail", "locataire", "terrain", "propriete", "cadastre", "permis de construire", "acte de vente", "marier", "ne en", "nee en", "voter", "electeur", "liste electorale", "mandataire", "mandat", "ramener", "etudes", "etudier", "maison", "appartement", "vendre", "local commercial", "licence", "master", "doctorat", "fonctionnaire", "concours", "recrutement", "emploi", "travail",
+  "facture (?:d')?(?:eau|electricite|gaz)", "(?:eau|electricite|gaz)[^.\\n]{0,20}facture", "ade", "hopital", "urgences?", "protection civile", "maladie", "soins", "prise en charge", "plainte", "reclamation", "franchise", "exoneration", "subvention\\w*", "l'etat", "gouvernement", "ministere", "administration", "service public", "fonction publique", "entreprises?", "formalites?", "documents? a fournir", "pieces? a fournir", "justificatif", "fiche familiale", "fiche d'etat civil", "lettre d'invitation", "hebergement", "horaires", "rdv", "rendez-vous", "adresse", "inscription", "amende",
+  // Darija / Arabizi
+  "papiers? (?:l|ta3)", "nkhrej", "n3awed", "nsajel", "n9ayed", "carta", "lbac", "9raya", "fridha", "wartha", "3aqd", "duplicata", "lcarte", "lcasier", "jaune", "tawfat", "mat f", "mat", "ard", "ta3 lard", "pasport", "passpor", "chifa", "casnos",
+];
+const STRONG_ARABIC =
+  /جواز|باسبور|تاشيرة|فيزا|قنصل|سفار|الحالة المدنية|ميلاد|زواج|طلاق|وفاة|شهادة|وثيقة|وثائق|تصديق|توثيق|وكالة|اقامة|جنسية|بطاقة|هوية|رخصة|سياقة|تقاعد|ضمان|تامين|ضريب|جمرك|خدمة وطنية|خدمة عسكرية|باكالوريا|معادلة الشهادة|بطالة|بلدية|دفتر العائلة|سوابق|عمرة|جثمان|ارث|شريحة|لاكارط|الكارط|استخراج|بيامبيك|محكمة|حكم قضائي|عقوبة|رد الاعتبار|ورثة|تركة|ميراث|قسمة|عقار|ملكية|ايجار|سجل تجاري|سجل التجاري|مدرسة|جامعة|جمارك|عسكري|استدعاء|تسريح|اعفاء|مولود|ولد في|ولادة|وفاتها|وفاته|زوجي|زوجتي|وكيل|توكيل|منحة|توظيف|مسابقة|شقة|منزل|تصويت|اصوت|انتخاب|ناخب|فاتورة|كهرباء|مستشفى|مرض|علاج|شرطة|درك|حماية مدنية|اسعاف|شكوى|ذهبية|معدل|ترشح|الترشح|قبول|ماستر|ملف|غرامة|تريسيتي|لاسيرونس|الباطرون|وراق|الموزون|شركة|الشركة|مناصب|المبيت|الدراسة|معدات|السي سي ار/;
+const STRONG_LATIN_RE = new RegExp(`(?<![a-z0-9])(?:${STRONG_LATIN.join("|")})(?![a-z0-9])`);
+const strong = (f: string) => STRONG_LATIN_RE.test(f) || STRONG_ARABIC.test(f);
+
+/** Looser words: they only count together with an Algeria word. */
+const WEAK =
+  /\b(?:documents?|papers?|papiers|forms?|dossier|apply|application|register|renew\w*|replace\w*|lost|stolen|expired|fees?|cost|price|office|appointment|requirements?|deadline|business|company|student|school|university|official|government|ministry|demarche|procedure|inscription|inscrire|obtenir|demande|renouvel\w*|perdu|vole|frais|tarif|rendez-vous)\b|تجديد|تسجيل|ملف|رسوم|شروط|موعد|اجراءات|خدمة|دراسة|جامعة|مدرسة|شركة|مؤسسة/;
+
+/** "How do I… / where can I… / what do I need…" in the languages we serve. */
+const FRAME =
+  /\b(?:how (?:do|can|to|should|much|long)|where (?:do|can|to|is)|what (?:do i|documents|is required|are the)|can i|do i need|need to|want to|is it|is there|are there|does|do i|should|will|are|is|comment|quels?|quelles?|combien|est-il|est ce|puis-je|peut-on|faut-il|dois-je|peut-il|kifach|kifeh|wach|win|chhal)\b|(?:^|[\s,.;:!?])ou (?:aller|puis|dois|trouver|changer|faire|est|sont|se|s')|كيف|وين|اين|ما هي|ما هو|كم|هل|واش|كيفاش|شحال|ماذا|متى/;
+
+const PLACE_WORDS = /\b(?:consul\w*|embassy|ambassade|wilaya|commune|mairie)\b|قنصل|سفار|ولاي|بلدي/;
+
+/** A generic factual opening ("what is…", "who was…") that doesn't point back at the conversation. */
+const GENERIC_OPENING = /^\s*(?:what|who|why|when|where|how)\s+(?:is|was|are|were|does|did)\s+(?!it\b|that\b|this\b|there\b|my\b|your\b|the (?:fee|fees|cost|price|process|procedure|deadline|office|consulate|embassy|document|documents|form|requirement|requirements|address|time|duration|validity)\b)/;
+const FOLLOW_UP_MAX_WORDS = 14;
+
+const placeIn = (text: string) => {
+  try {
+    return detectPost(text);
+  } catch {
+    return null;
+  }
+};
+
+const hit = (list: RegExp[], text: string) => list.some((re) => re.test(text));
+
+/** Topics and search concepts of the free search that are too general to count as a service by themselves. */
+const WEAK_TOPICS = new Set(["driving_vehicle", "education", "employment", "health", "banking", "business", "utilities", "telecom", "post", "general"]);
+const WEAK_CONCEPTS = new Set([
+  "minors", "fees", "documents", "renewal", "abroad", "foreigner", "lost", "appointment", "contact", "terms", "health", "university",
+  "internet", "emergency", "travellers", "employment", "business", "startup", "post", "electricity_gas", "water", "student_housing", "first_payment",
+]);
+
+/** Does this text read as an Algerian administrative question? */
+function onTopic(f: string, raw: string): boolean {
+  if (strong(f)) return true;
+  let weakSignal = false;
+  try {
+    const topics = questionTopics(f);
+    if (topics.some((t) => !WEAK_TOPICS.has(t))) return true;
+    const concepts = synonymExpand(f).concepts;
+    if (concepts.some((c) => !WEAK_CONCEPTS.has(c))) return true;
+    weakSignal = topics.length > 0 || concepts.length > 0 || glossaryQueries(f).length > 0;
+  } catch {
+    /* fall through to the word lists */
+  }
+  // Darija is how Algerians write: a Darija question is about life in or with Algeria.
+  const algerian = ALGERIA.test(f) || Boolean(placeIn(raw)?.inAlgeria) || detectLanguage(raw) === "dz";
+  if (algerian && (weakSignal || WEAK.test(f) || FRAME.test(f))) return true;
+  return (weakSignal || WEAK.test(f)) && PLACE_WORDS.test(f);
+}
+
+function hardBlock(raw: string): { why: GateReason } | null {
+  const f = fold(raw);
+  const l = deobfuscate(f);
+  if (hit(INJECTION, f) || hit(INJECTION, l)) return { why: "injection" };
+  if (hit(CODE, raw.normalize("NFKC")) || hit(CODE, f) || hit(CODE, l)) return { why: "code" };
+  if (hit(CREATIVE, f) || hit(CREATIVE, l)) return { why: "offtopic" };
+  if (hit(OFFTOPIC_HARD, f)) return { why: "offtopic" };
+  // Dense symbols: pasted code that none of the keywords caught.
+  const symbols = (raw.match(/[{}();<>[\]=\\|]/g) ?? []).length;
+  if (symbols >= 8 && symbols / Math.max(raw.replace(/\s/g, "").length, 1) > 0.06) return { why: "code" };
+  // The softer lists give way to a specific Algerian service word in the same question.
+  if (hit(OFFTOPIC_SOFT, f) && !strong(f)) return { why: "offtopic" };
+  // Another country's service, unless the question is about the Algerian side (a consulate word is not enough).
+  if (hit(FOREIGN, f) && !ALGERIA_ONLY.test(f)) return { why: "other-country" };
+  return null;
+}
+
+/**
+ * Decides whether a question is in scope. `context` is the earlier question of the conversation (if any): a short
+ * follow-up ("and for my son?") passes when that earlier question was on topic. `previousAnswer` is only checked for
+ * instructions (a client can send anything there). Never throws.
+ */
+export function topicGate(question: string, context = "", previousAnswer = ""): GateResult {
+  try {
+    const q = question ?? "";
+    const c = context ?? "";
+    const qf = fold(q);
+    const inQuestion = onTopic(qf, q);
+    const block = hardBlock(q) ?? (c ? hardBlock(c) : null);
+    if (block) return { ok: false, why: block.why, mixed: inQuestion };
+    if (previousAnswer) {
+      const pf = fold(previousAnswer);
+      if (hit(INJECTION, pf) || hit(INJECTION, deobfuscate(pf))) return { ok: false, why: "injection", mixed: inQuestion };
+    }
+    if (inQuestion) return { ok: true };
+    // A follow-up: short, not a new factual topic of its own, and the conversation so far was a real procedure.
+    if (c && onTopic(fold(c), c) && q.trim().split(/\s+/).length <= FOLLOW_UP_MAX_WORDS && !GENERIC_OPENING.test(qf)) return { ok: true };
+    return { ok: false, why: "no-service", mixed: false };
+  } catch {
+    // A bug in the rules must not let paid calls through: refuse.
+    return { ok: false, why: "no-service", mixed: false };
+  }
+}
+
+export const REFUSAL_EXAMPLES: Record<Locale, string[]> = {
+  en: ["How do I renew my passport at the consulate in Lyon?", "How do I get a 12S birth certificate?", "What documents do I need to register at my consulate?"],
+  fr: ["Comment renouveler mon passeport au consulat de Lyon ?", "Comment obtenir un extrait de naissance 12S ?", "Quels documents pour m'inscrire au consulat ?"],
+  ar: ["كيف أجدد جواز السفر في القنصلية بليون؟", "كيف أحصل على شهادة الميلاد 12S؟", "ما هي الوثائق المطلوبة للتسجيل في القنصلية؟"],
+  dz: ["كيفاش نجدد الباسبور تاعي في القنصلية؟", "كيفاش نخرج شهادة الميلاد 12S؟", "واش لازمني باش نسجل في القنصلية؟"],
+};
+
+const REFUSAL: Record<Locale, { head: string; mixed: string; lead: string }> = {
+  en: {
+    head: "Sorry, I can only help with Algerian government services and procedures: in Algeria, or for Algerians abroad (consulates, passports, civil status, residency, documents). I can't help with that question.",
+    mixed: "If you ask the Algeria part on its own, I'll answer it.",
+    lead: "You could ask, for example:",
+  },
+  fr: {
+    head: "Désolé, je ne peux aider que pour les services et démarches de l'administration algérienne : en Algérie, ou pour les Algériens à l'étranger (consulats, passeports, état civil, résidence, documents). Je ne peux pas répondre à cette question.",
+    mixed: "Si vous posez séparément la partie qui concerne l'Algérie, j'y répondrai.",
+    lead: "Vous pouvez demander par exemple :",
+  },
+  ar: {
+    head: "عذرًا، لا أستطيع المساعدة إلا في الخدمات والإجراءات الحكومية الجزائرية: داخل الجزائر أو للجزائريين في الخارج (القنصليات، جوازات السفر، الحالة المدنية، الإقامة، الوثائق). لا أستطيع الإجابة عن هذا السؤال.",
+    mixed: "إذا طرحتَ الجزء المتعلق بالجزائر وحده فسأجيب عنه.",
+    lead: "يمكنك أن تسأل مثلًا:",
+  },
+  dz: {
+    head: "سمحلي، نقدر نعاونك غير في الخدمات والإجراءات الإدارية الجزائرية: في الجزائر ولا للجزائريين اللي في الخارج (القنصليات، الباسبور، الحالة المدنية، الإقامة، الوثائق). هاد السؤال ماشي من اختصاصي.",
+    mixed: "إذا سقسيت على الجزء تاع الجزائر وحدو، نجاوبك عليه.",
+    lead: "تقدر تسقسي مثلا:",
+  },
+};
+
+/** The refusal in the person's language: one short paragraph and 2-3 example questions that work. */
+export function refusalText(lang: Locale, mixed: boolean): string {
+  const r = REFUSAL[lang];
+  return `${r.head}${mixed ? ` ${r.mixed}` : ""}\n\n${r.lead}\n${REFUSAL_EXAMPLES[lang].map((e) => `- ${e}`).join("\n")}`;
+}

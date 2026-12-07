@@ -49,6 +49,8 @@ export interface InstantResult {
   pages: InstantPage[];
   /** The procedure depends on where they live and we don't know: one-tap places to narrow the results. */
   askPlace?: { question: string; chips: string[] };
+  /** The question is outside Algerian government services: a short refusal with examples, nothing else is shown. */
+  refusal?: string;
 }
 
 /** Topics whose procedure, office, documents and fees depend on where the person lives (same list as /api/ask). */

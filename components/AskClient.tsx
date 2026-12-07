@@ -925,14 +925,16 @@ function Results({
         </section>
       )}
 
-      {empty && <p className="text-sm">{t.noResults}</p>}
+      {empty && (r.refusal ? <p className="whitespace-pre-line text-sm">{r.refusal}</p> : <p className="text-sm">{t.noResults}</p>)}
 
-      <div className="rounded-2xl border border-line p-4">
-        <button type="button" onClick={onWriteAnswer} className="min-h-[40px] rounded-full bg-brand px-4 text-sm font-semibold text-brand-ink hover:bg-brand/90">
-          {t.aiCta}
-        </button>
-        <p className="mt-2 text-xs text-muted">{t.aiHint}</p>
-      </div>
+      {!r.refusal && (
+        <div className="rounded-2xl border border-line p-4">
+          <button type="button" onClick={onWriteAnswer} className="min-h-[40px] rounded-full bg-brand px-4 text-sm font-semibold text-brand-ink hover:bg-brand/90">
+            {t.aiCta}
+          </button>
+          <p className="mt-2 text-xs text-muted">{t.aiHint}</p>
+        </div>
+      )}
     </div>
   );
 }
