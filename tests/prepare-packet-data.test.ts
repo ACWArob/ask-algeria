@@ -1,0 +1,118 @@
+import { describe, expect, it, vi } from "vitest";
+vi.mock("server-only", () => ({}));
+import { GUIDES } from "@/lib/guides";
+import { getDict, LOCALES } from "@/lib/i18n";
+import { EXTRA } from "@/lib/i18n-extra";
+import { isOfficialUrl } from "@/lib/official-hosts";
+import { buildPacket, emptyDetails, LETTER_LANGS, PROCEDURES, type LetterLang, type Packet, type PrepareProcedure, type PrepareSituation } from "@/lib/prepare";
+const { prepareProcedures } = await import("@/lib/prepare-data");
+const { corpusById } = await import("@/lib/corpus");
+
+/** Builds the packet exactly as components/PrepareClient.tsx does, for one UI language and one letter language. */
+function packetFor(locale: (typeof LOCALES)[number], proc: PrepareProcedure, s: PrepareSituation, letterLang: LetterLang = "fr"): Packet {
+  const dict = getDict(locale);
+  const t = dict.prepare;
+  return buildPacket({
+    procedure: proc,
+    situation: s,
+    details: emptyDetails(),
+    uiLang: locale === "dz" ? "arq" : locale,
+    uiDir: locale === "ar" || locale === "dz" ? "rtl" : "ltr",
+    text: {
+      brand: dict.brand.name, independent: dict.strip.independent, notOfficial: t.notOfficial, prepared: t.prepared, docs: t.docs,
+      checklistIntro: t.checklistIntro, mine: t.mine, sources: t.sources, otherOffices: t.otherOffices, detailsIntro: t.detailsIntro,
+      linksIntro: t.linksIntro, fields: t.fields, extras: EXTRA[locale].prepareExtras,
+    },
+    letterLang,
+    letter: getDict(letterLang).prepare.letter,
+    formLabels: { fr: getDict("fr").prepare.fields, ar: getDict("ar").prepare.fields },
+    today: new Date(2026, 11, 6),
+    formatDate: (d) => d.toISOString().slice(0, 10),
+    place: s.place === "any" ? undefined : s.place,
+  });
+}
+
+describe("the printed checklist matches the service guide and the right office", () => {
+  const consulates = new Set(["consulate", "online"]);
+  const algeria = new Set(["apc", "court", "online"]);
+
+  it("a situation's office fits where the person lives", () => {
+    for (const p of PROCEDURES)
+      for (const s of p.situations) {
+        if (s.place === "algeria") expect(algeria.has(s.office), `${p.slug}/${s.id}`).toBe(true);
+        else if (s.place === "abroad") expect(consulates.has(s.office), `${p.slug}/${s.id}`).toBe(true);
+      }
+  });
+
+  for (const locale of LOCALES) {
+    it(`${locale}: every checklist point is the guide's own text for that situation, none is missing or invented`, () => {
+      for (const proc of prepareProcedures(locale)) {
+        const cfg = PROCEDURES.find((x) => x.slug === proc.slug)!;
+        const G = GUIDES[proc.slug];
+        for (const s of proc.situations) {
+          const sc = cfg.situations.find((x) => x.id === s.id)!;
+          const wanted = [...new Set([...cfg.base, ...sc.sections])].flatMap((id) => G.sections.find((x) => x.id === id)!.points.map((pt) => pt.text[locale]));
+          const pk = packetFor(locale, proc, s);
+          const cl = pk.docs.find((d) => d.kind === "checklist");
+          if (cl?.kind !== "checklist") throw new Error("no checklist");
+          const printed = [...cl.groups.flatMap((g) => g.items.map((i) => i.text)), ...(cl.others?.items.map((i) => i.text) ?? [])];
+          // Everything printed is guide text.
+          for (const text of printed) expect(wanted, `${locale} ${proc.slug}/${s.id} invented point: ${text.slice(0, 60)}`).toContain(text);
+          // Nothing the guide lists for this situation is dropped (in Algeria, a consulate's rule is dropped on purpose).
+          if (s.place !== "algeria") for (const text of wanted) expect(printed, `${locale} ${proc.slug}/${s.id} lost: ${text.slice(0, 60)}`).toContain(text);
+          expect(printed.length, `${locale} ${proc.slug}/${s.id} has items`).toBeGreaterThan(0);
+        }
+      }
+    });
+  }
+
+  it("every citation number points at a source that is printed, and every printed source is cited, on an official page", () => {
+    for (const locale of LOCALES)
+      for (const proc of prepareProcedures(locale))
+        for (const s of proc.situations) {
+          const cl = packetFor(locale, proc, s).docs.find((d) => d.kind === "checklist");
+          if (cl?.kind !== "checklist") throw new Error("no checklist");
+          const have = new Set(cl.sources.map((x) => x.n));
+          const used = new Set([...cl.groups.flatMap((g) => g.items.flatMap((i) => i.nums)), ...(cl.others?.items.flatMap((i) => i.nums) ?? [])]);
+          for (const n of used) expect(have.has(n), `${locale} ${proc.slug}/${s.id}: [${n}] has no source`).toBe(true);
+          for (const src of cl.sources) {
+            expect(used.has(src.n), `${locale} ${proc.slug}/${s.id}: source ${src.n} never cited`).toBe(true);
+            expect(isOfficialUrl(src.url), `${proc.slug}/${s.id}: ${src.url}`).toBe(true);
+          }
+        }
+  });
+
+  it("official forms and portals are the guide's own, on official hosts, over http(s)", () => {
+    for (const locale of LOCALES)
+      for (const proc of prepareProcedures(locale)) {
+        const G = GUIDES[proc.slug];
+        const links = packetFor(locale, proc, proc.situations[0]).docs.find((d) => d.kind === "links");
+        if (links?.kind !== "links") throw new Error("no links");
+        expect(links.links.map((l) => l.url)).toEqual(G.portals.map((p) => p.url));
+        for (const l of links.links) {
+          expect(l.url, proc.slug).toMatch(/^https?:\/\//);
+          expect(isOfficialUrl(l.url), `${proc.slug}: ${l.url}`).toBe(true);
+        }
+      }
+  });
+
+  it("fees and amounts in a point appear in a page that point cites", () => {
+    const corpus = corpusById();
+    const squash = (s: string) => s.replace(/(?<=\d)[\s .,](?=\d{3}(?!\d))/g, "").replace(/(?<=\d)[.,]00(?!\d)/g, "");
+    const money = /(?:[€$£]\s?(\d[\d\s.,]*)|(\d[\d\s.,]*)\s?(?:€|\$|£|EUR|USD|GBP|DZD|DA\b|euros?|dollars?|dinars?|livres?|pounds?))/gi;
+    const bad: string[] = [];
+    let checked = 0;
+    for (const G of Object.entries(GUIDES))
+      for (const sec of G[1].sections)
+        for (const pt of sec.points) {
+          const hay = squash(pt.cites.map((c) => corpus.get(c)?.text ?? "").join(" \n "));
+          for (const m of pt.text.en.matchAll(money)) {
+            const n = squash((m[1] ?? m[2]).trim().replace(/[.,]$/, ""));
+            if (n) checked++;
+            if (n && !hay.includes(n)) bad.push(`${G[0]}/${sec.id}: ${m[0].trim()} not in cited pages (${pt.text.en.slice(0, 70)})`);
+          }
+        }
+    expect(checked, "the amount pattern still finds fees").toBeGreaterThan(10);
+    expect(bad).toEqual([]);
+  });
+});

@@ -22,7 +22,8 @@ import { makeScrubber } from "@/lib/scrub";
 import { parseWhere, resolveWhere, whereCountry } from "@/lib/where";
 import sourcesJson from "@/data/sources.json";
 import { followUps } from "@/lib/followups";
-import { answerCacheKey, answerStore, corpusVersion, isCacheable } from "@/lib/answer-cache";
+import { answerCacheKey, answerStore, corpusVersion, isCacheable, normalizeQuestion } from "@/lib/answer-cache";
+import { answerMember, disputedMembers, faqMember, issueRef } from "@/lib/reports";
 import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
 import { count, METRICS, type Metric } from "@/lib/metrics";
 import { adminFromRequest } from "@/lib/admin";
@@ -196,23 +197,31 @@ export async function POST(req: Request) {
       ? `country:${multiPostCountry}`
       : "none";
   const cacheKey = cache ? answerCacheKey({ question, lang: quickLang, office, version: `${corpusVersion()}:${PROMPT_VERSION}${faqEnabled() ? ":faq" : ""}${mock ? ":mock" : ""}` }) : "";
-  if (cache) {
+  // Reported answers (lib/reports.ts): until every report on one is fixed or rejected, its cached answer and its FAQ
+  // entry are neither served nor stored, so the same answer isn't given again while it is being checked.
+  const member = cache ? answerMember(JSON.stringify([quickLang, office, normalizeQuestion(question)])) : null;
+  const disputed = await disputedMembers().catch(() => new Set<string>());
+  const isDisputed = member !== null && disputed.has(member);
+  const refFor = (m: string | null) => (m ? issueRef(m) : undefined);
+  const place = post?.place ?? multiPostCountry ?? undefined;
+  if (cache && !isDisputed) {
     const hit = await cache.get(cacheKey).catch(() => null);
     // A stale entry may predate source validation. Rebuild it so inline citation numbers stay aligned.
     if (hit && Array.isArray(hit.meta.sources) && hit.meta.sources.every((source) => isOfficialUrl(source?.url))) {
       logAsk("hit", "none", 0);
-      const meta: AskMeta = { ...hit.meta, redactedServer: removed };
+      const meta: AskMeta = { ...hit.meta, redactedServer: removed, ref: refFor(member), place };
       return new Response(`${JSON.stringify(meta)}\n${hit.text}`, { headers });
     }
   }
 
   // Asked before (data/faq.json): nearly the same question for the same office gets Claude's checked answer, free.
   const faqExclude = new Set((req.headers.get("x-faq-exclude") ?? "").split(",").filter(Boolean));
+  for (const m of disputed) if (m.startsWith("faq:")) faqExclude.add(m.slice(4));
   const known = faqEnabled() && !context && !prevAnswer ? knownAnswer(question, { lang: quickLang, place: post?.place ?? null, exclude: faqExclude }) : null;
   if (known) {
     const sources = known.sources.filter((s) => isOfficialUrl(s.url)).map((s) => ({ n: s.n, title: s.title, url: s.url, domain: hostOf(s.url) }));
     logAsk("hit", "none", 0, { faq: known.id });
-    const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources, redactedServer: removed, followups: followUps(topics, question, quickLang) };
+    const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources, redactedServer: removed, followups: followUps(topics, question, quickLang), ref: refFor(faqMember(known.id)), place: known.office ?? undefined };
     return new Response(`${JSON.stringify(meta)}\n${known.answer}`, { headers });
   }
 
@@ -356,11 +365,13 @@ export async function POST(req: Request) {
     notes: notes.length,
     redactedServer: removed,
     followups: followUps(topics, `${context} ${question}`, answerLang),
+    ref: refFor(member),
+    place,
   };
 
   const enc = new TextEncoder();
   // Cache only answers in the key's language, built on a successful expansion.
-  const mayStore = Boolean(cache) && answerLang === quickLang && !expansion.fellBack;
+  const mayStore = Boolean(cache) && !isDisputed && answerLang === quickLang && !expansion.fellBack;
   // Cache writes are awaited before the stream closes, so the platform doesn't
   // freeze the function with them unsent; each is bounded by the store's short timeout (lib/kv.ts).
   const writes: Promise<unknown>[] = [];

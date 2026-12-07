@@ -328,7 +328,7 @@ export const AskClient = forwardRef<
     },
   }));
 
-  function sendFeedback(turn: Turn, r: "up" | "down", reason?: string, comment?: string) {
+  function sendFeedback(turn: Turn, r: "up" | "down", reason?: string, comment?: string, link?: string) {
     patch(turn.id, { feedback: r });
     const idx = turnsRef.current.findIndex((x) => x.id === turn.id);
     const context = turnsRef.current.slice(Math.max(0, idx - 3), idx).map((x) => x.question).join(" | ");
@@ -339,10 +339,15 @@ export const AskClient = forwardRef<
         rating: r,
         reason,
         comment,
+        link,
         question: turn.question,
         context,
-        answer: turn.answer.slice(0, 400),
+        // The whole answer, its pages, place and reference go with a thumbs-down, so it is a report someone can check.
+        answer: turn.answer.slice(0, 4000),
         lang: turn.meta?.answerLang,
+        place: turn.meta?.place,
+        ref: turn.meta?.ref,
+        sourceList: (turn.meta?.sources ?? []).map((x) => ({ title: x.title, url: x.url })),
         sources: turn.meta?.sources.length ?? 0,
       }),
     }).catch(() => {});
@@ -491,7 +496,7 @@ export const AskClient = forwardRef<
             turn={turn}
             dict={dict}
             locale={locale}
-            onFeedback={(r, reason, comment) => sendFeedback(turn, r, reason, comment)}
+            onFeedback={(r, reason, comment, link) => sendFeedback(turn, r, reason, comment, link)}
             onChip={i === turns.length - 1 ? (c) => void ask(c, { ai: Boolean(turn.meta?.chips?.length) }) : undefined}
             onWriteAnswer={() => writeAnswer(turn)}
             onAskAgain={() => writeAnswer(turn, true)}
@@ -516,7 +521,7 @@ const TurnView = forwardRef<
     turn: Turn;
     dict: Dict;
     locale: Locale;
-    onFeedback: (r: "up" | "down", reason?: string, comment?: string) => void;
+    onFeedback: (r: "up" | "down", reason?: string, comment?: string, link?: string) => void;
     onChip?: (chip: string) => void;
     onWriteAnswer: () => void;
     onAskAgain: () => void;
@@ -542,6 +547,7 @@ const TurnView = forwardRef<
   const [askWhy, setAskWhy] = useState(false);
   const [reason, setReason] = useState<string | null>(null);
   const [comment, setComment] = useState("");
+  const [link, setLink] = useState("");
   const [showList, setShowList] = useState(false);
   const steps = status === "done" ? checklistItems(turn.answer) : [];
   const reasons = t.reasons as Record<string, string>;
@@ -675,8 +681,9 @@ const TurnView = forwardRef<
                   <button type="button" onClick={() => onFeedback("up")} aria-label={t.yes} title={t.yes} className="flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-ink">
                     <ThumbIcon />
                   </button>
-                  <button type="button" onClick={() => setAskWhy(true)} aria-label={t.no} title={t.no} className="flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-ink">
+                  <button type="button" onClick={() => setAskWhy(true)} aria-label={t.reportWrong} title={t.reportWrong} className="flex h-10 items-center gap-1.5 rounded-full px-3 text-sm text-muted hover:bg-surface hover:text-ink">
                     <ThumbIcon down />
+                    {t.reportWrong}
                   </button>
                 </>
               )}
@@ -706,12 +713,23 @@ const TurnView = forwardRef<
                   placeholder={t.commentPlaceholder}
                   className="field mt-2 w-full text-sm"
                 />
+                <input
+                  type="url"
+                  value={link}
+                  onChange={(e) => setLink(e.target.value)}
+                  maxLength={300}
+                  dir="ltr"
+                  autoComplete="off"
+                  placeholder={t.linkPlaceholder}
+                  aria-label={t.linkPlaceholder}
+                  className="field mt-2 w-full text-sm"
+                />
                 <div className="mt-2 flex items-center justify-between gap-3">
                   <p className="text-xs text-muted">{t.feedbackNote}</p>
                   <button
                     type="button"
                     disabled={!reason}
-                    onClick={() => onFeedback("down", reason ?? "other", comment.trim() || undefined)}
+                    onClick={() => onFeedback("down", reason ?? "other", comment.trim() || undefined, link.trim() || undefined)}
                     className="shrink-0 rounded-full bg-brand px-4 py-1.5 text-sm font-semibold text-brand-ink disabled:opacity-40"
                   >
                     {t.send}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, verifyAdminCookie } from "@/lib/admin";
 import { dailyMetrics, type Metric } from "@/lib/metrics";
+import { listReports, STATUSES, type Report, type ReportStatus } from "@/lib/reports";
 import { budgetUsd, spentToday } from "@/lib/spend";
 
 export const dynamic = "force-dynamic";
@@ -30,8 +31,8 @@ const ROWS: [Metric, string][] = [
   ["ask_blocked_offtopic", "Blocked: off-topic"],
 ];
 
-export default async function AdminPage(props: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await props.searchParams;
+export default async function AdminPage(props: { searchParams: Promise<{ error?: string; status?: string }> }) {
+  const { error, status } = await props.searchParams;
   const isAdmin = await verifyAdminCookie(process.env, (await cookies()).get(ADMIN_COOKIE)?.value);
 
   if (!isAdmin) {
@@ -52,8 +53,10 @@ export default async function AdminPage(props: { searchParams: Promise<{ error?:
   const counts = (await dailyMetrics(1).catch(() => []))[0]?.counts ?? {};
   const spent = spentToday();
   const cap = budgetUsd();
+  const show = STATUSES.includes(status as ReportStatus) ? (status as ReportStatus) : status === "all" ? undefined : "open";
+  const reports = (await listReports(show).catch(() => [])).slice(0, 100);
   return (
-    <main id="main" className="mx-auto max-w-lg px-4 pt-16">
+    <main id="main" className="mx-auto max-w-2xl px-4 pb-16 pt-16">
       <h1 className="display text-2xl font-bold">Admin</h1>
       <p className="mt-2 text-muted">
         Tester mode is on for this browser: the per-visitor limit ({process.env.AI_DAILY_PER_IP || 40}/day) is skipped.
@@ -74,9 +77,57 @@ export default async function AdminPage(props: { searchParams: Promise<{ error?:
           </tr>
         </tbody>
       </table>
+      <h2 className="mt-10 font-semibold">&ldquo;Is this wrong?&rdquo; reports</h2>
+      <nav className="mt-2 flex gap-3 text-sm" aria-label="Report status">
+        {[...STATUSES, "all"].map((st) => (
+          <a key={st} href={`/admin?status=${st}`} aria-current={(show ?? "all") === st ? "page" : undefined} className={(show ?? "all") === st ? "font-semibold underline" : "text-muted underline"}>
+            {st}
+          </a>
+        ))}
+      </nav>
+      {reports.length === 0 && <p className="mt-3 text-muted">None.</p>}
+      <ul className="mt-3 space-y-4">
+        {reports.map((r) => <ReportCard key={r.id} r={r} />)}
+      </ul>
       <form action="/api/admin/logout" method="post" className="mt-8">
         <button type="submit" className="btn-quiet">Sign out</button>
       </form>
     </main>
+  );
+}
+
+/** One report. Every field is visitor text: React prints it escaped, and the link is only clickable as a plain https URL. */
+function ReportCard({ r }: { r: Report }) {
+  return (
+    <li className="rounded-2xl border border-line p-3 text-sm">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="font-semibold">{r.status}</span>
+        <span>{r.reason}</span>
+        <span className="text-muted">{r.at.slice(0, 16).replace("T", " ")} · {r.lang ?? "?"} · {r.place ?? "no place"} · {r.version}</span>
+        <span className="text-muted" dir="ltr">{r.id}{r.member ? " · disputed answer" : ""}</span>
+      </p>
+      <p dir="auto" className="mt-2 whitespace-pre-wrap font-semibold">{r.question}</p>
+      {r.text && <p dir="auto" className="mt-1 whitespace-pre-wrap">{r.text}</p>}
+      {r.link && (
+        <p className="mt-1 break-all" dir="ltr">
+          Suggested source: <a href={r.link} rel="noopener noreferrer nofollow" target="_blank" className="underline">{r.link}</a>
+        </p>
+      )}
+      <details className="mt-2">
+        <summary className="cursor-pointer text-muted">Answer and sources ({r.sources.length})</summary>
+        <p dir="auto" className="mt-1 whitespace-pre-wrap">{r.answer}</p>
+        <ol className="mt-2 list-decimal ps-5" dir="ltr">
+          {r.sources.map((s) => <li key={s.url} className="break-all">{s.title} {s.url}</li>)}
+        </ol>
+      </details>
+      {r.note && <p className="mt-2 text-muted">Note: {r.note}</p>}
+      <form action="/api/admin/reports" method="post" className="mt-3 flex flex-wrap items-center gap-2">
+        <input type="hidden" name="id" value={r.id} />
+        <input name="note" maxLength={500} placeholder="Note (what was fixed, or why rejected)" aria-label="Note" className="field min-w-0 flex-1 text-sm" />
+        {STATUSES.filter((st) => st !== r.status).map((st) => (
+          <button key={st} type="submit" name="status" value={st} className="btn-quiet">{st === "open" ? "Reopen" : st === "fixed" ? "Mark fixed" : "Reject"}</button>
+        ))}
+      </form>
+    </li>
   );
 }

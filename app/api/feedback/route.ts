@@ -3,10 +3,12 @@ import { NextResponse } from "next/server";
 import { redact, sheetSafe } from "@/lib/redact";
 import { count } from "@/lib/metrics";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { fileReport, reportAllowed, sanitizeReport } from "@/lib/reports";
+import { hashIp } from "@/lib/spend";
 
 export const runtime = "nodejs";
 
-const REASONS = new Set(["wrong_info", "wrong_office", "not_answered", "wrong_language", "other"]);
+const REASONS = new Set(["wrong_info", "outdated", "wrong_office", "not_answered", "wrong_language", "other"]);
 const clip = (v: unknown, n: number) => (typeof v === "string" ? redact(v.trim().slice(0, n)).text : "");
 
 /**
@@ -17,7 +19,7 @@ const clip = (v: unknown, n: number) => (typeof v === "string" ? redact(v.trim()
 export async function POST(req: Request) {
   if (!rateLimit(`fb:${clientIp(req.headers)}`, 30).ok) return NextResponse.json({ ok: false }, { status: 429 });
   try {
-    const j = await readJson<Record<string, unknown>>(req, 16_000);
+    const j = await readJson<Record<string, unknown>>(req, 32_000);
     if (j.kind === "contact") return contact(j);
     const rating = j.rating === "up" || j.rating === "down" ? j.rating : null;
     if (!rating) return NextResponse.json({ ok: false }, { status: 400 });
@@ -34,6 +36,15 @@ export async function POST(req: Request) {
     };
     console.log(`[feedback] ${JSON.stringify(entry)}`);
     count(rating === "up" ? "feedback_up" : "feedback_down");
+    // A thumbs-down is an "Is this wrong?" report: stored for review (lib/reports.ts) and the answer is marked disputed.
+    // Capped per address (a few a minute, 10 a day) so nobody can fill the store or dispute everything.
+    if (rating === "down") {
+      const ip = clientIp(req.headers);
+      if (rateLimit(`report:${ip}`, 5).ok && (await reportAllowed(hashIp(ip)))) {
+        await fileReport(sanitizeReport(j)).catch((err) => console.error("[report] not stored:", err instanceof Error ? err.message : err));
+        count("report");
+      }
+    }
     await forward(entry);
   } catch {
     return NextResponse.json({ ok: false }, { status: 400 });

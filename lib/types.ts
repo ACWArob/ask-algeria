@@ -38,6 +38,9 @@ export interface AskMeta {
   /** Number of cross-source verification notes given to the model (conflicts / possibly outdated). */
   notes?: number;
   redactedServer: number;
+  /** Signed reference to this answer for an "Is this wrong?" report (lib/reports.ts), and the office it was written for. */
+  ref?: string;
+  place?: string;
   /** The spending guard said no: the text is a "paused" notice, so the page keeps the free results on screen. */
   paused?: boolean;
   /** Outside Algerian government services: the text is a short refusal (no model was called). */

@@ -88,14 +88,17 @@
     "whyWrong": "Qu'est-ce qui n'allait pas ?",
     "reasons": {
       "wrong_info": "Information fausse",
+      "outdated": "Information périmée",
       "wrong_office": "Mauvais bureau ou pays",
       "not_answered": "N'a pas répondu à ma question",
       "wrong_language": "Mauvaise langue",
       "other": "Autre chose"
     },
     "commentPlaceholder": "Facultatif : dites-nous quelle est la bonne réponse",
+    "reportWrong": "Une erreur ?",
+    "linkPlaceholder": "Facultatif : lien vers la page officielle qui donne la bonne réponse",
     "send": "Envoyer",
-    "feedbackNote": "Votre avis est enregistré avec cette question, jusqu'à 3 questions précédentes, le début de la réponse et votre commentaire (numéros personnels retirés).",
+    "feedbackNote": "Votre signalement est enregistré avec cette question, la réponse, ses sources et votre commentaire (numéros personnels retirés). Nous ne réutiliserons pas cette réponse avant de l'avoir vérifiée.",
     "checklist": "Faire une checklist",
     "checklistTitle": "Checklist",
     "copy": "Copier",
