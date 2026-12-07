@@ -8,6 +8,7 @@ import { searchChunks } from "@/lib/search";
 import { corpusById } from "@/lib/corpus";
 import { overBudget } from "@/lib/spend";
 import { dailyMetrics } from "@/lib/metrics";
+import { coolingDown, surgeOn } from "@/lib/surge";
 import modelEval from "@/data/model-eval.json";
 
 export const runtime = "nodejs";
@@ -56,7 +57,8 @@ export async function GET(req: Request) {
     search: search ? "ok" : "failing",
     pages,
     store,
-    ai: { status: aiNow, access, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, authErrors: ai ? authErrorCounts(ai) : null, credit: null, paused },
+    ai: { status: aiNow, access, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, authErrors: ai ? authErrorCounts(ai) : null, credit: null, paused, busy: coolingDown() ? "rate_limit" : null },
+    surge: surgeOn(),
     version: (process.env.VERCEL_GIT_COMMIT_SHA ?? "local").slice(0, 7),
     ms: Date.now() - started,
     ...(metrics !== undefined ? { metrics } : {}),

@@ -9,6 +9,7 @@
 import { createHmac } from "node:crypto";
 import { sharedKv } from "@/lib/kv";
 import { isPublic } from "@/lib/site";
+import { budgetCeilingUsd, quotaLimits, rawBudgetUsd } from "@/lib/surge";
 
 type Price = { in: number; out: number; inLong?: number; outLong?: number };
 const PRICES: Record<string, Price> = {
@@ -46,13 +47,11 @@ export function costUsd(model: string, u: Usage | null | undefined): number {
 
 const num = (v: string | undefined, d: number) => (v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Number(v) : d);
 /**
- * Daily budget in US$ (default 5). A typo like "500" must not lift the ceiling: values above $20 are capped unless
- * AI_BUDGET_OVERRIDE=1 is set as well.
+ * Daily budget in US$ (default 5; in surge mode SURGE_DAILY_BUDGET_USD, default 25, lib/surge.ts). A typo like "500"
+ * must not lift the ceiling: values above $20 ($100 in surge mode) are capped unless AI_BUDGET_OVERRIDE=1 is set too.
  */
 export function budgetUsd(env: Record<string, string | undefined> = process.env): number {
-  const v = num(env.AI_DAILY_BUDGET_USD, 5);
-  const max = env.AI_BUDGET_OVERRIDE === "1" ? Infinity : 20;
-  return Math.max(0, Math.min(v, max));
+  return Math.max(0, Math.min(rawBudgetUsd(env), budgetCeilingUsd(env)));
 }
 const today = (now: number) => new Date(now).toISOString().slice(0, 10);
 
@@ -103,27 +102,30 @@ const ipSecret = () => process.env.IP_HASH_SECRET || process.env.AUTH_SECRET || 
 export const hashIp = (ip: string, secret = ipSecret()) => createHmac("sha256", `aa-ip:${secret}`).update(ip).digest("base64url").slice(0, 22);
 const quotaKey = (kind: string, window: string, ip: string) => `aa:quota:${kind}:${window}:${hashIp(ip)}`;
 
-// Checks both windows and counts only an admitted request, atomically: a refused retry must not use up the day.
-// KEYS: spend, hour, day. ARGV: budget, hourly limit, daily limit (0 = off), TTL. Returns 1 = hour full, 2 = day full.
+// Checks every window and counts only an admitted request, atomically: a refused retry must not use up the day.
+// KEYS: spend, then windows in (hour, day) pairs: IP hour, IP day[, session hour, session day].
+// ARGV: budget, one limit per window (0 = off), TTL. Day windows are checked first.
+// Returns 0 = admitted, else the full window's number: 1 = IP hour, 2 = IP day, 3 = session hour, 4 = session day.
 const QUOTA_ADMIT = `
 if tonumber(redis.call("GET", KEYS[1]) or "0") >= tonumber(ARGV[1]) then
   return 0
 end
-local hourly = tonumber(ARGV[2])
-local daily = tonumber(ARGV[3])
-if daily > 0 and tonumber(redis.call("GET", KEYS[3]) or "0") >= daily then
-  return 2
+local n = #KEYS - 1
+for pass = 0, 1 do
+  for i = 1, n do
+    if (i % 2 == 0) == (pass == 0) then
+      local limit = tonumber(ARGV[i + 1])
+      if limit > 0 and tonumber(redis.call("GET", KEYS[i + 1]) or "0") >= limit then
+        return i
+      end
+    end
+  end
 end
-if hourly > 0 and tonumber(redis.call("GET", KEYS[2]) or "0") >= hourly then
-  return 1
-end
-if hourly > 0 then
-  redis.call("INCR", KEYS[2])
-  redis.call("EXPIRE", KEYS[2], ARGV[4])
-end
-if daily > 0 then
-  redis.call("INCR", KEYS[3])
-  redis.call("EXPIRE", KEYS[3], ARGV[4])
+for i = 1, n do
+  if tonumber(ARGV[i + 1]) > 0 then
+    redis.call("INCR", KEYS[i + 1])
+    redis.call("EXPIRE", KEYS[i + 1], ARGV[n + 2])
+  end
 end
 return 0
 `;
@@ -171,6 +173,8 @@ export async function allowAi(
   env: Record<string, string | undefined> = process.env,
   now = Date.now(),
   admin = false,
+  /** Visitor-session id (lib/session.ts): per-session limits apply only when one is given. */
+  session = "",
 ): Promise<{ ok: true } | { ok: false; reason: Block; retryAfterMs?: number }> {
   if (env.AI_DISABLED === "1" || env.AI_DISABLED === "true") return { ok: false, reason: "disabled" };
   // Public without a secret: visitor IPs would be hashed with a constant anyone can read in the repo. No paid calls.
@@ -186,9 +190,13 @@ export async function allowAi(
   }
   // Per-IP limits (docs/cost.md, "Per-IP limits"). Written answers: AI_HOURLY_PER_IP (default 15) and AI_DAILY_PER_IP
   // (default 60) per UTC hour and day. Translations: TRANSLATE_DAILY_PER_IP (default 10). 0 turns a limit off.
-  const hourly = kind === "ask" ? num(env.AI_HOURLY_PER_IP, 15) : 0;
-  const daily = kind === "ask" ? num(env.AI_DAILY_PER_IP, 60) : num(env.TRANSLATE_DAILY_PER_IP, 10);
-  if (admin || (hourly <= 0 && daily <= 0)) {
+  // Per-session limits (AI_HOURLY_PER_SESSION / AI_DAILY_PER_SESSION, off by default) and surge values: lib/surge.ts.
+  const q = quotaLimits(kind, env);
+  const hourly = q.hourlyPerIp;
+  const daily = q.dailyPerIp;
+  const sHourly = session ? q.hourlyPerSession : 0;
+  const sDaily = session ? q.dailyPerSession : 0;
+  if (admin || (hourly <= 0 && daily <= 0 && sHourly <= 0 && sDaily <= 0)) {
     // No per-visitor count: an admin in tester mode (lib/admin.ts), or both limits are off. The kill switch and budget
     // were checked above; the shared spend is read again so another instance's spending still stops everyone. The
     // visitor's own count is untouched.
@@ -205,29 +213,37 @@ export async function allowAi(
     return { ok: true };
   }
   const visitor = `${kind}:${ip}`;
-  const blockedFor = (refused.get(visitor) ?? 0) - now;
+  const visitorSession = session ? `${kind}:s:${session}` : "";
+  const blockedFor = Math.max((refused.get(visitor) ?? 0) - now, visitorSession ? (refused.get(visitorSession) ?? 0) - now : 0);
   if (blockedFor > 0) return { ok: false, reason: "quota", retryAfterMs: blockedFor };
 
   const hour = new Date(now).toISOString().slice(0, 13);
   const asked = day;
-  const hourKey = quotaKey(kind, hour, ip);
-  const dayKey = quotaKey(kind, asked, ip);
+  // Windows in (hour, day) pairs, matching QUOTA_ADMIT's numbering: 1 IP hour, 2 IP day, 3 session hour, 4 session day.
+  const windows: [string, number][] = [
+    [quotaKey(kind, hour, ip), hourly],
+    [quotaKey(kind, asked, ip), daily],
+  ];
+  if (sHourly > 0 || sDaily > 0) windows.push([quotaKey(`${kind}-s`, hour, session), sHourly], [quotaKey(`${kind}-s`, asked, session), sDaily]);
   const refuse = (full: number) => {
-    const retryAfterMs = untilReset(now, full === 2 ? 24 * HOUR_MS : HOUR_MS);
-    remember(refused, visitor, now + retryAfterMs);
+    const retryAfterMs = untilReset(now, full % 2 === 0 ? 24 * HOUR_MS : HOUR_MS);
+    // A full session window refuses only that session, not everyone behind the same address.
+    remember(refused, full > 2 ? visitorSession : visitor, now + retryAfterMs);
     return { ok: false as const, reason: "quota" as const, retryAfterMs };
   };
   const kv = sharedKv();
   if (!kv && needsSharedStore(env)) return { ok: false, reason: "disabled" };
   if (!kv) {
-    if (daily > 0 && (perIp.get(dayKey) ?? 0) >= daily) return refuse(2);
-    if (hourly > 0 && (perIp.get(hourKey) ?? 0) >= hourly) return refuse(1);
-    remember(perIp, hourKey, (perIp.get(hourKey) ?? 0) + 1);
-    remember(perIp, dayKey, (perIp.get(dayKey) ?? 0) + 1);
+    const order = [2, 4, 1, 3].filter((w) => w <= windows.length);
+    for (const w of order) {
+      const [key, limit] = windows[w - 1];
+      if (limit > 0 && (perIp.get(key) ?? 0) >= limit) return refuse(w);
+    }
+    for (const [key, limit] of windows) if (limit > 0) remember(perIp, key, (perIp.get(key) ?? 0) + 1);
     return { ok: true };
   }
   const r = await kv.pipeline(
-    [["GET", spendKey(asked)], ["EVAL", QUOTA_ADMIT, 3, spendKey(asked), hourKey, dayKey, budget, hourly, daily, KEY_TTL_S]],
+    [["GET", spendKey(asked)], ["EVAL", QUOTA_ADMIT, 1 + windows.length, spendKey(asked), ...windows.map((w) => w[0]), budget, ...windows.map((w) => w[1]), KEY_TTL_S]],
     { critical: true },
   );
   if (!r || r[1] === null || !Number.isFinite(Number(r[1]))) return { ok: false, reason: "disabled" };

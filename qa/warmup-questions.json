@@ -1,0 +1,1002 @@
+[
+ {
+  "q": "How do I renew my biometric passport?",
+  "lang": "en",
+  "from": "home"
+ },
+ {
+  "q": "How do I get a 12S birth certificate online?",
+  "lang": "en",
+  "from": "home"
+ },
+ {
+  "q": "How do I request a criminal record extract (casier judiciaire)?",
+  "lang": "en",
+  "from": "home"
+ },
+ {
+  "q": "How do I register with CNAS as an employee?",
+  "lang": "en",
+  "from": "home"
+ },
+ {
+  "q": "Where and when are Bac results published?",
+  "lang": "en",
+  "from": "home"
+ },
+ {
+  "q": "How do I follow my AADL housing application?",
+  "lang": "en",
+  "from": "home"
+ },
+ {
+  "q": "How do I register as an auto-entrepreneur?",
+  "lang": "en",
+  "from": "home"
+ },
+ {
+  "q": "How do I order an Edahabia card from Algérie Poste?",
+  "lang": "en",
+  "from": "home"
+ },
+ {
+  "q": "kifach nsajel f l'CNAS?",
+  "lang": "en",
+  "from": "home"
+ },
+ {
+  "q": "Comment demander un extrait de casier judiciaire ?",
+  "lang": "en",
+  "from": "home"
+ },
+ {
+  "q": "Comment renouveler mon passeport biométrique ?",
+  "lang": "fr",
+  "from": "home"
+ },
+ {
+  "q": "Comment obtenir un extrait de naissance 12S en ligne ?",
+  "lang": "fr",
+  "from": "home"
+ },
+ {
+  "q": "Comment demander un extrait de casier judiciaire ?",
+  "lang": "fr",
+  "from": "home"
+ },
+ {
+  "q": "Comment s'affilier à la CNAS en tant que salarié ?",
+  "lang": "fr",
+  "from": "home"
+ },
+ {
+  "q": "Où et quand sont publiés les résultats du Bac ?",
+  "lang": "fr",
+  "from": "home"
+ },
+ {
+  "q": "Comment suivre mon dossier de logement AADL ?",
+  "lang": "fr",
+  "from": "home"
+ },
+ {
+  "q": "Comment s'inscrire comme auto-entrepreneur ?",
+  "lang": "fr",
+  "from": "home"
+ },
+ {
+  "q": "Comment commander la carte Edahabia d'Algérie Poste ?",
+  "lang": "fr",
+  "from": "home"
+ },
+ {
+  "q": "kifach nsajel f l'CNAS?",
+  "lang": "fr",
+  "from": "home"
+ },
+ {
+  "q": "كيفاش نطلب الكازيي جوديسيير؟",
+  "lang": "fr",
+  "from": "home"
+ },
+ {
+  "q": "كيف أجدّد جواز السفر البيومتري؟",
+  "lang": "ar",
+  "from": "home"
+ },
+ {
+  "q": "كيف أستخرج شهادة الميلاد 12 خ عبر الإنترنت؟",
+  "lang": "ar",
+  "from": "home"
+ },
+ {
+  "q": "كيف أطلب صحيفة السوابق العدلية؟",
+  "lang": "ar",
+  "from": "home"
+ },
+ {
+  "q": "كيف أنتسب إلى الصندوق الوطني للتأمينات الاجتماعية (CNAS) كأجير؟",
+  "lang": "ar",
+  "from": "home"
+ },
+ {
+  "q": "أين ومتى تُعلن نتائج البكالوريا؟",
+  "lang": "ar",
+  "from": "home"
+ },
+ {
+  "q": "كيف أتابع ملف السكن في وكالة عدل؟",
+  "lang": "ar",
+  "from": "home"
+ },
+ {
+  "q": "كيف أسجّل بصفة مقاول ذاتي؟",
+  "lang": "ar",
+  "from": "home"
+ },
+ {
+  "q": "كيف أطلب البطاقة الذهبية من بريد الجزائر؟",
+  "lang": "ar",
+  "from": "home"
+ },
+ {
+  "q": "kifach nsajel f l'CNAS?",
+  "lang": "ar",
+  "from": "home"
+ },
+ {
+  "q": "Comment demander un extrait de casier judiciaire ?",
+  "lang": "ar",
+  "from": "home"
+ },
+ {
+  "q": "كيفاش نجدد الباسبور البيومتري؟",
+  "lang": "dz",
+  "from": "home"
+ },
+ {
+  "q": "كيفاش نخرج شهادة الميلاد 12S من الأنترنت؟",
+  "lang": "dz",
+  "from": "home"
+ },
+ {
+  "q": "كيفاش نطلب الكازيي جوديسيير (صحيفة السوابق)؟",
+  "lang": "dz",
+  "from": "home"
+ },
+ {
+  "q": "كيفاش نتسجّل في الكناس كي نكون خدام؟",
+  "lang": "dz",
+  "from": "home"
+ },
+ {
+  "q": "وين ووقتاش يخرجو نتائج الباك؟",
+  "lang": "dz",
+  "from": "home"
+ },
+ {
+  "q": "كيفاش نتبّع الدوسي تاع عدل؟",
+  "lang": "dz",
+  "from": "home"
+ },
+ {
+  "q": "كيفاش نتسجّل أوطو أونتروبرونور؟",
+  "lang": "dz",
+  "from": "home"
+ },
+ {
+  "q": "كيفاش نطلب الكارطة الذهبية من البوسطة؟",
+  "lang": "dz",
+  "from": "home"
+ },
+ {
+  "q": "kifach nsajel f l'CNAS?",
+  "lang": "dz",
+  "from": "home"
+ },
+ {
+  "q": "Comment demander un extrait de casier judiciaire ?",
+  "lang": "dz",
+  "from": "home"
+ },
+ {
+  "q": "السلام عليكم ورحمة الله. كيف ابدا التأشيرة",
+  "lang": "ar",
+  "from": "common:w0113"
+ },
+ {
+  "q": "does paypal work in Algeria?",
+  "lang": "en",
+  "from": "common:w0076"
+ },
+ {
+  "q": "هل الحرفين يسططعو تسجيل في عدل 3",
+  "lang": "dz",
+  "from": "common:w0024"
+ },
+ {
+  "q": "Faut il se marier en France ou en Algérie ?",
+  "lang": "fr",
+  "from": "common:w0231"
+ },
+ {
+  "q": "هل هناك مناصب عمل تخص الطلبة بتيسمسيلت",
+  "lang": "ar",
+  "from": "common:w0039"
+ },
+ {
+  "q": "Peut-on aller en Iran avec un passeport algérien ?",
+  "lang": "fr",
+  "from": "common:w0183"
+ },
+ {
+  "q": "How to bring your car to Algeria",
+  "lang": "en",
+  "from": "common:w0199"
+ },
+ {
+  "q": "هل يمكن احتساب مدة الاستبقاء في التقاعد النسبي",
+  "lang": "ar",
+  "from": "common:w0058"
+ },
+ {
+  "q": "À quoi sert le 12S ?",
+  "lang": "fr",
+  "from": "common:w0266"
+ },
+ {
+  "q": "هل يمكن الترشح بمعدل الموزون",
+  "lang": "ar",
+  "from": "common:w0101"
+ },
+ {
+  "q": "Is consular registration mandatory?",
+  "lang": "en",
+  "from": "common:v0518"
+ },
+ {
+  "q": "Peut-on acquérir la nationalité algérienne ?",
+  "lang": "fr",
+  "from": "common:w0250"
+ },
+ {
+  "q": "How do I renew an Algerian driving licence?",
+  "lang": "en",
+  "from": "common:v0519"
+ },
+ {
+  "q": "How do I check the status of my court case online?",
+  "lang": "en",
+  "from": "common:v0459"
+ },
+ {
+  "q": "et est ce que je dois payer des impôts en Algérie?",
+  "lang": "fr",
+  "from": "common:w0243"
+ },
+ {
+  "q": "How do I register a death at the Algerian consulate?",
+  "lang": "en",
+  "from": "common:v0522"
+ },
+ {
+  "q": "Nouvelle loi pour les passeports algériens : info ou intox?",
+  "lang": "fr",
+  "from": "common:w0008"
+ },
+ {
+  "q": "Que pensez-vous de la connexion Internet en Algérie?",
+  "lang": "fr",
+  "from": "common:w0259"
+ },
+ {
+  "q": "carte militaire algerienne",
+  "lang": "fr",
+  "from": "common:w0265"
+ },
+ {
+  "q": "How much does a fredha cost?",
+  "lang": "en",
+  "from": "common:v0432"
+ },
+ {
+  "q": "هل يمكنني الاستفادة بالسجل التجاري",
+  "lang": "ar",
+  "from": "common:w0161"
+ },
+ {
+  "q": "كيف أطلب تقسيط فاتورة غاز متراكمة قبل قطع التموين؟",
+  "lang": "ar",
+  "from": "common:v0503"
+ },
+ {
+  "q": "Can I get my Algerian criminal record online?",
+  "lang": "en",
+  "from": "common:v0402"
+ },
+ {
+  "q": "Is there an algerian embassy in singapore?",
+  "lang": "en",
+  "from": "common:w0244"
+ },
+ {
+  "q": "À quoi sert la carte consulaire ?",
+  "lang": "fr",
+  "from": "common:w0261"
+ },
+ {
+  "q": "Quel est le montant des dépenses médicales et des soins de santé courants pour mon enfant ?",
+  "lang": "fr",
+  "from": "common:w0256"
+ },
+ {
+  "q": "Combien coûte une procuration au consulat ?",
+  "lang": "fr",
+  "from": "common:v0205"
+ },
+ {
+  "q": "La carte d'identité est elle obligatoire si j'ai un passeport ?",
+  "lang": "fr",
+  "from": "common:v0338"
+ },
+ {
+  "q": "\"Motif du séjour\" visa touristique Algérie?",
+  "lang": "fr",
+  "from": "common:w0148"
+ },
+ {
+  "q": "هل يقبل القرض البنكي الاسلامي",
+  "lang": "ar",
+  "from": "common:w0072"
+ },
+ {
+  "q": "السلام عليكم هل بدا التسجيل في عدل",
+  "lang": "ar",
+  "from": "common:w0020"
+ },
+ {
+  "q": "livret de famille dya3li, win nrou7 w ch7al y9oud",
+  "lang": "dz",
+  "from": "common:v0601"
+ },
+ {
+  "q": "Candidature au Consulat comment postuler ?",
+  "lang": "fr",
+  "from": "common:w0045"
+ },
+ {
+  "q": "Do British friends need a visa to attend my wedding in Algeria?",
+  "lang": "en",
+  "from": "common:v0539"
+ },
+ {
+  "q": "What was the customs process like?",
+  "lang": "en",
+  "from": "common:w0201"
+ },
+ {
+  "q": "هل يمكن احتساب الخدمة الوطنية في التقاعد النسبي",
+  "lang": "ar",
+  "from": "common:w0055"
+ },
+ {
+  "q": "Quel est le délai pour obtenir un 12S ?",
+  "lang": "fr",
+  "from": "common:w0268"
+ },
+ {
+  "q": "شحال معدل القبول ربي يعيشك ؟",
+  "lang": "dz",
+  "from": "common:w0107"
+ },
+ {
+  "q": "comment obtenir une résidence en algerie",
+  "lang": "fr",
+  "from": "common:w0187"
+ },
+ {
+  "q": "et comment obtenir la nationalité algerienne ?",
+  "lang": "fr",
+  "from": "common:w0254"
+ },
+ {
+  "q": "Comment faire un permis international en Algérie ?",
+  "lang": "fr",
+  "from": "common:v0295"
+ },
+ {
+  "q": "Puis-je faire ma procuration sans me déplacer au consulat ?",
+  "lang": "fr",
+  "from": "common:w0278"
+ },
+ {
+  "q": "sous-traiter des prestations services (export)-impôts?",
+  "lang": "fr",
+  "from": "common:w0240"
+ },
+ {
+  "q": "Combien de copies de l’acte de décès dois-je demander ?",
+  "lang": "fr",
+  "from": "common:w0274"
+ },
+ {
+  "q": "How much does it cost to renew an Algerian passport as a student abroad?",
+  "lang": "en",
+  "from": "common:v0595"
+ },
+ {
+  "q": "How do I check how many SIM cards are registered under my ID?",
+  "lang": "en",
+  "from": "common:v0336"
+ },
+ {
+  "q": "Do I need proof of my military service status to get married at the consulate?",
+  "lang": "en",
+  "from": "common:v0517"
+ },
+ {
+  "q": "La fredha se fait chez un notaire ou au tribunal ?",
+  "lang": "fr",
+  "from": "common:v0236"
+ },
+ {
+  "q": "How do I check if a company name is already taken?",
+  "lang": "en",
+  "from": "common:v0332"
+ },
+ {
+  "q": "Et quand SONELGAZ ne répond pas, qui faudrait il appeler?",
+  "lang": "fr",
+  "from": "common:w0164"
+ },
+ {
+  "q": "كم من الوقت يجب أن يمر على تنفيذ العقوبة حتى أتمكن من طلب رد الاعتبار؟",
+  "lang": "ar",
+  "from": "common:v0568"
+ },
+ {
+  "q": "Horaires : quels sont les horaires d’ouverture ?",
+  "lang": "fr",
+  "from": "common:w0246"
+ },
+ {
+  "q": "La carte consulaire se fait le jour même ?",
+  "lang": "fr",
+  "from": "common:v0339"
+ },
+ {
+  "q": "Existe-t-il un système de sécurité sociale ou est-il préférable davoir recours à une assurance santé privée?",
+  "lang": "fr",
+  "from": "common:w0257"
+ },
+ {
+  "q": "كيف أصادق على شهادة عمل صادرة من شركة أغلقت منذ سنوات لاستعمالها في ملف الهجرة؟",
+  "lang": "ar",
+  "from": "common:v0567"
+ },
+ {
+  "q": "ضاعت بطاقة التعريف الوطنية لابنتي القاصرة، وأنا مطلقة وهي في حضانتي، فهل يمكنني التصريح بالضياع وطلب بطاقة جديدة دون حضور والدها؟",
+  "lang": "ar",
+  "from": "common:v0702"
+ },
+ {
+  "q": "Quels documents pour obtenir un visas famille?",
+  "lang": "fr",
+  "from": "common:w0122"
+ },
+ {
+  "q": "Distributeur d'euro à Béjaia ?",
+  "lang": "fr",
+  "from": "common:w0099"
+ },
+ {
+  "q": "Comment trouver un logement à Alger ?",
+  "lang": "fr",
+  "from": "common:w0035"
+ },
+ {
+  "q": "What are the formalities to get married in Algeria?",
+  "lang": "en",
+  "from": "common:w0220"
+ },
+ {
+  "q": "Anyone knows any recruitment consultancy in Algiers?",
+  "lang": "en",
+  "from": "common:w0046"
+ },
+ {
+  "q": "هل يمكنني السفر إلى الجزائر ببطاقة التعريف الوطنية فقط دون جواز سفر؟",
+  "lang": "ar",
+  "from": "common:v0689"
+ },
+ {
+  "q": "ما هي شروط استيراد سيارة سياحية من طرف مقيم في الجزائر؟",
+  "lang": "ar",
+  "from": "common:v0688"
+ },
+ {
+  "q": "سوأل.كم؟عددسين.التقاعدالمسبق.وسنوات.العمال؟والعمر",
+  "lang": "ar",
+  "from": "common:w0057"
+ },
+ {
+  "q": "kifach nkhrej acte de naissance men internet",
+  "lang": "dz",
+  "from": "common:v0600"
+ },
+ {
+  "q": "التقنيين شحال معدل القبول تعهم ؟",
+  "lang": "dz",
+  "from": "common:w0103"
+ },
+ {
+  "q": "Quels documents pour la carte consulaire ?",
+  "lang": "fr",
+  "from": "common:v0266"
+ },
+ {
+  "q": "Quels sont les avantages d'obtenir la nationalité algérienne ?",
+  "lang": "fr",
+  "from": "common:w0251"
+ },
+ {
+  "q": "Can I check online if my new biometric license is ready?",
+  "lang": "en",
+  "from": "common:v0537"
+ },
+ {
+  "q": "Un parent alité peut-il encore signer une procuration valable ?",
+  "lang": "fr",
+  "from": "common:w0279"
+ },
+ {
+  "q": "Can I get my tax clearance document online or do I have to queue?",
+  "lang": "en",
+  "from": "common:v0330"
+ },
+ {
+  "q": "Qui peut déclarer le décès si je ne suis pas sur place ?",
+  "lang": "fr",
+  "from": "common:w0273"
+ },
+ {
+  "q": "خويا راهو في الحبس في فرنسا والباسبور تاعو كمل، العايلة تقدر تجددهولو ولا لازم هو بروحو؟",
+  "lang": "dz",
+  "from": "common:v0642"
+ },
+ {
+  "q": "فليكسيت لنيميرو غالط 2000 دج في أوريدو، نقدر نسترجع دراهمي ولا راحو",
+  "lang": "dz",
+  "from": "common:v0364"
+ },
+ {
+  "q": "Peut-on renouveler un passeport sans papier du service national quand on a 19 ans ?",
+  "lang": "fr",
+  "from": "common:v0293"
+ },
+ {
+  "q": "هل يرث الحفيد من جده إذا توفي والده قبل الجد، وكيف يثبت ذلك عند الموثق؟",
+  "lang": "ar",
+  "from": "common:v0588"
+ },
+ {
+  "q": "Est-ce que l'état subventionne les créations d'entreprises ?",
+  "lang": "fr",
+  "from": "common:w0162"
+ },
+ {
+  "q": "هل يمكن للزبون الحصول على شهادة اول تاريخ لاستعمال الكهرباء أم لا ؟ وشكرا ..",
+  "lang": "ar",
+  "from": "common:w0165"
+ },
+ {
+  "q": "casier judiciaire men internet ma habch yetla3, ygoli les informations ghalta, wach ndir",
+  "lang": "dz",
+  "from": "common:v0514"
+ },
+ {
+  "q": "Adresse : l’adresse est-elle 7 quai Stéphane Jay ou 6 rue du commerce à Grenoble ?",
+  "lang": "fr",
+  "from": "common:w0247"
+ },
+ {
+  "q": "La carte consulaire algérienne est-elle payante au Portugal ?",
+  "lang": "fr",
+  "from": "common:w0262"
+ },
+ {
+  "q": "weldi tzad b maladie rare, nhabou nqaddmou dossier lel prise en charge à l'étranger, mnin nebdaw w chhal ya5od waqt",
+  "lang": "dz",
+  "from": "common:v0387"
+ },
+ {
+  "q": "How much is a tourist visa for a British citizen?",
+  "lang": "en",
+  "from": "common:v0563"
+ },
+ {
+  "q": "Où changer des euros en dinars, à Alger ?",
+  "lang": "fr",
+  "from": "common:w0096"
+ },
+ {
+  "q": "quelle est la date de l’ouverture de LAADL 3?",
+  "lang": "fr",
+  "from": "common:w0018"
+ },
+ {
+  "q": "Quelles sont les formalités pour se marier en Algérie ?",
+  "lang": "fr",
+  "from": "common:w0234"
+ },
+ {
+  "q": "Comment trouver un travail à Alger avant d'y arriver ?",
+  "lang": "fr",
+  "from": "common:w0048"
+ },
+ {
+  "q": "est-il possible de passer la frontière entre Maroc et Algérie en bus?",
+  "lang": "fr",
+  "from": "common:w0173"
+ },
+ {
+  "q": "que va t on nous demander à la douane en arrivant à Alger ?",
+  "lang": "fr",
+  "from": "common:w0215"
+ },
+ {
+  "q": "How do I check if my old employer actually declared me to CNAS?",
+  "lang": "en",
+  "from": "common:v0329"
+ },
+ {
+  "q": "Comment procéder pour déclarer une naissance ?",
+  "lang": "fr",
+  "from": "common:w0010"
+ },
+ {
+  "q": "هل نقدم شهادة الماستر بدلا من الماجستير ؟",
+  "lang": "ar",
+  "from": "common:w0105"
+ },
+ {
+  "q": "ما هي وثائق استخراج بطاقة التسجيل القنصلي للقاصر؟",
+  "lang": "ar",
+  "from": "common:v0686"
+ },
+ {
+  "q": "Est-il possible pour elle d'obtenir la nationalité Algérienne ?",
+  "lang": "fr",
+  "from": "common:w0252"
+ },
+ {
+  "q": "How do you go about registering an imported car in Algeria?",
+  "lang": "en",
+  "from": "common:w0153"
+ },
+ {
+  "q": "Plusieurs mandataires, plusieurs opérations : une procuration par objet ?",
+  "lang": "fr",
+  "from": "common:w0276"
+ },
+ {
+  "q": "2-Faut il que je déclare aux impôts algériens la provenance de ces virements?",
+  "lang": "fr",
+  "from": "common:w0242"
+ },
+ {
+  "q": "ما هي الوثائق المطلوبة لاستخراج رخصة دفن مغترب في الجزائر؟",
+  "lang": "ar",
+  "from": "common:v0690"
+ },
+ {
+  "q": "يوجد خطأ في كتابة اسم والدتي بالحروف اللاتينية في جواز سفري الجديد، فهل أدفع الرسوم من جديد لتصحيحه؟",
+  "lang": "ar",
+  "from": "common:v0711"
+ },
+ {
+  "q": "Quelles sont les différentes offres de connexion Internet disponibles en Algérie?",
+  "lang": "fr",
+  "from": "common:w0260"
+ },
+ {
+  "q": "Can the national service deferment be done online or do I have to show up in person?",
+  "lang": "en",
+  "from": "common:v0535"
+ },
+ {
+  "q": "وهبت لي والدتي شقة قبل وفاتها لكن العقد لم يشهر، وإخوتي يعتبرونها من التركة، ما موقفي؟",
+  "lang": "ar",
+  "from": "common:v0621"
+ },
+ {
+  "q": "هل يجوز تسجيل ابني البالغ سبع عشرة سنة شريكا في الشركة العائلية، وما الإجراءات المطلوبة لذلك؟",
+  "lang": "ar",
+  "from": "common:v0500"
+ },
+ {
+  "q": "جاتني فاتورة تاع تريسيتي فيها استهلاك تاع واحد خور، نظن غلطو في الكونتور، كيفاش ندير réclamation",
+  "lang": "dz",
+  "from": "common:v0419"
+ },
+ {
+  "q": "How do I get a criminal record extract for my deceased brother, a foreign insurer is asking for it",
+  "lang": "en",
+  "from": "common:v0346"
+ },
+ {
+  "q": "RDV : faut-il prendre rendez-vous pour déposer son dossier, ou simplement venir sur les horaires d’ouvertures ?",
+  "lang": "fr",
+  "from": "common:w0245"
+ },
+ {
+  "q": "My consular registration has my maiden name and now I'm divorced and remarried, what do they need to update it?",
+  "lang": "en",
+  "from": "common:v0561"
+ },
+ {
+  "q": "Pensez vous que mon visa arrivera avant mon depart ?",
+  "lang": "fr",
+  "from": "common:w0128"
+ },
+ {
+  "q": "هل توجد امكانية الشراء بالتقسبط عن طريق البنك؟",
+  "lang": "ar",
+  "from": "common:w0070"
+ },
+ {
+  "q": "زوجي عامل حر وانا موظفة في دولة هل استفيد من عدل3",
+  "lang": "ar",
+  "from": "common:w0027"
+ },
+ {
+  "q": "Would I have trouble getting married to a man in Algeria?",
+  "lang": "en",
+  "from": "common:w0218"
+ },
+ {
+  "q": "Trouver du travail pour les français est-il difficile?",
+  "lang": "fr",
+  "from": "common:w0053"
+ },
+ {
+  "q": "Dois-je aussi demander/faire les autorisation parternelle de voyage ?",
+  "lang": "fr",
+  "from": "common:w0177"
+ },
+ {
+  "q": "What's the customs allowance for a tourist entering Algeria?",
+  "lang": "en",
+  "from": "common:v0520"
+ },
+ {
+  "q": "S'installer en Algérie pour ma Retraite - Formalités administratifs?",
+  "lang": "fr",
+  "from": "common:w0066"
+ },
+ {
+  "q": "How long is an Algerian birth certificate valid for?",
+  "lang": "en",
+  "from": "common:v0482"
+ },
+ {
+  "q": "هل يمكن لحاملي شهادة بكالوريا قديمة أن تسجل",
+  "lang": "ar",
+  "from": "common:w0104"
+ },
+ {
+  "q": "HOW DO I GET THERE AND BECOME A PERMANENT RESIDENT?",
+  "lang": "en",
+  "from": "common:w0190"
+ },
+ {
+  "q": "Will I get a permanent residence permit there or Algerian nationality?",
+  "lang": "en",
+  "from": "common:w0249"
+ },
+ {
+  "q": "هل عند السحب البطاقة يكفى الوصل الخلاص ام لابد إحضار السيارة",
+  "lang": "ar",
+  "from": "common:w0152"
+ },
+ {
+  "q": "Pensait vous connaître 1 mandataire pouvant faire les démarches à ma place?",
+  "lang": "fr",
+  "from": "common:w0160"
+ },
+ {
+  "q": "كيف أقدم طعنا في تقييم ضريبي أراه مبالغا فيه إذا كنت قد استلمت الإشعار متأخرا بسبب تغيير العنوان؟",
+  "lang": "ar",
+  "from": "common:v0498"
+ },
+ {
+  "q": "Faut-il rapatrier le corps si mon parent est décédé en Algérie ?",
+  "lang": "fr",
+  "from": "common:w0272"
+ },
+ {
+  "q": "mais comment faire pour avoir le passport et la carte biometrique. la procedure s'il vous plait. merci",
+  "lang": "fr",
+  "from": "common:w0004"
+ },
+ {
+  "q": "كيف أقدم شكوى لدى سلطة الضبط ضد متعامل هاتف خصم مني اشتراكات لم أطلبها ورفضت الوكالة إرجاعها؟",
+  "lang": "ar",
+  "from": "common:v0504"
+ },
+ {
+  "q": "Qui est concerné par le service national algérien quand on est binational en France ?",
+  "lang": "fr",
+  "from": "common:w0264"
+ },
+ {
+  "q": "If an heir has been missing for over ten years and nobody knows if hes alive, what happens to the estate",
+  "lang": "en",
+  "from": "common:v0404"
+ },
+ {
+  "q": "عندي registre de commerce قديم نسيتو من 2012 ودروك بغيت نحل نشاط جديد وقالولي لازم نشطب القديم، شحال تطول و واش نخلص ديون",
+  "lang": "dz",
+  "from": "common:v0444"
+ },
+ {
+  "q": "Fuite d'eau après le compteur pendant notre absence, la facture SEAAL est multipliée par dix, y a-t-il un dégrèvement possible ?",
+  "lang": "fr",
+  "from": "common:v0167"
+ },
+ {
+  "q": "Mon casier mentionne une affaire qui concerne un homonyme né le même jour que moi je pense, comment contester ça ?",
+  "lang": "fr",
+  "from": "common:v0122"
+ },
+ {
+  "q": "What documentation is necessary for visa and marriage?",
+  "lang": "en",
+  "from": "common:w0114"
+ },
+ {
+  "q": "Can we get Visa or master card with algerian currency?",
+  "lang": "en",
+  "from": "common:w0080"
+ },
+ {
+  "q": "Is that THAT hard to find an apartment in Algiers?",
+  "lang": "en",
+  "from": "common:w0033"
+ },
+ {
+  "q": "Où demander une fiche familiale quand on habite à l'étranger ?",
+  "lang": "fr",
+  "from": "common:v0259"
+ },
+ {
+  "q": "انا عندي شهادة الباكالوريا فقط هل هي من ضمن محنة البطالة",
+  "lang": "ar",
+  "from": "common:w0043"
+ },
+ {
+  "q": "Pourrais je retourner en Algérie avec un passeport biométrique valide?",
+  "lang": "fr",
+  "from": "common:w0182"
+ },
+ {
+  "q": "Combien de parfum et de cigarettes on a le droit de ramener ?",
+  "lang": "fr",
+  "from": "common:v0268"
+ },
+ {
+  "q": "انا موظف ببلدية التلة عملت 34 سنة كاملة . الان ارغب في التقاعد المسبق كيف العمل",
+  "lang": "ar",
+  "from": "common:w0064"
+ },
+ {
+  "q": "Comment demander un acte de naissance 12S depuis la France ?",
+  "lang": "fr",
+  "from": "common:w0267"
+ },
+ {
+  "q": "هل يوجد المبيت وبرنامج الدراسة لغير المقيمين",
+  "lang": "ar",
+  "from": "common:w0100"
+ },
+ {
+  "q": "how do i become a resident/permanent resident of algeria",
+  "lang": "en",
+  "from": "common:w0186"
+ },
+ {
+  "q": "Combien de temps pour avoir un certificat de nationalité au tribunal ?",
+  "lang": "fr",
+  "from": "common:v0232"
+ },
+ {
+  "q": "Avez-vous déjà souscrit une assurance frontière pour une moto ?",
+  "lang": "fr",
+  "from": "common:w0156"
+ },
+ {
+  "q": "Une procuration faite chez un notaire néerlandais est-elle valable en Algérie ?",
+  "lang": "fr",
+  "from": "common:w0277"
+ },
+ {
+  "q": "شريت دار من عند واحد وطلع ما خلصش الضريبة العقارية من سنين، أنا لي نخلصها ولا هو؟ والنوطار ما قال والو",
+  "lang": "dz",
+  "from": "common:v0386"
+ },
+ {
+  "q": "Décès et inhumation en Algérie : qui paie l’enterrement sur place ?",
+  "lang": "fr",
+  "from": "common:w0269"
+ },
+ {
+  "q": "Doit-il refaire son passeport algérien en indiquant cette fois son deuxième prénom ou ce ne sera pas nécessaire ?",
+  "lang": "fr",
+  "from": "common:w0007"
+ },
+ {
+  "q": "بغيت نحبس ليدوم تاع خويا لي مشى لفرنسا وخلا الخط يتفوتر، واش لازم procuration ولا يكفي نروح أنا",
+  "lang": "dz",
+  "from": "common:v0448"
+ },
+ {
+  "q": "Service militaire algérien et binational en France : quelle démarche selon votre situation ?",
+  "lang": "fr",
+  "from": "common:w0263"
+ },
+ {
+  "q": "راجلي مات و عندي معاه زوج ولاد صغار، دار الشيخ حابين يدخلو في الكونت تاعو، واش من وراق ندير باش نحمي حق ولادي",
+  "lang": "dz",
+  "from": "common:v0488"
+ },
+ {
+  "q": "Quel visa dois je demander et a qui pour aller en Algérie ?",
+  "lang": "fr",
+  "from": "common:w0139"
+ },
+ {
+  "q": "Quels sont les frais de réception de la banque au bled ?",
+  "lang": "fr",
+  "from": "common:w0086"
+ },
+ {
+  "q": "انا جزائرية عند 4اطفال هل من الممكن ان احصل على مسكن",
+  "lang": "ar",
+  "from": "common:w0032"
+ },
+ {
+  "q": "Also, will it be a legally binding marriage if I'm not Muslim ?",
+  "lang": "en",
+  "from": "common:w0226"
+ },
+ {
+  "q": "هل يمكن تسجيل البطال ب شهادة الراتب الشهري للام للابن بطال",
+  "lang": "ar",
+  "from": "common:w0042"
+ },
+ {
+  "q": "Faut il une autorisation pour qu'un mineur sorte d'Algérie avec sa mère ?",
+  "lang": "fr",
+  "from": "common:v0297"
+ },
+ {
+  "q": "Je crois avoir vu quelque part que nous devons déclarer nos euros ?",
+  "lang": "fr",
+  "from": "common:w0216"
+ },
+ {
+  "q": "لدي خبرة 34 سنة في القطاع الخاص عمري 54 هل أستفيد من التقاعد المسبق وماهي الإجراءات المتخذة؟",
+  "lang": "ar",
+  "from": "common:w0063"
+ },
+ {
+  "q": "C'est quoi la différence entre l'acte de naissance 12S et l'extrait normal ?",
+  "lang": "fr",
+  "from": "common:v0258"
+ },
+ {
+  "q": "How do I get my Algerian diploma apostilled?",
+  "lang": "en",
+  "from": "common:v0327"
+ }
+]

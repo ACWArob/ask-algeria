@@ -8,6 +8,11 @@
 - `ai.authErrors`: credit/key errors in the last hour and 24 hours. Balance errors are recorded when a written answer or translation fails.
 - `store`: the shared Redis store (budget, quotas, cache).
 
+## Telegram watchdog (live)
+
+`ops/monitor/health-watch.sh` runs every minute on the kotrai server and alerts Adam on Telegram (@katroibot) when
+`/api/health` changes: down, slow, search or AI failing, answers paused or busy, store down. Details: LAUNCH-DAY.md §5.
+
 ## External monitor (recommended: GitHub's 10-minute cron really runs only a few times a day)
 
 Free option: UptimeRobot (5-minute checks, email alerts). Adam's steps, about 3 minutes:

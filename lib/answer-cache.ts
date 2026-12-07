@@ -155,7 +155,12 @@ export function corpusVersion(): string {
     const c = path.join(dir, "corpus.json");
     built = existsSync(c) ? `corpus@${statSync(c).mtimeMs}` : "seed";
   }
-  const deploy = process.env.VERCEL_GIT_COMMIT_SHA || process.env.VERCEL_DEPLOYMENT_ID || process.env.COMMIT_REF || "dev";
+  // ANSWER_CACHE_ACROSS_DEPLOYS=1 (launch day, LAUNCH-DAY.md): a redeploy keeps the warmed cache. The index build
+  // and PROMPT_VERSION stay in the key, so new pages or a new prompt still start a fresh cache.
+  const deploy =
+    process.env.ANSWER_CACHE_ACROSS_DEPLOYS === "1"
+      ? "pinned"
+      : process.env.VERCEL_GIT_COMMIT_SHA || process.env.VERCEL_DEPLOYMENT_ID || process.env.COMMIT_REF || "dev";
   version = `${INDEX_VERSION}:${built}:${deploy}`;
   return version;
 }

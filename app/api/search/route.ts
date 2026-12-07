@@ -8,6 +8,7 @@ import { parseWhere } from "@/lib/where";
 import { count } from "@/lib/metrics";
 import { detectLanguage, chooseAnswerLang } from "@/lib/detect";
 import { refusalText, topicGate } from "@/lib/topic-gate";
+import { perMinute } from "@/lib/surge";
 
 export const runtime = "nodejs";
 
@@ -16,7 +17,7 @@ export const runtime = "nodejs";
  * /api/ask (Claude) when the person asks for a written answer.
  */
 export async function POST(req: Request) {
-  if (!rateLimit(`search:${clientIp(req.headers)}`, 60).ok) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+  if (!rateLimit(`search:${clientIp(req.headers)}`, perMinute("search")).ok) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   let body: { question?: unknown; lang?: unknown; context?: unknown; where?: unknown; previous?: unknown };
   try {
     body = await readJson(req, 16_000);

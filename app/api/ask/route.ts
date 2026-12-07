@@ -36,6 +36,8 @@ import { isOfficialUrl } from "@/lib/official-hosts";
 import { coversOwnWords, coversTopic } from "@/lib/quick-answer";
 import { checkAnswer, wrongScript } from "@/lib/answer-check";
 import { callPrimary, overflowAt, primaryCoolingDown, primaryFor, PrimaryError } from "@/lib/primary";
+import { coolingNow, fallbackOnBusy, overCapacity, perMinute, quotaLimits } from "@/lib/surge";
+import { visitorSession } from "@/lib/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -78,6 +80,14 @@ function quotaNotice(lang: Locale, retryAfterMs: number): string {
   return PAUSED.quota[lang].replace("{when}", when);
 }
 
+/** Free answers only for a moment: the provider is limiting us, or this minute's written answers are used (lib/surge.ts). */
+const BUSY: Record<Locale, string> = {
+  en: "Written answers are very busy right now, so for the moment you get the free answers only: the results from official pages above, the guides and the embassy list. Try a written answer again in a minute.",
+  fr: "Les réponses rédigées sont très demandées en ce moment : pour l'instant, seules les réponses gratuites sont disponibles (les résultats des pages officielles ci-dessus, les guides et la liste des ambassades). Réessayez une réponse rédigée dans une minute.",
+  ar: "الطلب على الإجابات المكتوبة كبير جدًا الآن، لذلك تتوفر حاليًا الإجابات المجانية فقط: نتائج الصفحات الرسمية أعلاه والأدلة وقائمة السفارات. حاول طلب إجابة مكتوبة من جديد بعد دقيقة.",
+  dz: "كاين بزاف الناس على الأجوبة المكتوبة دروك، على هذا كاين غير الأجوبة المجانية: النتايج تاع الصفحات الرسمية لفوق، الأدلة وليستة السفارات. عاود جرب الجواب المكتوب من بعد دقيقة.",
+};
+
 /** Shown to an automated client, or a browser BotID couldn't confirm (lib/botid.ts). */
 const UNVERIFIED: Record<Locale, string> = {
   en: "We couldn't confirm that this came from a normal browser, so there is no written answer. Reload the page and try again. The free search results from official pages, the guides and the embassy list still work.",
@@ -106,7 +116,7 @@ const LANG_RETRY: Record<Locale, string> = {
 };
 
 export async function POST(req: Request) {
-  const rl = rateLimit(`ask:${clientIp(req.headers)}`, LIMITS.rateLimitPerMinute);
+  const rl = rateLimit(`ask:${clientIp(req.headers)}`, perMinute("ask"));
   if (!rl.ok) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { "Retry-After": String(rl.retryAfter) } });
   }
@@ -132,10 +142,15 @@ export async function POST(req: Request) {
     typeof body.prevAnswer === "string" ? redact(body.prevAnswer.replace(/\u0000(?:ERROR|PAUSED)/g, "").trim().slice(0, 700)).text : "";
 
   const started = Date.now();
-  const headers = {
+  // Visitor-session cookie (lib/session.ts): per-session limits share one carrier address fairly (CGNAT).
+  const session = visitorSession(req);
+  const q = quotaLimits("ask");
+  const sessionLimits = q.hourlyPerSession > 0 || q.dailyPerSession > 0;
+  const headers: Record<string, string> = {
     "Content-Type": "text/plain; charset=utf-8",
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
+    ...(session.setCookie && sessionLimits ? { "Set-Cookie": session.setCookie } : {}),
   };
   // One line per request, to measure cost: cache hit/miss/skip, how the query was expanded, model calls made.
   const logAsk = (cache: "hit" | "miss" | "skip", expand: "llm" | "local" | "none", calls: number, extra: Record<string, unknown> = {}) => {
@@ -200,14 +215,18 @@ export async function POST(req: Request) {
     if (c) {
       logAsk("skip", "none", 0, { clarify: true });
       const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources: [], chips: c.chips, redactedServer: removed };
-      return new Response(`${JSON.stringify(meta)}\n${c.text}`, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+      return new Response(`${JSON.stringify(meta)}\n${c.text}`, { headers });
     }
   }
 
   const mock = isMock();
 
+  // Tester mode (lib/admin.ts): a valid admin cookie skips the per-IP limits and the browser check (the cache warm-up
+  // script, scripts/warm-cache.mjs, is not a browser); the budget and the busy gate still apply.
+  const admin = await adminFromRequest(req);
+
   // Bots get the free search only: checked before the cache, the saved answers and every model call.
-  if (await isBotRequest()) {
+  if (!admin && (await isBotRequest())) {
     logAsk("skip", "none", 0, { blocked: "bot" });
     const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed, paused: true };
     return new Response(`${JSON.stringify(meta)}\n${UNVERIFIED[quickLang]}`, { headers });
@@ -257,10 +276,22 @@ export async function POST(req: Request) {
       const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed, paused: true };
       return new Response(`${JSON.stringify(meta)}\n${PAUSED.disabled[quickLang]}`, { headers });
     }
-    // Tester mode (lib/admin.ts): a valid admin cookie skips only the per-IP limits; the budget still applies.
-    const admin = await adminFromRequest(req);
-    const allowed = await allowAi(clientIp(req.headers), "ask", process.env, Date.now(), admin);
+    // Free answers only for a moment (lib/surge.ts): the provider is limiting us (checked before the per-visitor
+    // count, so it uses nobody's allowance), or this minute's AI_MAX_PER_MIN is reached (counted after admission, so
+    // refused requests can't use up everyone's capacity; that visitor's one request is counted).
+    const busyReply = (retryAfterMs: number, why: string) => {
+      logAsk("skip", "none", 0, { blocked: "busy", why });
+      const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed, paused: true };
+      return new Response(`${JSON.stringify(meta)}\n${BUSY[quickLang]}`, { headers: { ...headers, "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } });
+    };
+    const cooling = await coolingNow();
+    if (cooling.busy) return busyReply(cooling.retryAfterMs, cooling.reason);
+    const allowed = await allowAi(clientIp(req.headers), "ask", process.env, Date.now(), admin, sessionLimits ? session.id : "");
     if (allowed.ok && admin) count("ask_admin");
+    if (allowed.ok) {
+      const full = await overCapacity();
+      if (full.busy) return busyReply(full.retryAfterMs, full.reason);
+    }
     if (!allowed.ok) {
       logAsk("skip", "none", 0, { blocked: allowed.reason });
       const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed, paused: true };
@@ -623,6 +654,12 @@ export async function POST(req: Request) {
             // No credit or a bad key: the fallback model would fail the same way; say written answers are off.
             if ((kind === "credit" || kind === "auth") && wrote === 0) {
               emit("\u0000PAUSED" + PAUSED.disabled[answerLang]);
+              return;
+            }
+            // Rate-limited or overloaded in surge mode: no retry and no Sonnet fallback (~20× the price, its own
+            // limits), just the free answers with a clear notice (lib/surge.ts).
+            if ((kind === "rate_limit" || kind === "overloaded") && wrote === 0 && !fallbackOnBusy()) {
+              emit("\u0000PAUSED" + BUSY[answerLang]);
               return;
             }
             const timedOut = Date.now() - started >= DEADLINE_MS - 50;

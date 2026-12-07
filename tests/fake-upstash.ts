@@ -16,7 +16,12 @@ export function fakeUpstash() {
       case "SET":
         data.set(k, a[0]);
         if (a[1] === "EX") ttl.set(k, Number(a[2]));
+        if (a[1] === "PX") ttl.set(k, Number(a[2]) / 1000);
         return "OK";
+      case "SMEMBERS":
+        return [];
+      case "PTTL":
+        return data.has(k) ? (ttl.has(k) ? ttl.get(k)! * 1000 : -1) : -2;
       case "INCR":
         data.set(k, String(Number(data.get(k) ?? 0) + 1));
         return Number(data.get(k));
@@ -24,18 +29,22 @@ export function fakeUpstash() {
         data.set(k, String(Number(data.get(k) ?? 0) + Number(a[0])));
         return data.get(k); // Upstash returns the float as a string
       case "EVAL": {
-        // The per-IP quota script (lib/spend.ts QUOTA_ADMIT): spend key, hour key, day key.
-        if (a[0] === "3") {
-          const [, spendK, hourK, dayK, budget, hourly, daily, seconds] = a;
-          if (Number(data.get(spendK) ?? 0) >= Number(budget)) return 0;
+        // The quota script (lib/spend.ts QUOTA_ADMIT): spend key, then (hour, day) window keys; budget, limits, TTL.
+        if (Number(a[0]) >= 3) {
+          const n = Number(a[0]) - 1;
+          const keys = a.slice(2, 2 + n);
+          const [budget, ...rest] = a.slice(2 + n);
+          const limits = rest.slice(0, n).map(Number);
+          const seconds = rest[n];
+          if (Number(data.get(a[1]) ?? 0) >= Number(budget)) return 0;
           const used = (key: string) => Number(data.get(key) ?? 0);
-          if (Number(daily) > 0 && used(dayK) >= Number(daily)) return 2;
-          if (Number(hourly) > 0 && used(hourK) >= Number(hourly)) return 1;
-          for (const [key, limit] of [[hourK, hourly], [dayK, daily]]) {
-            if (Number(limit) <= 0) continue;
+          const order = [...keys.keys()].filter((i) => i % 2 === 1).concat([...keys.keys()].filter((i) => i % 2 === 0));
+          for (const i of order) if (limits[i] > 0 && used(keys[i]) >= limits[i]) return i + 1;
+          keys.forEach((key, i) => {
+            if (limits[i] <= 0) return;
             data.set(key, String(used(key) + 1));
             ttl.set(key, Number(seconds));
-          }
+          });
           return 0;
         }
         const [, settledKey, heldKey, costArg, limitArg, secondsArg, actualArg] = a;

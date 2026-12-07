@@ -5,6 +5,7 @@
  */
 import { sharedKv } from "@/lib/kv";
 import { count } from "@/lib/metrics";
+import { coolDown, surgeOn } from "@/lib/surge";
 
 export type AiErrorKind = "credit" | "auth" | "overloaded" | "rate_limit" | "timeout" | "other";
 export interface AiState {
@@ -60,6 +61,9 @@ export function noteAiError(err: unknown, now = Date.now()): AiErrorKind {
   const e = err as { status?: number; error?: { error?: { type?: string } }; message?: string } | null;
   console.warn(`[ai] ${kind} error: status ${e?.status ?? "?"} ${e?.error?.error?.type ?? ""} ${String(e?.message ?? err).slice(0, 200)}`);
   count(`ai_error_${kind}`);
+  // Surge mode: the provider is limiting us or overloaded, so new written answers pause briefly everywhere
+  // (lib/surge.ts coolingNow) instead of piling more calls onto it.
+  if (surgeOn() && (kind === "rate_limit" || kind === "overloaded")) coolDown(err, now);
   const authErrors = kind === "credit" || kind === "auth" ? [...keepRecent(state.authErrors, now), now] : keepRecent(state.authErrors, now);
   state = { ...state, lastErrorAt: now, lastErrorKind: kind, authErrors };
   save();

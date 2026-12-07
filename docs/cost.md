@@ -122,6 +122,9 @@ the hosting platform reports (IPv6 by /64). Only requests admitted for a new wri
 clarifying questions, cached and "answered before" answers, and refused requests do not. A visitor over a limit is told
 when it resets, and free search keeps working. The admin cookie skips these limits only.
 
+**Launch day:** `SURGE_MODE=1` raises the per-IP limits for shared carrier addresses and adds per-session limits, a
+per-minute cap and a higher daily budget (LAUNCH-DAY.md, lib/surge.ts).
+
 **Trade-off (CGNAT).** Algerian mobile carriers put many subscribers behind one IP address, so these limits are shared
 by everyone behind it and real people can hit them. Raise the values (or set 0) if that happens.
 
