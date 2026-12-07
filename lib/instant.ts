@@ -150,7 +150,7 @@ export function instantSearch(
   // No service in the question at all ("best pizza in Lyon", "help"): a page that only matches the place name is not an
   // answer. Without this the office's pages came back for any question that named the city.
   const placeText = [post?.place, country, namedCountry, where && (where.in === "abroad" ? `${where.country} ${where.city ?? ""}` : where.wilaya)].filter(Boolean).join(" ");
-  hits = hits.filter((h) => coversOwnWords(searchText, placeText, h.title, corpus.get(h.docId)?.text ?? h.text));
+  hits = hits.filter((h) => coversOwnWords(searchText, placeText, h.title, `${h.text} ${corpus.get(h.docId)?.text ?? ""}`));
 
   const pages: InstantPage[] = [];
   const quickPages: QuickPage[] = [];
@@ -263,7 +263,7 @@ export function instantSearch(
       ? matchMissions(question, post?.domains ?? [], 1, context)[0]
       : MISSIONS.find((mission) => missionHosts(mission).some((host) => officeHosts.has(host)));
     if (m && m.status !== "unverified") {
-      missionHostsOf = new Set(missionHosts(m));
+      missionHostsOf = new Set(missionHosts(m).map((d) => d.replace(/^www\./, "").toLowerCase()));
       mission = {
         name: locale === "fr" ? m.name_fr : m.name_en,
         address: m.address || undefined,

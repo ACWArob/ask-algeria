@@ -251,7 +251,7 @@ export async function POST(req: Request) {
   const onTopic = found.filter((h) => coversTopic(question, h.title, corpusMap.get(h.docId)?.text ?? h.text));
   // A first question with no service in it ("best pizza in Lyon"): pages that only match the place are noise, not sources.
   const placeText = [post?.place, namedCountry, where && (where.in === "abroad" ? `${where.country} ${where.city ?? ""}` : where.wilaya)].filter(Boolean).join(" ");
-  const ownWords = context ? onTopic : onTopic.filter((h) => coversOwnWords(question, placeText, h.title, corpusMap.get(h.docId)?.text ?? h.text));
+  const ownWords = context ? onTopic : onTopic.filter((h) => coversOwnWords(question, placeText, h.title, `${h.text} ${corpusMap.get(h.docId)?.text ?? ""}`));
   const topical = onTopic.length ? ownWords : found;
   // Their own office has pages here: another consulate's pages (same country) would only mix offices up.
   const ownHosts = new Set((post && !post.inAlgeria ? post.domains : []).map((d) => d.replace(/^www\./, "").toLowerCase()));

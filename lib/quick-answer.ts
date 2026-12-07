@@ -94,7 +94,7 @@ export function coversOwnWords(question: string, placeText: string, title: strin
   if (exp.conceptCount > 0) return true;
   const place = new Set(searchTokens(placeText));
   const own = exp.groups.filter((g) => !g.every((seq) => seq.every((t) => place.has(t))));
-  const toks = searchTokens(`${title} ${text.slice(0, 8000)}`);
+  const toks = searchTokens(`${title} ${text.slice(0, 12000)}`);
   const set = new Set(toks);
   return own.some((g) => coversGroup(toks, set, g));
 }

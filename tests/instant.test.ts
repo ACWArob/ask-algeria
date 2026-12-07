@@ -427,3 +427,11 @@ describe("a place the person said they live in, earlier in the chat, beats the s
     expect(r.office?.name ?? "").toMatch(/Montreal/);
   });
 });
+
+describe("follow-ups keep their results after the off-topic filter", () => {
+  it("'and for my son who is 10?' after a passport question still finds pages", () => {
+    const lyon = { in: "abroad", country: "France", city: "Lyon" } as const;
+    const r = instantSearch("and for my son who is 10?", "en", undefined, "renew my passport", lyon, "renew my passport");
+    expect(r.pages.length).toBeGreaterThan(0);
+  });
+});
