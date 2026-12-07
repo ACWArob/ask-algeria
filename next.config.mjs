@@ -2,6 +2,8 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Switches on the browser half of BotID (instrumentation-client.ts) exactly when the server half can run (lib/botid.ts).
+  env: { BOTID_CLIENT: process.env.VERCEL && process.env.BOTID !== "off" ? "1" : "" },
   // Make sure the corpus/index ship with the serverless functions.
   outputFileTracingIncludes: {
     // Server code reads these at runtime (corpus, index, page-state, accuracy report).

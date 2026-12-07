@@ -145,11 +145,23 @@ Per answer, abuse is modelled at $0.0010 (typical) to $0.0021 (long follow-ups w
 - Translations share the same $5, with 10 per IP per day: at most about $0.06 per IP.
 - The $5 cap does not cover hosting: unwanted traffic to free routes still counts against the Vercel allowances.
 
+## Bot protection
+
+On Vercel, `/api/ask` checks [Vercel BotID](https://vercel.com/docs/botid) at the Basic level (free) before the answer
+cache, the saved answers and any model call. Automated clients, and checks that fail, get the free search only and are
+not counted against the per-IP limits. It needs no dashboard setting. Basic stops scripts and simple automated
+browsers, not a determined attacker; the limits and the daily budget still apply. `/api/translate` is not covered.
+
+- Do not enable Deep Analysis without deciding to pay for it ($1 per 1,000 checks on Pro).
+- Automated testing of written answers on the live site is refused. To turn the check off, set `BOTID=off` and redeploy.
+- A rise in `ask_blocked_bot` on `/api/health?days=7` with few answers means real browsers are being refused.
+
 ## Protection (lib/spend.ts)
 
 | Layer | Setting | Default |
 |---|---|---|
 | Kill switch (AI off, free search keeps working) | `AI_DISABLED=1` | off |
+| Bot check on written answers (Vercel only) | `BOTID=off` turns it off | on |
 | Daily budget (reserves room before each call; settles using reported token usage) | `AI_DAILY_BUDGET_USD` | 5 (above 20 needs `AI_BUDGET_OVERRIDE=1`) |
 | Written answers per IP per UTC hour | `AI_HOURLY_PER_IP` | 15 (0 = off) |
 | Written answers per IP per UTC day | `AI_DAILY_PER_IP` | 60 (0 = off) |

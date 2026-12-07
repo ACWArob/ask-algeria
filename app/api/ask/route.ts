@@ -27,6 +27,7 @@ import { answerMember, disputedMembers, faqMember, issueRef } from "@/lib/report
 import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
 import { count, METRICS, type Metric } from "@/lib/metrics";
 import { adminFromRequest } from "@/lib/admin";
+import { isBotRequest } from "@/lib/botid";
 import { allowAi, budgetShare, registerPrice, reserveAiCall, textTokenBound, unbilledRejection, type Block, type Usage } from "@/lib/spend";
 import { localExpansion, localExpansionDecision } from "@/lib/expand-local";
 import { refusalText, topicGate } from "@/lib/topic-gate";
@@ -76,6 +77,14 @@ function quotaNotice(lang: Locale, retryAfterMs: number): string {
   const when = minutes <= 60 ? format.format(minutes, "minute") : format.format(Math.ceil(minutes / 60), "hour");
   return PAUSED.quota[lang].replace("{when}", when);
 }
+
+/** Shown to an automated client, or a browser BotID couldn't confirm (lib/botid.ts). */
+const UNVERIFIED: Record<Locale, string> = {
+  en: "We couldn't confirm that this came from a normal browser, so there is no written answer. Reload the page and try again. The free search results from official pages, the guides and the embassy list still work.",
+  fr: "Nous n'avons pas pu confirmer que la demande vient d'un navigateur normal : pas de réponse rédigée. Rechargez la page et réessayez. La recherche gratuite dans les pages officielles, les guides et la liste des ambassades restent disponibles.",
+  ar: "لم نتمكن من التأكد أن الطلب صادر عن المتصفح بشكل عادي، لذلك لا توجد إجابة مكتوبة. أعد تحميل الصفحة وحاول من جديد. ما زالت نتائج البحث المجاني في الصفحات الرسمية والأدلة وقائمة السفارات متاحة.",
+  dz: "ما قدرناش نتأكدو بلي الطلب جا من المتصفح بطريقة عادية، على هذا ما كانش جواب مكتوب. عاود حل الصفحة وجرب. النتايج تاع البحث المجاني في الصفحات الرسمية، الأدلة وليستة السفارات راهم يخدمو.",
+};
 
 /** Wilaya (province) portals: local procedures inside Algeria. */
 const WILAYA_PORTALS = (sourcesJson as { domain: string; category?: string }[])
@@ -196,6 +205,13 @@ export async function POST(req: Request) {
   }
 
   const mock = isMock();
+
+  // Bots get the free search only: checked before the cache, the saved answers and every model call.
+  if (await isBotRequest()) {
+    logAsk("skip", "none", 0, { blocked: "bot" });
+    const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed, paused: true };
+    return new Response(`${JSON.stringify(meta)}\n${UNVERIFIED[quickLang]}`, { headers });
+  }
 
   // Answer cache (lib/answer-cache.ts): first questions only; a follow-up depends on the conversation so far.
   const cache = !context && !prevAnswer ? answerStore() : null;

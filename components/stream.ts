@@ -14,6 +14,14 @@ export function isPausedReply(full: string): boolean {
   }
 }
 
+/** Rejects if `p` has not settled in `ms`: a blocked BotID script can leave a POST /api/ask waiting forever. */
+export function within<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("timeout")), ms);
+    p.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
 /** Reads a fetch Response body as text chunks. */
 export async function readStream(res: Response, onText: (full: string) => void, signal?: AbortSignal): Promise<string> {
   if (!res.body) return "";

@@ -4,6 +4,7 @@ import { allowAi, resetSpend } from "@/lib/spend";
 import { fakeUpstash } from "./fake-upstash";
 
 vi.mock("server-only", () => ({}));
+vi.mock("botid/server", () => ({ checkBotId: async () => ({ isBot: false, isVerifiedBot: false }) }));
 
 const NOON = Date.parse("2026-11-03T12:00:00Z");
 const MIN = 60_000;

@@ -13,7 +13,7 @@ import Link from "next/link";
 import { formatDate } from "@/lib/dates";
 import { MicIcon, SendIcon } from "./Icon";
 import { listen, speechCtor } from "@/lib/voice";
-import { ERROR_MARK, isPausedReply, PAUSE_MARK, readStream } from "./stream";
+import { ERROR_MARK, isPausedReply, PAUSE_MARK, readStream, within } from "./stream";
 
 // The Markdown renderer is only for written (AI) answers: fetched when one is first asked for.
 const loadMarkdown = () => import("./Markdown");
@@ -170,12 +170,13 @@ export const AskClient = forwardRef<
         let answered = "";
         let failed = false;
         try {
-          const res = await fetch("/api/ask", {
+          // The time limit is for the reply to start; the answer then streams for as long as it takes.
+          const res = await within(fetch("/api/ask", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ question: text, lang: locale, context: prev, prevAnswer, where: whereRef.current, ...(keepLang ? { keepLang } : {}), ...(attempt > 0 ? { buffer: true } : {}) }),
             signal: ac.signal,
-          });
+          }), 30_000);
           if (res.status === 401) {
             window.location.href = "/login";
             return;
@@ -209,7 +210,7 @@ export const AskClient = forwardRef<
           if (ac.signal.aborted) return;
           failed = full.includes(ERROR_MARK);
         } catch (e) {
-          if ((e as Error).name === "AbortError") return;
+          if (ac.signal.aborted || (e as Error).name === "AbortError") return;
           failed = true;
         }
         if (!failed) {
