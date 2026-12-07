@@ -12,6 +12,7 @@ export const OFFICIAL_NON_DZ_HOSTS: readonly string[] = [
   "amb-algerie.fr",
   "ambalg.ma",
   "ambalglibreville.com",
+  "cleiss.fr",
   "consulat-besancon-algerie.fr",
   "consulat-bobigny-algerie.fr",
   "consulat-bordeaux-algerie.fr",
