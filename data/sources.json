@@ -4501,5 +4501,36 @@
     "evidence": "Listed by our tester in Algeria (2026-10-30) as the official wilaya site, working from inside Algeria",
     "notes": "Tester in Algeria (2026-10-30): works from inside Algeria",
     "pages": 0
+  },
+  {
+    "name_en": "National Office for Hajj and Umrah",
+    "name_fr": "Office national du pèlerinage et de la oumra",
+    "name_ar": "الديوان الوطني للحج والعمرة",
+    "domain": "onpo.dz",
+    "url": "https://onpo.dz/",
+    "category": "federal-core",
+    "languages": [
+      "ar"
+    ],
+    "languages_verified": true,
+    "description": "Hajj registration and services",
+    "priority": 2,
+    "evidence": "Official Hajj Office procedural pages link to bawabetelhadj.dz."
+  },
+  {
+    "name_en": "Centre for European and International Social Security Liaison",
+    "name_fr": "Centre des liaisons européennes et internationales de sécurité sociale",
+    "name_ar": "المركز الفرنسي للاتصال الأوروبي والدولي للضمان الاجتماعي",
+    "domain": "cleiss.fr",
+    "url": "https://www.cleiss.fr/",
+    "category": "social-protection",
+    "languages": [
+      "fr"
+    ],
+    "languages_verified": true,
+    "description": "French public agency for cross-border social security, including the France–Algeria agreement",
+    "priority": 2,
+    "reachable": true,
+    "evidence": "Official French liaison body publishes the bilateral agreement."
   }
 ]

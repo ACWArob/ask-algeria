@@ -1,13 +1,7 @@
 import type { Locale } from "@/lib/i18n";
 import type { GuidePoint, GuideSection, FeeRow } from "./passport";
 
-/**
- * AADL housing. The corpus holds almost nothing on AADL registration rules:
- * only news mentions of the AADL 3 programme and the CNL's list of state
- * housing programmes. EVERY point below is a restatement of what the cited
- * data/corpus.json records say (ids in `cites`); nothing is added from outside
- * knowledge. If the corpus gains the AADL site's own pages, extend this file.
- */
+/** AADL housing. Each point restates the official corpus records named in its citations. */
 
 type L = Record<Locale, string>;
 export type { GuidePoint, GuideSection, FeeRow };
@@ -25,10 +19,10 @@ export const GUIDE = {
     dz: "سكنات عدل (AADL)",
   } as L,
   lead: {
-    en: "The official pages we hold say little about AADL itself: no registration steps, eligibility rules, income ceilings or instructions for applying from abroad. What they do say is below; for the rules, use the AADL site.",
-    fr: "Les pages officielles que nous détenons disent peu de choses sur l'AADL elle-même : ni démarches d'inscription, ni conditions d'éligibilité, ni plafonds de revenus, ni consignes pour candidater depuis l'étranger. Voici ce qu'elles disent ; pour les règles, consultez le site de l'AADL.",
-    ar: "الصفحات الرسمية التي نملكها لا تقول الكثير عن وكالة عدل نفسها: لا خطوات للتسجيل ولا شروط للاستفادة ولا سقوف للدخل ولا تعليمات للتقدّم من الخارج. وفيما يلي ما تذكره؛ وللقواعد راجع موقع الوكالة.",
-    dz: "الصفحات الرسمية لي عندنا ما تقول بزاف على عدل (AADL) روحها: لا خطوات التسجيل، لا شروط الاستفادة، لا سقف المداخيل، ولا كيفاش تقدم من الغربة. هذا واش تقول؛ وللقواعد شوف موقع عدل.",
+    en: "AADL 3 payment stages under the rent-to-own decree. For your application status, see the AADL website.",
+    fr: "Les étapes de paiement d’AADL 3 prévues par le décret sur la location-vente. Pour suivre votre dossier, consultez le site de l’AADL.",
+    ar: "مراحل دفع عدل 3 حسب مرسوم البيع بالإيجار. لمتابعة ملفك، راجع موقع وكالة عدل.",
+    dz: "مراحل الخلاص تاع عدل 3 حسب مرسوم البيع بالإيجار. باش تتابع الدوسي تاعك، شوف موقع عدل.",
   } as L,
   portals: [
     { url: "https://www.aadl.dz/", label: { en: "AADL (National Housing Improvement and Development Agency)", fr: "AADL (Agence nationale de l'amélioration et du développement du logement)", ar: "عدل (الوكالة الوطنية لتحسين السكن وتطويره)", dz: "عدل (الوكالة الوطنية لتحسين السكن وتطويره)" } as L },
@@ -40,6 +34,11 @@ export const GUIDE = {
       id: "programme",
       title: { en: "What the pages say about AADL 3", fr: "Ce que disent les pages sur AADL 3", ar: "ما تذكره الصفحات عن عدل 3", dz: "واش تقول الصفحات على عدل 3" },
       points: [
+        { cites: ["joradp-aadl3-versements"], text: {
+          en: "The initial contribution is 38% of the price. The first payment is 10% after provisional acceptance of the application. Four further payments of 7% each come due at foundations, structural completion, completion of secondary and utility works, and contract signing with handover.",
+          fr: "L’apport initial représente 38 % du prix. La première tranche de 10 % suit l’acceptation provisoire de la demande. Quatre tranches de 7 % suivent aux fondations, au gros œuvre, à la fin des travaux secondaires et de viabilisation, puis à la signature du contrat avec remise des clés.",
+          ar: "المساهمة الأولية 38% من السعر. الدفعة الأولى 10% بعد القبول المؤقت للطلب. ثم تُدفع أربع دفعات بنسبة 7% لكل دفعة عند انتهاء الأساسات، ثم الأشغال الكبرى، ثم الأشغال الثانوية والتهيئة، ثم توقيع العقد وتسليم المفاتيح.",
+          dz: "المساهمة الأولى 38% من الثمن. تخلّص 10% كي يقبلوا الدوسي قبول مؤقت، ومن بعد أربع دفعات كل وحدة 7%: كي تكمل الساسات، البنية، الأشغال الثانوية والتهيئة، وفي الأخير كي تمضي العقد وتدي المفاتيح." } },
         { cites: [MHUV], text: {
           en: "The Ministry of Housing's news feed describes AADL 3 (\"عدل 3\") projects as housing built under the sale-by-rental (البيع بالإيجار) formula, and reports the housing minister inspecting their readiness, for example 600 units in Oum El Bouaghi and 400 units in Mila. It does not give registration or eligibility rules.",
           fr: "Le fil d'actualités du ministère de l'Habitat décrit les projets AADL 3 (« عدل 3 ») comme des logements réalisés selon la formule de vente par location (البيع بالإيجار), et rapporte que le ministre a inspecté leur état de préparation, par exemple 600 unités à Oum El Bouaghi et 400 unités à Mila. Il ne donne pas de règles d'inscription ni d'éligibilité.",

@@ -38,6 +38,7 @@ export const CONCEPTS: Record<string, string[]> = {
   driving: ["driving licence", "driving license", "driver's license", "permis de conduire", "رخصة السياقة", "permis", "lpermis"],
   vehicle: ["carte grise", "vehicle registration", "immatriculation du véhicule", "véhicule", "vehicle", "car", "voiture", "طوموبيل", "السيارة", "سيارة", "tomobil"],
   customs: ["customs", "douane", "douanes", "dédouanement", "import", "importation", "الجمارك", "جمارك", "ديوانة", "duties", "droits de douane"],
+  currency_declaration: ["currency declaration", "declare cash", "declare currency", "déclaration de devises", "déclarer des devises", "التصريح بالعملة", "التصريح بالعملات"],
   housing: ["aadl", "عدل", "logement", "housing", "سكن", "lpp", "lpl", "social housing", "logement social", "location-vente"],
   unemployment: ["unemployment", "unemployment benefit", "unemployment allowance", "allocation chômage", "allocation chomage", "chômage", "chomage", "منحة البطالة", "بطالة", "minha", "chômeur"],
   employment: ["job", "jobs", "emploi", "employment", "travail", "anem", "demandeur d'emploi", "job seeker", "تشغيل", "khedma", "recrutement", "recruitment"],

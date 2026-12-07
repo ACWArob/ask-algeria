@@ -944,5 +944,65 @@
   "q": "mon père est décédé à Paris, comment rapatrier le corps en Algérie",
   "lang": "fr",
   "want": "transfert.*corps|transfer|deces|death|inhumation"
+ },
+ {
+  "q": "Quel âge peut avoir mon véhicule pour un CCR et retour définitif ?",
+  "lang": "fr",
+  "want": "F2025088\\.pdf#page=66"
+ },
+ {
+  "q": "How is my pension calculated if I worked in France and Algeria?",
+  "lang": "en",
+  "want": "cleiss\\.fr/docs/textes/conv_algerie"
+ },
+ {
+  "q": "Rapatriement de la dépouille à Paris",
+  "lang": "fr",
+  "want": "consulat-paris-algerie\\.fr/autorisation-transfert-corps"
+ },
+ {
+  "q": "Transcription de naissance à Paris avant le 12S",
+  "lang": "fr",
+  "want": "consulat-paris-algerie\\.fr/etat-civil/acte-naissance-12s"
+ },
+ {
+  "q": "كيف أسجل في قرعة الحج؟",
+  "lang": "ar",
+  "want": "onpo\\.dz"
+ },
+ {
+  "q": "شحال نخلص في أول دفعة عدل 3؟",
+  "lang": "dz",
+  "want": "F2024043\\.pdf"
+ },
+ {
+  "q": "Quel est le montant de l'allocation chômage en 2026 ?",
+  "lang": "fr",
+  "want": "F2026006\\.pdf"
+ },
+ {
+  "q": "Inscription demandeur d'emploi sur Wassit ANEM",
+  "lang": "fr",
+  "want": "mtess\\.gov\\.dz/fr/services-en-ligne-covid-19"
+ },
+ {
+  "q": "Je dois déclarer des devises aux douanes à l'aéroport ?",
+  "lang": "fr",
+  "want": "loi_de_finance_2026\\.pdf#page=67"
+ },
+ {
+  "q": "Franchise douane bagages effets personnels voyageurs",
+  "lang": "fr",
+  "want": "depliant_se_2024_infos_fr"
+ },
+ {
+  "q": "Quel numéro appeler pour un secours d'urgence de la gendarmerie ?",
+  "lang": "fr",
+  "want": "mdn\\.dz/site_cgn/sommaire/services/1055"
+ },
+ {
+  "q": "Comment obtenir une bourse de formation résidentielle à l'étranger ?",
+  "lang": "fr",
+  "want": "decret_presidentiel_nd_14-196"
  }
 ]

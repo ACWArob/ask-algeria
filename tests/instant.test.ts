@@ -58,6 +58,12 @@ describe("instant search (no AI)", () => {
     }
   });
 
+  it("answers an AADL 3 first-payment question from the official decree", () => {
+    const result = instantSearch("شحال نخلص في أول دفعة عدل 3؟", "dz");
+    expect(result.quick?.sections[0]?.points[0]?.text).toContain("10%");
+    expect(result.quick?.sources[0]?.url).toContain("F2024043.pdf");
+  });
+
   it("the justice word العدلية is not the AADL housing agency (عدل)", () => {
     expect(instantSearch("كيف أستخرج صحيفة السوابق العدلية", "ar").guides.map((g) => g.slug)).toEqual(["criminal-record"]);
     expect(instantSearch("التسجيل في عدل 3", "ar").guides.map((g) => g.slug)).toContain("aadl");

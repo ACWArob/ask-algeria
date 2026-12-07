@@ -20,5 +20,6 @@ it("finds a relevant official page in the top 3 for at least 95% of the eval que
   }
   const rate = 1 - misses.length / cases.length;
   console.log(`search eval: ${cases.length - misses.length}/${cases.length} in top 3, ${Math.round((Date.now() - t0) / cases.length)} ms/query`);
+  if (process.env.SEARCH_EVAL_VERBOSE === "1") for (const miss of misses) console.log(miss);
   expect(rate, misses.join("\n")).toBeGreaterThanOrEqual(0.95);
 }, 60_000);
