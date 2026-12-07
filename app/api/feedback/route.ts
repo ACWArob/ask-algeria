@@ -52,14 +52,15 @@ export async function POST(req: Request) {
   return NextResponse.json({ ok: true });
 }
 
-async function forward(entry: Record<string, unknown>) {
+/** True when the webhook accepted the entry (scripts/feedback-webhook.gs answers "ok"; a bad key is a 200 "forbidden"). */
+async function forward(entry: Record<string, unknown>): Promise<boolean> {
   const hook = process.env.FEEDBACK_WEBHOOK_URL;
-  if (hook && /^https:\/\//.test(hook)) {
-    const safe: Record<string, unknown> = Object.fromEntries(Object.entries(entry).map(([k, v]) => [k, sheetSafe(v)]));
-    // Shared key so only this site can post to the script (it emails contact messages to the support inbox).
-    if (process.env.FEEDBACK_WEBHOOK_KEY) safe.key = process.env.FEEDBACK_WEBHOOK_KEY;
-    await fetch(hook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(safe), signal: AbortSignal.timeout(5000) }).catch(() => {});
-  }
+  if (!hook || !/^https:\/\//.test(hook)) return false;
+  const safe: Record<string, unknown> = Object.fromEntries(Object.entries(entry).map(([k, v]) => [k, sheetSafe(v)]));
+  // Shared key so only this site can post to the script (it emails contact messages to the support inbox).
+  if (process.env.FEEDBACK_WEBHOOK_KEY) safe.key = process.env.FEEDBACK_WEBHOOK_KEY;
+  const res = await fetch(hook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(safe), signal: AbortSignal.timeout(5000) }).catch(() => null);
+  return Boolean(res?.ok) && (await res!.text().catch(() => "")).trim() === "ok";
 }
 
 const EMAIL = /^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[a-z]{2,}$/i;
@@ -81,8 +82,11 @@ async function contact(j: Record<string, unknown>) {
     replyTo: EMAIL.test(reply) ? reply : undefined,
     lang: ["en", "fr", "ar", "dz"].includes(String(j.lang)) ? String(j.lang) : undefined,
   };
-  console.log(`[contact] ${JSON.stringify(entry)}`);
   count("contact");
-  await forward(entry);
+  // Once the webhook has the message, the platform logs don't need the reply address or the text; without a working
+  // webhook the log line is the only copy, so it is kept whole.
+  const delivered = await forward(entry);
+  const logged = delivered ? { at: entry.at, kind: entry.kind, lang: entry.lang, chars: message.length, reply: Boolean(entry.replyTo), delivered } : entry;
+  console.log(`[contact] ${JSON.stringify(logged)}`);
   return NextResponse.json({ ok: true });
 }

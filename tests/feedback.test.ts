@@ -46,6 +46,30 @@ describe("webhook", () => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
+
+  it("keeps the reply address and message out of the logs once the webhook has them", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("ok")));
+    vi.stubEnv("FEEDBACK_WEBHOOK_URL", "https://script.google.com/macros/s/x/exec");
+    await POST(req({ kind: "contact", message: "Please call back about my file", replyTo: "amel@example.com" }, "203.0.113.31"));
+    const line = log.mock.calls.map((c) => String(c[0])).find((l) => l.startsWith("[contact]"))!;
+    expect(line).not.toContain("amel@example.com");
+    expect(line).not.toContain("call back");
+    expect(JSON.parse(line.slice(10))).toMatchObject({ kind: "contact", reply: true, delivered: true });
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("still logs the whole message when the webhook fails, so it isn't lost", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("forbidden"))); // the script's answer to a wrong key
+    vi.stubEnv("FEEDBACK_WEBHOOK_URL", "https://script.google.com/macros/s/x/exec");
+    await POST(req({ kind: "contact", message: "Please call back about my file", replyTo: "amel@example.com" }, "203.0.113.32"));
+    const line = log.mock.calls.map((c) => String(c[0])).find((l) => l.startsWith("[contact]"))!;
+    expect(JSON.parse(line.slice(10))).toMatchObject({ replyTo: "amel@example.com" });
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
 });
 
 describe("contact abuse", () => {
