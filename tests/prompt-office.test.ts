@@ -18,6 +18,9 @@ describe("office sentence in the answer language", () => {
     const { officeSentence } = await import("@/lib/prompts");
     expect(officeSentence("fr", "Lyon", "Consulate General of Algeria in Lyon")).toBe("Pour Lyon, le poste compétent est : Consulat général d'Algérie à Lyon.");
     expect(officeSentence("ar", "Lyon", "Embassy of Algeria in Paris")).toBe("ليون تابعة لـسفارة الجزائر في باريس.");
+    // The consulate's name starts with the article: "للقنصلية", not "لـالقنصلية".
+    expect(officeSentence("ar", "Lyon", "Consulate General of Algeria in Lyon")).toBe("ليون تابعة للقنصلية العامة للجزائر في ليون.");
+    expect(officeSentence("dz", "Lyon", "Consulate General of Algeria in Lyon")).toMatch(/تابعة للقنصلية/);
     expect(officeSentence("en", "Colorado", "Consulate General of Algeria in San Francisco")).toBe("Colorado is covered by the Consulate General of Algeria in San Francisco.");
   });
 });

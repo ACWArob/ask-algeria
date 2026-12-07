@@ -109,9 +109,9 @@ export function officeSentence(lang: Locale, rawPlace: string, post: string): st
     case "fr":
       return `Pour ${place}, le poste compétent est : ${office}.`;
     case "ar":
-      return `${place} تابعة لـ${office}.`;
     case "dz":
-      return `${place} تابعة لـ${office}.`;
+      // "لـ" + "القنصلية" is written "للقنصلية" (the alif of the article drops); without the article it stays "لـسفارة".
+      return `${place} تابعة ${office.startsWith("ال") ? `ل${office}`.replace("لال", "لل") : `لـ${office}`}.`;
     default:
       return `${place} is covered by the ${office}.`;
   }
