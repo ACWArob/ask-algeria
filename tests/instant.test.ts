@@ -64,6 +64,19 @@ describe("instant search (no AI)", () => {
     expect(instantSearch("سجلت لعدل 3 واش ندير", "dz").guides.map((g) => g.slug)).toContain("aadl");
   });
 
+  it("answers Montreal consular registration in Arabic and Darija without criminal-record advice", () => {
+    const montreal = { in: "abroad" as const, country: "Canada", city: "Montreal" };
+    for (const [q, lang] of [["كيف أسجل في القنصلية؟", "ar"], ["كيفاش نسجل في القنصلية؟", "dz"]] as const) {
+      const result = instantSearch(q, lang, undefined, "", montreal);
+      expect(result.guides[0]?.slug).toBe("consular-registration");
+      expect(result.quick?.sources.map((source) => source.domain)).toEqual(["joradp.dz"]);
+      const advice = result.quick?.sections.flatMap((section) => section.points.map((point) => point.text)).join(" ");
+      expect(advice).toMatch(/خمس سنين|خمس سنوات/);
+      expect(advice).not.toMatch(/السوابق|الكازيي/);
+      expect(result.mission?.phones).toContain("Tel: 514-846-0442");
+    }
+  });
+
   it("asking how to get a consular card never answers with the deregistration steps", () => {
     const lyon = { in: "abroad" as const, country: "France", city: "Lyon" };
     for (const [q, lang] of [["how do I get a consular card", "en"], ["carte consulaire", "fr"], ["البطاقة القنصلية", "ar"]] as const) {

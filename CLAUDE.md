@@ -54,6 +54,7 @@ lint + typecheck + affected tests pass, build passes, and you've said how you ve
 Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit secrets (ANTHROPIC_API_KEY, SITE_PASSWORD, Apify token).
 
 ## Lessons
+- 2026-12-06 — Montreal consular registration surfaced a criminal-record line because it mentioned consular cards — require the subject in the fallback page title and show the verified office contact when guidance is missing.
 - 2026-12-06 — overnight user test: "how do I get a consular card" in Lyon got only the deregistration section (every other guide point named another country's consulate) — a section that answers one situation carries `onlyIf` (lib/quick-answer.ts); an emptied guide shows nothing rather than the wrong section.
 - 2026-12-06 — "I live in France…" with no city got the in-Algeria passport steps, and a paused or failed written answer wiped the free results its notice pointed to — a known country abroad means abroad sections before the city is chosen; paused replies are marked (meta.paused / "\u0000PAUSED") and the turn keeps its results.
 - 2026-12-06 — map audit: 80% term overlap served another question's answer for 50/63 near misses (mother→daughter, 7→17 years, expired→stolen, Mila→Milan) — knownAnswer needs the same term sequence and office city; matchFaq examples come only from the same office city or answers naming no office (tests/faq-nearmiss.test.ts).

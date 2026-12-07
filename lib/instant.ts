@@ -2,7 +2,7 @@ import "server-only";
 import type { Locale } from "@/lib/i18n";
 import { BIRTH_REGISTRATION, glossaryQueries, questionTopics } from "@/lib/detect";
 import { detectMultiPostCountry, detectPost, LOCATION_FIRST, postFromGeo, readGeo, WILAYAS, type PostHint } from "@/lib/posts";
-import { allMissionHosts, isMissionContactQuestion, missionPostFromText, nationalityCountry, locationDependent, matchMissions, MISSIONS, otherMissionHosts } from "@/lib/missions";
+import { allMissionHosts, isMissionContactQuestion, missionPostFromText, missionHosts, nationalityCountry, locationDependent, matchMissions, MISSIONS, otherMissionHosts } from "@/lib/missions";
 import { coversTopic, guideAnswer, pageOnTopic, quickAnswer, type QuickPage } from "@/lib/quick-answer";
 import { searchChunks } from "@/lib/search";
 import { expandQuery } from "@/lib/synonyms";
@@ -199,6 +199,7 @@ export function instantSearch(
       else officeFallback = own;
     }
   }
+  const hasOfficeAnswer = Boolean(quick || officeFallback);
   // 2. Else the matching guide (curated, in the reader's language), keeping points that fit their office.
   const gslug = guides[0]?.slug;
   if (!quick && gslug) {
@@ -226,6 +227,7 @@ export function instantSearch(
   }
   // 2b. The guide had nothing for this person: their own office's facts, even in another language, beat nothing.
   if (!quick && officeFallback) quick = officeFallback;
+  const registration = gslug === "consular-registration";
   if (!quick) {
     // 3. Best lines of the top pages. Once the person's office abroad is known, another consulate's page is not
     // quoted here ("the Bordeaux consulate invites residents of its district...", shown to someone in Marseille):
@@ -233,13 +235,21 @@ export function instantSearch(
     // Same inside Algeria: another wilaya's portal (Oran's page for someone in Algiers) is not quoted.
     const notMine = post ? (post.inAlgeria ? new Set(WILAYA_PORTALS) : allMissionHosts()) : null;
     const fallbackPages = notMine ? quickPages.filter((p) => p.office || !notMine.has(p.domain)) : quickPages;
-    const qa = quickAnswer(searchText, fallbackPages);
+    // A justice page can mention consular cards as ID. It is not a registration procedure.
+    const subjectPages = registration
+      ? fallbackPages.filter((p) => questionTopics(p.title).includes("consular_registration"))
+      : fallbackPages;
+    const qa = quickAnswer(searchText, subjectPages);
     if (qa) quick = { from: "pages", sections: [{ points: qa.facts.map((f) => ({ text: f.text, sources: [f.source] })) }], sources: qa.sources };
   }
 
   let mission: InstantMission | undefined;
-  if (isMissionContactQuestion(question) && !post?.inAlgeria) {
-    const m = matchMissions(question, post?.domains ?? [], 1, context)[0];
+  const contactQuestion = isMissionContactQuestion(question);
+  const needsRegistrationContact = registration && !hasOfficeAnswer && post;
+  if (!post?.inAlgeria && (contactQuestion || needsRegistrationContact)) {
+    const m = contactQuestion
+      ? matchMissions(question, post?.domains ?? [], 1, context)[0]
+      : MISSIONS.find((mission) => missionHosts(mission).some((host) => officeHosts.has(host)));
     if (m && m.status !== "unverified") {
       mission = {
         name: locale === "fr" ? m.name_fr : m.name_en,
