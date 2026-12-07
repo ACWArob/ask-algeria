@@ -140,9 +140,13 @@ export async function allowAi(
     console.warn(`[spend] daily budget reached: $${total().toFixed(4)}${shared ? " (all instances)" : " (this instance)"}`);
     return { ok: false, reason: "budget" };
   }
-  if (admin) {
-    // Tester mode (lib/admin.ts): skips only the per-visitor limit below. Kill switch and budget were checked above;
-    // the shared spend is read again so another instance's spending still stops an admin. The visitor's own count is untouched.
+  // Per-visitor daily limit: AI_DAILY_PER_IP for answers (unset or 0 = no limit; set e.g. 40 to turn it back on),
+  // TRANSLATE_DAILY_PER_IP for translations (default 10).
+  const limit = kind === "ask" ? num(env.AI_DAILY_PER_IP, 0) : num(env.TRANSLATE_DAILY_PER_IP, 10);
+  if (admin || limit <= 0) {
+    // No per-visitor count: an admin in tester mode (lib/admin.ts), or the limit is off. The kill switch and budget were
+    // checked above; the shared spend is read again so another instance's spending still stops everyone. The visitor's
+    // own count is untouched.
     const kv = sharedKv();
     if (!kv && needsSharedStore(env)) return { ok: false, reason: "disabled" };
     if (kv) {
@@ -155,7 +159,6 @@ export async function allowAi(
     }
     return { ok: true };
   }
-  const limit = kind === "ask" ? num(env.AI_DAILY_PER_IP, 40) : num(env.TRANSLATE_DAILY_PER_IP, 10);
   const key = `${kind}:${ip}`;
   const n = perIp.get(key) ?? 0;
   if (n >= limit) return { ok: false, reason: "quota" };

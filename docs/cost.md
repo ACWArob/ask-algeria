@@ -31,7 +31,7 @@ Vercel: the free Hobby tier is for non-commercial use; a paid plan (about $20/mo
 |---|---|---|
 | Kill switch (AI off, free search keeps working) | `AI_DISABLED=1` | off |
 | Daily budget (reserves room before each call; settles using reported token usage) | `AI_DAILY_BUDGET_USD` | 5 |
-| Written answers per visitor per day | `AI_DAILY_PER_IP` | 40 |
+| Written answers per visitor per day | `AI_DAILY_PER_IP` | off (unset or 0; set e.g. 40 to turn it on) |
 | Document translations per visitor per day | `TRANSLATE_DAILY_PER_IP` | 10 |
 | PDF pages per translation (PDFs whose pages can't be counted: max 1.5 MB) | `TRANSLATE_MAX_PDF_PAGES` | 10 |
 | Requests per minute per visitor (existing) | `RATE_LIMIT_PER_MIN` | 20 |

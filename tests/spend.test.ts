@@ -46,6 +46,29 @@ describe("spending guard", () => {
     expect((await allowAi("9.9.9.9", "translate", env, NOON)).ok).toBe(false);
   });
 
+  it("has no per-visitor limit when AI_DAILY_PER_IP is unset or 0, and the budget and kill switch still apply", async () => {
+    for (const env of [{}, { AI_DAILY_PER_IP: "0" }, { AI_DAILY_PER_IP: "" }]) {
+      resetSpend();
+      for (let i = 0; i < 120; i++) expect((await allowAi("9.9.9.9", "ask", env, NOON)).ok).toBe(true);
+    }
+    // one env value turns the limit back on
+    resetSpend();
+    const on = { AI_DAILY_PER_IP: "2" };
+    expect((await allowAi("9.9.9.9", "ask", on, NOON)).ok).toBe(true);
+    expect((await allowAi("9.9.9.9", "ask", on, NOON)).ok).toBe(true);
+    expect(await allowAi("9.9.9.9", "ask", on, NOON)).toEqual({ ok: false, reason: "quota" });
+    // the daily budget and the kill switch are untouched
+    resetSpend();
+    expect(await allowAi("9.9.9.9", "ask", { AI_DISABLED: "1" }, NOON)).toEqual({ ok: false, reason: "disabled" });
+    const budget = { AI_DAILY_BUDGET_USD: "0.01" };
+    for (let i = 0; i < 10; i++) {
+      const t = await reserveAiCall("claude-haiku-5-5", 7000, 600, budget, NOON);
+      if (!t.ok) throw new Error("expected a reservation");
+      await t.finish({ input_tokens: 7000, output_tokens: 600 });
+    }
+    expect(await allowAi("9.9.9.9", "ask", budget, NOON)).toEqual({ ok: false, reason: "budget" });
+  });
+
   it("counts PDF pages", () => {
     const pdf = new TextEncoder().encode("%PDF-1.4 1 0 obj <</Type /Pages /Count 2>> 2 0 obj <</Type /Page>> 3 0 obj <</Type/Page>>");
     expect(pdfPageCount(pdf)).toBe(2);

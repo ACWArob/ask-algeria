@@ -194,7 +194,7 @@ describe("spending guard with a shared store", () => {
     const f = fakeUpstash();
     setSharedKv(f.kv);
     f.data.set("aa:spend:2026-11-03", "0.02"); // spent elsewhere
-    expect(await allowAi("1.1.1.1", "ask", { AI_DAILY_BUDGET_USD: "0.01" }, NOON)).toEqual({ ok: false, reason: "budget" });
+    expect(await allowAi("1.1.1.1", "ask", { AI_DAILY_BUDGET_USD: "0.01", AI_DAILY_PER_IP: "40" }, NOON)).toEqual({ ok: false, reason: "budget" });
     expect(f.requests).toHaveLength(1);
     expect(f.requests[0].body.map((c) => c[0])).toEqual(["GET", "INCR", "EXPIRE"]);
     expect(overBudget({ AI_DAILY_BUDGET_USD: "0.01" }, NOON)).toBe(true); // last known total, no extra command
@@ -243,6 +243,16 @@ describe("spending guard with a shared store", () => {
     const before = f.requests.length;
     expect(await allowAi("9.9.9.9", "ask", env, NOON)).toEqual({ ok: false, reason: "quota" });
     expect(f.requests.length).toBe(before); // already blocked in memory → no store call
+  });
+
+  it("with the per-visitor limit off, nothing is counted per visitor in the store but the shared spend still stops everyone", async () => {
+    const f = fakeUpstash();
+    setSharedKv(f.kv);
+    const env = { AI_DAILY_BUDGET_USD: "0.01" };
+    for (let i = 0; i < 5; i++) expect((await allowAi("9.9.9.9", "ask", env, NOON)).ok).toBe(true);
+    expect([...f.data.keys()].some((k) => k.startsWith("aa:quota:"))).toBe(false);
+    f.data.set("aa:spend:2026-11-03", "0.02");
+    expect(await allowAi("9.9.9.9", "ask", env, NOON)).toEqual({ ok: false, reason: "budget" });
   });
 
   it("an admin skips the shared per-visitor count but still sees the shared spend", async () => {
