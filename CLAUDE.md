@@ -55,6 +55,7 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 
 ## Lessons
 
+- 2026-12-08 — a domestic 12S search showed the ordinary online birth certificate steps without a 12S route — give the birth commune and identify the audience for the separate online 12S service.
 - 2026-12-08 — report quotas and unconfirmed shared-store writes also returned a successful response — return an error when the report was rejected or its storage could not be confirmed.
 - 2026-12-08 — a failed answer report displayed a thank-you and discarded the draft — acknowledge feedback after a successful response and preserve the draft on a rejected submission.
 - 2026-12-06 — older passport fee tables predate amendments — check Article 136 and subsequent finance laws for domestic fees, and Article 136 bis for consular fees.

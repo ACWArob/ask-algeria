@@ -18,6 +18,20 @@ type EvalCase = {
   askPlace?: boolean;
 };
 
+it.each([
+  ["en", "How do I get a 12S birth certificate online?", "In Algeria", "Algerians living abroad", "commune where your birth was registered", "ordinary birth certificate"],
+  ["fr", "Comment demander un acte de naissance 12S en ligne ?", "En Algérie", "Algériens résidant à l’étranger", "commune où votre naissance a été enregistrée", "acte de naissance ordinaire"],
+  ["ar", "كيف أطلب شهادة الميلاد 12خ عبر الإنترنت؟", "في الجزائر", "المقيمين بالخارج", "البلدية التي سُجّل فيها ميلادك", "شهادة الميلاد العادية"],
+  ["dz", "kifach netleb 12S men internet?", "في الدزاير", "ساكنين في الغربة", "البلدية لي تسجّلت فيها زيادتك", "شهادة الميلاد العادية"],
+] as const)("explains the domestic 12S route in %s", (locale, question, sectionTitle, onlineAudience, domesticOffice, ordinaryCertificate) => {
+  const result = instantSearch(question, locale, new Headers(), "", { in: "dz", wilaya: "Oran" });
+  expect(result.office?.inAlgeria).toBe(true);
+  const points = result.quick?.sections.find(({ title }) => title === sectionTitle)?.points ?? [];
+  expect(points.some(({ text }) =>
+    [onlineAudience, domesticOffice, ordinaryCertificate].every((phrase) => text.includes(phrase)),
+  )).toBe(true);
+});
+
 /** Measure top-three retrieval and check specific wrong-office, guide, and clarification regressions. */
 it("finds a relevant official page in the top 3 for at least 95% of the eval questions", () => {
   const cases = JSON.parse(readFileSync("qa/search-eval.json", "utf8")) as EvalCase[];

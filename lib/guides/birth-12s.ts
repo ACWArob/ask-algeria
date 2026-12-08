@@ -125,6 +125,11 @@ export const GUIDE = {
       id: "in-algeria",
       title: { en: "In Algeria", fr: "En Algérie", ar: "في الجزائر", dz: "في الدزاير" },
       points: [
+        { cites: [I12, BN], text: {
+          en: "The Interior Ministry’s online 12S request service is for Algerians living abroad. If you live in Algeria and were born there, ask the commune where your birth was registered for the 12S. The separate online civil-status service issues the ordinary birth certificate.",
+          fr: "Le service de demande de 12S en ligne du ministère de l’Intérieur s’adresse aux Algériens résidant à l’étranger. Si vous êtes né en Algérie et y résidez, demandez le 12S à la commune où votre naissance a été enregistrée. Le service en ligne de l’état civil délivre l’acte de naissance ordinaire.",
+          ar: "خدمة طلب شهادة الميلاد 12خ عبر الإنترنت التابعة لوزارة الداخلية مخصّصة للجزائريين المقيمين بالخارج. إذا كنت مولودًا في الجزائر وتقيم فيها، فاطلب شهادة 12خ من البلدية التي سُجّل فيها ميلادك. خدمة الحالة المدنية عبر الإنترنت تُصدر شهادة الميلاد العادية.",
+          dz: "خدمة وزارة الداخلية لطلب شهادة الميلاد 12S من الإنترنت مخصّصة للجزائريين لي ساكنين في الغربة. إذا زدت في الدزاير وراك ساكن فيها، اطلب الـ12S من البلدية لي تسجّلت فيها زيادتك. موقع الحالة المدنية يخرج شهادة الميلاد العادية." } },
         { cites: [BN, OR], text: {
           en: "The ordinary birth certificate is issued at any commune or administrative annex, or online at etatcivil.interieur.gov.dz, immediately. The Interior Ministry says it is valid for ten years; Oran adds this holds unless the marginal mentions change.",
           fr: "L'acte de naissance ordinaire est délivré immédiatement dans toute commune ou annexe administrative, ou en ligne sur etatcivil.interieur.gov.dz. Le ministère de l'Intérieur indique une validité de dix ans ; Oran précise que c'est sauf modification des mentions marginales.",
