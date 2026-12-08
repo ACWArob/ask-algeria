@@ -221,8 +221,30 @@ describe("POST /api/feedback files a report", () => {
   });
 
   it("stops storing after a handful of reports a minute from one address", async () => {
-    for (let i = 0; i < 9; i++) await post({ rating: "down", reason: "other", question: `q${i}`, answer: "a" }, "198.51.100.20");
+    const statuses: number[] = [];
+    for (let i = 0; i < 9; i++) {
+      const response = await post({ rating: "down", reason: "other", question: `q${i}`, answer: "a" }, "198.51.100.20");
+      statuses.push(response.status);
+    }
+    expect(statuses).toEqual([200, 200, 200, 200, 200, 429, 429, 429, 429]);
     expect((await listReports()).length).toBe(5);
+  });
+
+  it("returns an error when the shared store does not confirm the report write", async () => {
+    const { kv } = fakeUpstash();
+    const pipeline = kv.pipeline.bind(kv);
+    vi.spyOn(kv, "pipeline").mockImplementation((commands, options) =>
+      commands.some(([command, key]) => command === "SET" && String(key).startsWith("aa:rep:"))
+        ? Promise.resolve(null)
+        : pipeline(commands, options),
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    setSharedKv(kv);
+    const ref = issueRef("q:unconfirmed", env);
+    const response = await post({ rating: "down", reason: "other", question: "q", answer: "a", ref }, "198.51.100.21");
+    expect(response.status).toBe(503);
+    expect(await listReports()).toHaveLength(0);
+    expect((await disputedMembers()).has("q:unconfirmed")).toBe(false);
   });
 });
 

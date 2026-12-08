@@ -182,12 +182,13 @@ export async function fileReport(draft: ReportDraft, now = Date.now(), env: Env 
     if (member) mem().disputed.add(member);
     return report;
   }
-  await kv.pipeline([
+  const written = await kv.pipeline([
     ["SET", repKey(report.id), JSON.stringify(report), "EX", REPORT_TTL_S],
     ["LPUSH", INDEX_KEY, report.id],
     ["LTRIM", INDEX_KEY, 0, MAX_LIST - 1],
     ...(member ? [["SADD", DISPUTED_KEY, member]] : []),
   ]);
+  if (!written) throw new Error("Shared store did not confirm the report write");
   if (member) mem().disputed.add(member);
   mem().cache = null;
   return report;

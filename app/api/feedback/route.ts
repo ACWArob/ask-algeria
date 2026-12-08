@@ -34,17 +34,23 @@ export async function POST(req: Request) {
       lang: ["en", "fr", "ar", "dz"].includes(String(j.lang)) ? String(j.lang) : undefined,
       sources: Number(j.sources ?? 0) || 0,
     };
-    console.log(`[feedback] ${JSON.stringify(entry)}`);
-    count(rating === "up" ? "feedback_up" : "feedback_down");
     // A thumbs-down is an "Is this wrong?" report: stored for review (lib/reports.ts) and the answer is marked disputed.
     // Capped per address (a few a minute, 10 a day) so nobody can fill the store or dispute everything.
     if (rating === "down") {
       const ip = clientIp(req.headers);
-      if (rateLimit(`report:${ip}`, 5).ok && (await reportAllowed(hashIp(ip)))) {
-        await fileReport(sanitizeReport(j)).catch((err) => console.error("[report] not stored:", err instanceof Error ? err.message : err));
-        count("report");
+      if (!rateLimit(`report:${ip}`, 5).ok || !(await reportAllowed(hashIp(ip)))) {
+        return NextResponse.json({ ok: false }, { status: 429 });
       }
+      try {
+        await fileReport(sanitizeReport(j));
+      } catch (err) {
+        console.error("[report] write unconfirmed:", err instanceof Error ? err.message : err);
+        return NextResponse.json({ ok: false }, { status: 503 });
+      }
+      count("report");
     }
+    console.log(`[feedback] ${JSON.stringify(entry)}`);
+    count(rating === "up" ? "feedback_up" : "feedback_down");
     await forward(entry);
   } catch {
     return NextResponse.json({ ok: false }, { status: 400 });
