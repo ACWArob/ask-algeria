@@ -55,6 +55,7 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 
 ## Lessons
 
+- 2026-12-08 — a failed answer report displayed a thank-you and discarded the draft — acknowledge feedback after a successful response and preserve the draft on a rejected submission.
 - 2026-12-06 — older passport fee tables predate amendments — check Article 136 and subsequent finance laws for domestic fees, and Article 136 bis for consular fees.
 - 2026-12-06 — a registration page in another language hid the mission card even when the localized guide won — base contact fallback on the answer displayed.
 - 2026-12-06 — readGeo trusted x-nf-geo / cf-ipcountry on Vercel, where clients can send them (same bug class as clientIp) — any request header read for location, IP or identity must be the current platform's own.

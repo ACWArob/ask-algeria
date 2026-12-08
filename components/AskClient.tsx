@@ -329,11 +329,10 @@ export const AskClient = forwardRef<
     },
   }));
 
-  function sendFeedback(turn: Turn, r: "up" | "down", reason?: string, comment?: string, link?: string) {
-    patch(turn.id, { feedback: r });
+  async function sendFeedback(turn: Turn, r: "up" | "down", reason?: string, comment?: string, link?: string) {
     const idx = turnsRef.current.findIndex((x) => x.id === turn.id);
     const context = turnsRef.current.slice(Math.max(0, idx - 3), idx).map((x) => x.question).join(" | ");
-    void fetch("/api/feedback", {
+    const response = await fetch("/api/feedback", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -351,7 +350,9 @@ export const AskClient = forwardRef<
         sourceList: (turn.meta?.sources ?? []).map((x) => ({ title: x.title, url: x.url })),
         sources: turn.meta?.sources.length ?? 0,
       }),
-    }).catch(() => {});
+    });
+    if (!response.ok) throw new Error(`Feedback failed (${response.status})`);
+    patch(turn.id, { feedback: r });
   }
 
   function reset() {
@@ -522,7 +523,7 @@ const TurnView = forwardRef<
     turn: Turn;
     dict: Dict;
     locale: Locale;
-    onFeedback: (r: "up" | "down", reason?: string, comment?: string, link?: string) => void;
+    onFeedback: (r: "up" | "down", reason?: string, comment?: string, link?: string) => Promise<void>;
     onChip?: (chip: string) => void;
     onWriteAnswer: () => void;
     onAskAgain: () => void;
@@ -549,9 +550,24 @@ const TurnView = forwardRef<
   const [reason, setReason] = useState<string | null>(null);
   const [comment, setComment] = useState("");
   const [link, setLink] = useState("");
+  const [feedbackStatus, setFeedbackStatus] = useState<"idle" | "sending" | "error">("idle");
   const [showList, setShowList] = useState(false);
   const steps = status === "done" ? checklistItems(turn.answer) : [];
   const reasons = t.reasons as Record<string, string>;
+
+  async function submitFeedback(rating: "up" | "down") {
+    setFeedbackStatus("sending");
+    try {
+      if (rating === "down") {
+        await onFeedback(rating, reason ?? "other", comment.trim() || undefined, link.trim() || undefined);
+      } else {
+        await onFeedback(rating);
+      }
+      setFeedbackStatus("idle");
+    } catch {
+      setFeedbackStatus("error");
+    }
+  }
 
   return (
     <li ref={ref} tabIndex={-1} className="group scroll-mt-24 focus:outline-none focus-visible:outline-none">
@@ -676,13 +692,13 @@ const TurnView = forwardRef<
             )}
             <p className="mt-5 text-sm font-semibold text-ink">{dict.footer.confirm}</p>
             <div className="mt-3 flex items-center gap-1.5" role="group" aria-label={t.helpful}>
-              <span className="me-1 text-xs text-muted">{turn.feedback ? t.thanks : t.helpful}</span>
+              <span role="status" className="me-1 text-xs text-muted">{turn.feedback ? t.thanks : t.helpful}</span>
               {!turn.feedback && !askWhy && (
                 <>
-                  <button type="button" onClick={() => onFeedback("up")} aria-label={t.yes} title={t.yes} className="flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-ink">
+                  <button type="button" disabled={feedbackStatus === "sending"} onClick={() => void submitFeedback("up")} aria-label={t.yes} title={t.yes} className="flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-ink">
                     <ThumbIcon />
                   </button>
-                  <button type="button" onClick={() => setAskWhy(true)} aria-label={t.reportWrong} title={t.reportWrong} className="flex h-10 items-center gap-1.5 rounded-full px-3 text-sm text-muted hover:bg-surface hover:text-ink">
+                  <button type="button" disabled={feedbackStatus === "sending"} onClick={() => setAskWhy(true)} aria-label={t.reportWrong} title={t.reportWrong} className="flex h-10 items-center gap-1.5 rounded-full px-3 text-sm text-muted hover:bg-surface hover:text-ink">
                     <ThumbIcon down />
                     {t.reportWrong}
                   </button>
@@ -729,8 +745,8 @@ const TurnView = forwardRef<
                   <p className="text-xs text-muted">{t.feedbackNote}</p>
                   <button
                     type="button"
-                    disabled={!reason}
-                    onClick={() => onFeedback("down", reason ?? "other", comment.trim() || undefined, link.trim() || undefined)}
+                    disabled={!reason || feedbackStatus === "sending"}
+                    onClick={() => void submitFeedback("down")}
                     className="shrink-0 rounded-full bg-brand px-4 py-1.5 text-sm font-semibold text-brand-ink disabled:opacity-40"
                   >
                     {t.send}
@@ -738,6 +754,7 @@ const TurnView = forwardRef<
                 </div>
               </div>
             )}
+            {feedbackStatus === "error" && <p role="alert" className="mt-2 text-sm text-alert">{dict.about.contact.error}</p>}
           </>
         )}
       </article>
