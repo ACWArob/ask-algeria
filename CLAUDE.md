@@ -55,6 +55,8 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 
 ## Lessons
 
+- 2026-12-09 — a refused question was copied into the next search and blocked an in-scope request — omit refused searches from conversation context.
+
 - 2026-12-09 — an Arabic recipe question passed as a short follow-up to a 12S search — test off-topic refusals with prior service context.
 
 - 2026-12-08 — a domestic 12S search showed the ordinary online birth certificate steps without a 12S route — give the birth commune and identify the audience for the separate online 12S service.

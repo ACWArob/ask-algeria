@@ -38,9 +38,11 @@ export interface AskHandle {
   ask: (question: string) => void;
 }
 
-/** Last few questions before turn `upTo` (exclusive): the opening one names the topic, the last two carry the thread. */
+/** Keep the opening topic and recent questions, skipping turns that search refused. */
 function contextOf(turns: Turn[], upTo = turns.length): string {
-  const qs = turns.slice(0, upTo).map((x) => (x.place ? `${x.question} (${x.place})` : x.question));
+  const qs = turns.slice(0, upTo)
+    .filter((turn) => !turn.results?.refusal)
+    .map((turn) => (turn.place ? `${turn.question} (${turn.place})` : turn.question));
   return (qs.length > 3 ? [qs[0], ...qs.slice(-2)] : qs).join(" | ");
 }
 
