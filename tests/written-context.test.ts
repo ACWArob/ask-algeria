@@ -166,3 +166,28 @@ describe("'where do you live?' is asked for relatives' documents too", () => {
     expect((await ask({ question })).chips).toContain("I live in Algeria");
   });
 });
+
+describe("Darija 'lakart consulaire' is the consular card, not the ID card", () => {
+  it.each(["كيفاش نخرج لاكارط كونسيلار؟", "كيفاش نخرج لاكارط القنصلية؟"])("%s", async (question) => {
+    const { questionTopics } = await import("@/lib/detect");
+    expect(questionTopics(question)).toEqual(["consular_registration"]);
+    const m = await ask({ question, lang: "dz", where: LYON });
+    expect(m.sources.some((s) => /immatricul/i.test(s.title))).toBe(true);
+    expect(m.sources.filter((s) => /identit|التعريف/i.test(s.title)).map((s) => s.title)).toEqual([]);
+  });
+
+  it("the ID card is still the ID card", async () => {
+    const { questionTopics } = await import("@/lib/detect");
+    expect(questionTopics("كيفاش نخرج لاكارط ناسيونال؟")).toEqual(["cni"]);
+  });
+});
+
+describe("a short contact question after another question is not a place reply", () => {
+  it("keeps the consulate's contact record", async () => {
+    for (const question of ["Where is the consulate in Lyon?", "Lyon consulate phone number"]) {
+      const m = await ask({ question, context: "How do I renew my passport?" });
+      expect(m.sources[0]?.title, question).toMatch(/contact details/);
+    }
+    expect((await ask({ question: "Lyon consulate phone number", context: "Comment renouveler mon passeport ?" })).answerLang).toBe("en");
+  });
+});
