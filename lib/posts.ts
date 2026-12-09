@@ -130,7 +130,8 @@ const PLACES: [string[], string, Office][] = [
   [["strasbourg"], "Strasbourg", fr("strasbourg", "Consulate General of Algeria in Strasbourg")],
   [["toulouse", "تولوز"], "Toulouse", fr("toulouse", "Consulate of Algeria in Toulouse")],
   [["bordeaux"], "Bordeaux", fr("bordeaux", "Consulate of Algeria in Bordeaux")],
-  [["montpellier"], "Montpellier", fr("montpellier", "Consulate of Algeria in Montpellier")],
+  // No "www.": that name serves a self-signed certificate.
+  [["montpellier"], "Montpellier", { ...fr("montpellier", "Consulate of Algeria in Montpellier"), site: "https://consulat-montpellier-algerie.fr" }],
   [["grenoble"], "Grenoble", fr("grenoble", "Consulate of Algeria in Grenoble")],
   [["metz"], "Metz", fr("metz", "Consulate of Algeria in Metz")],
   [["besançon", "besancon"], "Besançon", fr("besancon", "Consulate of Algeria in Besançon")],
