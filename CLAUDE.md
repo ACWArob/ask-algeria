@@ -55,6 +55,8 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 
 ## Lessons
 
+- 2026-12-09 — an Arabic recipe question passed as a short follow-up to a 12S search — test off-topic refusals with prior service context.
+
 - 2026-12-08 — a domestic 12S search showed the ordinary online birth certificate steps without a 12S route — give the birth commune and identify the audience for the separate online 12S service.
 - 2026-12-08 — report quotas and unconfirmed shared-store writes also returned a successful response — return an error when the report was rejected or its storage could not be confirmed.
 - 2026-12-08 — a failed answer report displayed a thank-you and discarded the draft — acknowledge feedback after a successful response and preserve the draft on a rejected submission.
