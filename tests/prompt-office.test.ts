@@ -67,4 +67,26 @@ describe("people living in Algeria", () => {
     const abroad = answerSystemPrompt("en", "", { post: resolveWhere({ in: "abroad", country: "France", city: "Lyon" })! });
     expect(abroad).not.toMatch(/written for Algerians living abroad/);
   });
+
+  it("prompt names the abroad-only 12S portal and directs residents to their birth commune (live: Oran paid answer recommended demande12s.interieur.gov.dz)", () => {
+    const post = resolveWhere({ in: "dz", wilaya: "Oran" })!;
+    const system = answerSystemPrompt("en", "", { post });
+    expect(system).toContain("demande12s.interieur.gov.dz");
+    expect(system).toMatch(/abroad-only 12S portal/);
+    expect(system).toMatch(/birth commune\/APC/);
+  });
+
+  it("demande12s.interieur.gov.dz is excluded from sources for a 12S question from Oran (live: Oran paid answer recommended this portal)", async () => {
+    vi.stubEnv("MOCK_LLM", "1");
+    vi.stubEnv("ANSWER_CACHE", "off");
+    const { POST } = await import("@/app/api/ask/route");
+    const res = await POST(new Request("http://test/api/ask", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ question: "Comment obtenir le 12S à Oran ?", lang: "fr", where: { in: "dz", wilaya: "Oran" } }),
+    }));
+    const urls = JSON.parse((await res.text()).split("\n")[0]).sources.map((s: { url: string }) => s.url) as string[];
+    expect(urls.some((u) => u.includes("demande12s.interieur.gov.dz"))).toBe(false);
+    vi.unstubAllEnvs();
+  });
 });

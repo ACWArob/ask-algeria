@@ -477,6 +477,7 @@
     "priority": 1,
     "reachable": false,
     "fetch_status": "robots",
+    "abroad_only": true,
     "evidence": "Cited by Consulate General London (cglondon.mfa.gov.dz/consular-services/12-s) and Embassy Abu Dhabi",
     "notes": "Tester in Algeria (2026-11-04): works from inside Algeria. WebFetch blocked by robots.txt - existence not proven by fetch (a fake .gov.dz also returned this)",
     "pages": 1

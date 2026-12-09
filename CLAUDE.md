@@ -56,6 +56,7 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 ## Lessons
 
 - 2026-12-09 — a refused question was copied into the next search and blocked an in-scope request — omit refused searches from conversation context.
+- 2026-12-09 — demande12s.interieur.gov.dz (abroad-only 12S portal) appeared in sources for DZ/Oran users; LLM recommended it despite WHERE instruction — mark abroad-only portals in sources.json and exclude them from in-Algeria source sets.
 
 - 2026-12-09 — an Arabic recipe question passed as a short follow-up to a 12S search — test off-topic refusals with prior service context.
 

@@ -101,6 +101,11 @@ const WILAYA_PORTALS = (sourcesJson as { domain: string; category?: string }[])
   .filter((x) => x.category === "wilayas")
   .map((x) => x.domain.replace(/^www\./, "").toLowerCase());
 
+/** Portals only for Algerians abroad (e.g. the Ministry online 12S portal): exclude for in-Algeria users. */
+const ABROAD_PORTALS = (sourcesJson as { domain: string; abroad_only?: boolean }[])
+  .filter((x) => x.abroad_only)
+  .map((x) => x.domain.replace(/^www\./, "").toLowerCase());
+
 /** The city is written in the text as a word ("Washington", "washington, dc"). */
 function cityNamed(text: string, city: string): boolean {
   const c = city.split(",")[0].trim().toLowerCase();
@@ -324,6 +329,8 @@ export async function POST(req: Request) {
     ...otherMissionHosts(post?.domains ?? null, Boolean(post?.inAlgeria), multiPostCountry ?? namedCountry ?? (topics.includes("consular_visa") ? nationalityCountry(question) : null)),
     // Someone living abroad goes through a consulate: a wilaya's local procedure would mislead them.
     ...(abroad ? WILAYA_PORTALS : []),
+    // Ministry portals whose service is only for Algerians abroad (e.g. demande12s.interieur.gov.dz): irrelevant for residents.
+    ...(post?.inAlgeria ? ABROAD_PORTALS : []),
   ];
   const found = searchChunks(queries, LIMITS.topChunks, { boostDomains: post?.domains ?? [], topics, excludeDomains });
   // Same off-topic filter as free search: a page that only uses the subject word in passing (the Startup label is a

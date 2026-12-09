@@ -73,6 +73,10 @@ const WILAYA_PORTALS = (sourcesJson as { domain: string; category?: string }[])
   .filter((x) => x.category === "wilayas")
   .map((x) => x.domain.replace(/^www\./, "").toLowerCase());
 
+const ABROAD_PORTALS = (sourcesJson as { domain: string; abroad_only?: boolean }[])
+  .filter((x) => x.abroad_only)
+  .map((x) => x.domain.replace(/^www\./, "").toLowerCase());
+
 const STOP = new Set("the a an of to in for and or my is how do i what where can with on at de la le les des du un une et pour mon ma mes est comment je في من على عن ما كيف واش كيفاش".split(" "));
 
 /** The sentence-ish window of `text` that contains the most query words, about `max` characters. */
@@ -134,7 +138,7 @@ export function instantSearch(
   // A visa question that says the visitor's nationality: that country's missions' visa rules, not Beijing's.
   const visaCountry = !post && !country && !namedCountry && topics.includes("consular_visa") ? nationalityCountry(searchText) : null;
   const otherMissions = otherMissionHosts(post?.domains ?? null, Boolean(post?.inAlgeria), country ?? namedCountry ?? visaCountry);
-  const excludeDomains = [...otherMissions, ...(abroad ? WILAYA_PORTALS : [])];
+  const excludeDomains = [...otherMissions, ...(abroad ? WILAYA_PORTALS : []), ...(post?.inAlgeria ? ABROAD_PORTALS : [])];
   // Synonyms across en/fr/ar/Darija (lib/synonyms), so the page's language doesn't have to match the question's.
   const exp = expandQuery(searchText);
   const queries = [...new Set([searchText, exp.query, ...glossaryQueries(`${context} ${searchText}`)].filter(Boolean))];
