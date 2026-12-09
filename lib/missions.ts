@@ -3,8 +3,10 @@
  * Pure module: used by the /embassies page, the US "which consulate" helper and /api/ask.
  */
 import raw from "@/data/missions.json";
+import { foldText } from "@/lib/fold";
 import type { Locale } from "@/lib/i18n";
 import { localCity } from "@/lib/mission-i18n";
+import { placeKey, type OfficeIndex } from "@/lib/office-finder";
 import { LOCATION_FIRST, type PostHint } from "@/lib/posts";
 
 export type MissionType = "Embassy" | "Consulate General" | "Consulate" | "Permanent Mission";
@@ -118,17 +120,7 @@ export function missionHosts(m: Mission): string[] {
   return [m.website, ...(m.alt_websites ?? [])].map(hostOf).filter(Boolean);
 }
 
-/** Lowercase, no Latin accents, unified Arabic letter variants: for search in any language. */
-export function foldText(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[ً-ٰٟـ]/g, "")
-    .replace(/[إأآٱ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه");
-}
+export { foldText };
 
 /* ───────── Chat integration ───────── */
 
@@ -190,6 +182,28 @@ export function missionPostFromText(text: string): PostHint | null {
     }
   }
   return null;
+}
+
+/** Lookup tables for the "Which consulate covers me?" box (lib/office-finder.ts). */
+export function officeIndex(locale: Locale): OfficeIndex {
+  const index: OfficeIndex = { hosts: {}, cities: {}, countries: {} };
+  const view = (m: Mission) => ({ id: m.id, post: missionName(m, locale), country: m.country });
+  for (const m of MISSIONS) {
+    for (const h of [...missionHosts(m), `${m.id}.mfa.gov.dz`]) index.hosts[h] ??= view(m);
+  }
+  // Consulates first: in a city with both an embassy and a consulate, consular services are the consulate's.
+  const offices = MISSIONS.filter((m) => m.type !== "Permanent Mission").sort((a, b) => (RANK[a.type] ?? 9) - (RANK[b.type] ?? 9));
+  for (const m of offices) {
+    const french = /Algérie à (.+)$/.exec(m.name_fr)?.[1] ?? "";
+    // "Washington" alone is also a state, and "عمان" is both Oman and Amman: leave those to the list below.
+    const names = m.city === "Washington, D.C." ? [m.city, "Washington DC", localCity(m.city, "ar")] : [m.city, french, ...(EXONYMS[m.city] ?? []), localCity(m.city, "ar")];
+    for (const key of names.map(placeKey)) if (key.length > 2 && key !== "عمان") index.cities[key] ??= view(m);
+  }
+  for (const m of offices) {
+    const oneCity = new Set(offices.filter((x) => x.country === m.country).map((x) => x.city)).size === 1;
+    for (const key of [m.country, m.country_fr, m.country_ar].map(placeKey)) index.countries[key] ??= oneCity ? view(m) : null;
+  }
+  return index;
 }
 
 const NATIONALITIES: [RegExp, string][] = [

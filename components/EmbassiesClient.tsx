@@ -6,7 +6,7 @@ import { formatDate } from "@/lib/dates";
 import { fmt } from "@/lib/i18n/core";
 import type { Dict, Locale } from "@/lib/i18n";
 import { ExternalIcon } from "./Icon";
-import { detectMultiPostCountry, detectPost } from "@/lib/posts";
+import { findOffice, type OfficeIndex } from "@/lib/office-finder";
 
 export interface MissionView {
   id: string;
@@ -63,7 +63,7 @@ export function EmbassiesClient({
   dict: Dict;
   locale: Locale;
   groups: CountryGroup[];
-  offices: Record<string, { id: string; post: string }>;
+  offices: OfficeIndex;
 }) {
   const t = dict.embassies;
   const types = t.types as Record<string, string>;
@@ -86,16 +86,7 @@ export function EmbassiesClient({
   // Any city, state or country, in any language (same rules as the chat).
   const found = useMemo(() => {
     const text = where.trim();
-    if (text.length < 2) return null;
-    const hit = detectPost(text);
-    if (hit?.inAlgeria) return { kind: "algeria" as const };
-    if (hit) {
-      const office = hit.domains.map((d) => offices[d.replace(/^www\./, "")]).find(Boolean);
-      return office ? { kind: "office" as const, place: text, ...office } : { kind: "unknown" as const };
-    }
-    const country = detectMultiPostCountry(text);
-    if (country) return { kind: "city" as const };
-    return { kind: "unknown" as const };
+    return text.length < 2 ? null : { place: text, ...findOffice(text, offices) };
   }, [where, offices]);
 
   function showMission(id: string) {

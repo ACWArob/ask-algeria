@@ -3,7 +3,7 @@ import { EmbassiesClient, type CountryGroup, type MissionView } from "@/componen
 import { getDict } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { localCity, localHours, localNote } from "@/lib/mission-i18n";
-import { FAX_NOTE, MISSION_TYPES, PUBLIC_NOTE, safeUrl, MISSIONS, foldText, missionCountry, missionHosts, missionName, parsePhone } from "@/lib/missions";
+import { FAX_NOTE, MISSION_TYPES, PUBLIC_NOTE, safeUrl, MISSIONS, foldText, missionCountry, missionName, officeIndex, parsePhone } from "@/lib/missions";
 import { pageMeta } from "@/lib/seo-page";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -59,18 +59,12 @@ export default async function EmbassiesPage() {
     }))
     .sort((a, b) => a.country.localeCompare(b.country, sortTag));
 
-  // Office lookup for the "which consulate covers me?" box: website host (or <id>.mfa.gov.dz) → mission.
-  const offices: Record<string, { id: string; post: string }> = {};
-  for (const m of MISSIONS) {
-    for (const h of [...missionHosts(m), `${m.id}.mfa.gov.dz`]) offices[h] ??= { id: m.id, post: missionName(m, locale) };
-  }
-
   return (
     <div className="pt-10 sm:pt-14">
       <h1 className="display text-4xl font-bold sm:text-5xl">{dict.embassies.heading}</h1>
       <p className="mt-4 max-w-prose text-lg text-muted">{dict.embassies.sub}</p>
       <div className="mt-10">
-        <EmbassiesClient dict={dict} locale={locale} groups={groups} offices={offices} />
+        <EmbassiesClient dict={dict} locale={locale} groups={groups} offices={officeIndex(locale)} />
       </div>
     </div>
   );
