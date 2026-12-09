@@ -76,3 +76,16 @@ for (const [name, reply] of [
     await expect(page.locator("#question")).toBeEnabled();
   });
 }
+
+test("a saved chat that can't be drawn gives a translated message and a way back, not a dead page", async ({ page, context }) => {
+  await context.addCookies([{ name: "aa_lang", value: "fr", url: page.url() }]);
+  // Set from a page without the chat box, which would clear the key as it loads.
+  await page.goto("/about");
+  await page.evaluate(() =>
+    sessionStorage.setItem("aa_chat", JSON.stringify({ v: 1, turns: [{ id: 1, kind: "search", question: "x", answer: "", status: "done", error: null, feedback: null, meta: null, results: {} }] })),
+  );
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Un problème est survenu" })).toBeVisible();
+  await page.getByRole("button", { name: "Recommencer" }).click();
+  await expect(page.locator("#question")).toBeVisible();
+});
