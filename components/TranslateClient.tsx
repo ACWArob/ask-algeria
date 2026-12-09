@@ -80,6 +80,7 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
         setError(
           code === "too_large" || (res.status === 413 && !code) ? t.tooLarge
           : code === "too_many_pages" ? t.tooManyPages
+          : code === "pdf_unchecked" ? t.pdfUnchecked
           : code === "too_long" ? t.tooLong
           : code === "bad_type" ? t.badType
           : code === "rate_limited" ? dict.ask.rateLimited

@@ -97,3 +97,19 @@ describe("replies that are not the whole result", () => {
     expect((await post()).body).toBe("Test reply.");
   });
 });
+
+describe("PDF length", () => {
+  const pdf = (body: string, bytes = 0) => ({ file: new File([`%PDF-1.5\n${body}`, " ".repeat(bytes)], "a.pdf", { type: "application/pdf" }) });
+  const pages = (n: number) => "<< /Type /Page >>\n".repeat(n);
+
+  it("takes 10 pages and refuses 11 as too many", async () => {
+    expect((await post(pdf(pages(10)))).status).toBe(200);
+    expect(JSON.parse((await post(pdf(pages(11)))).body)).toEqual({ error: "too_many_pages" });
+  });
+
+  it("does not call a big PDF with hidden pages 'too long': its pages could not be counted", async () => {
+    const r = await post(pdf("<< /Type /ObjStm >>", 1_600_000));
+    expect(r.status).toBe(413);
+    expect(JSON.parse(r.body)).toEqual({ error: "pdf_unchecked" });
+  });
+});

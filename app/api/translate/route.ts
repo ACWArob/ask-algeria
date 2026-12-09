@@ -51,7 +51,10 @@ export async function POST(req: Request) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     // The browser's file type is only a claim: the first bytes must match it.
     if (!looksLike(bytes, file.type)) return NextResponse.json({ error: "bad_type" }, { status: 415 });
-    if (file.type === "application/pdf" && !pdfAllowed(bytes, MAX_PDF_PAGES)) return NextResponse.json({ error: "too_many_pages" }, { status: 413 });
+    if (file.type === "application/pdf" && !pdfAllowed(bytes, MAX_PDF_PAGES)) {
+      // Refused either for its page count, or (over 1.5 MB) because the pages are compressed and can't be counted.
+      return NextResponse.json({ error: pdfPageCount(bytes) > MAX_PDF_PAGES ? "too_many_pages" : "pdf_unchecked" }, { status: 413 });
+    }
     fileInfo = file.type === "application/pdf" ? { kind: "pdf", pages: pdfPageCount(bytes) } : { kind: "image", pages: 0 };
     const data = Buffer.from(bytes).toString("base64");
     if (file.type === "application/pdf") {

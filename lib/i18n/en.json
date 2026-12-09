@@ -181,6 +181,7 @@
     "quota": "You've reached today's limit for documents on this connection. Try again tomorrow.",
     "truncated": "The result is cut off: this document is too long to do in one go. Send fewer pages or a shorter part to get the rest.",
     "tooLong": "That text is too long (up to 20,000 characters). Paste it in smaller parts.",
+    "pdfUnchecked": "We couldn't count the pages in this PDF. Send a photo of the pages you need, or a PDF under 1.5 MB.",
     "paused": "Document help is paused for now because of high demand. Please try again later."
   },
   "directory": {

@@ -181,6 +181,7 @@
     "quota": "La limite de documents pour aujourd'hui est atteinte sur cette connexion. Réessayez demain.",
     "truncated": "Le résultat est incomplet : ce document est trop long pour être traité en une fois. Envoyez moins de pages ou une partie plus courte pour obtenir la suite.",
     "tooLong": "Ce texte est trop long (20 000 caractères maximum). Collez-le en plusieurs parties.",
+    "pdfUnchecked": "Impossible de compter les pages de ce PDF. Envoyez une photo des pages utiles, ou un PDF de moins de 1,5 Mo.",
     "paused": "L'aide aux documents est suspendue pour le moment en raison d'une forte demande. Réessayez plus tard."
   },
   "directory": {
