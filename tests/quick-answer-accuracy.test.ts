@@ -58,3 +58,21 @@ describe("a resident in Algeria gets the guide, not a national page about someth
     expect(r.quick?.slug).toBe("aadl");
   });
 });
+
+describe("the consular card is presented as a service for Algerians abroad", () => {
+  it.each<[Locale, string, RegExp]>([
+    ["en", "How do I get a consular card?", /living abroad/i],
+    ["fr", "Comment obtenir la carte consulaire ?", /résidant à l'étranger/i],
+    ["ar", "كيف أحصل على البطاقة القنصلية؟", /المقيمين (?:في |ب)الخارج/],
+    ["dz", "كيفاش ندير البطاقة القنصلية؟", /ساكنين برّا/],
+  ])("%s: a resident of Oran is told it is for people abroad", (lang, q, abroad) => {
+    expect(ask(q, lang, "oran").quick?.sections[0].points[0].text).toMatch(abroad);
+  });
+
+  it("licence-plate rules are not a consular-card answer", () => {
+    for (const p of BOTH) {
+      const r = ask("La carte consulaire se fait le jour même ?", "fr", p);
+      expect([...urls(r), ...r.pages.map((x) => x.url)].filter((u) => /plaques/.test(u)), p).toEqual([]);
+    }
+  });
+});

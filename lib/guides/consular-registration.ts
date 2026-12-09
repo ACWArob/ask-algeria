@@ -54,10 +54,10 @@ export const GUIDE = {
       title: { en: "Who registers and what you get", fr: "Qui s'immatricule et ce que l'on obtient", ar: "من يسجّل وماذا يُمنح", dz: "شكون يتسجل وواش ياخذ" },
       points: [
         { cites: ["joradp-consular-registration-decree-02-405"], text: {
-          en: "Apply for registration at the Algerian consular office covering your address. The consular registration card is valid for five years.",
-          fr: "Demandez l’immatriculation au poste consulaire algérien dont dépend votre adresse. La carte d’immatriculation consulaire est valable cinq ans.",
-          ar: "قدّم طلب التسجيل لدى الممثلية القنصلية الجزائرية التي يقع عنوانك ضمن دائرتها. بطاقة التسجيل القنصلي صالحة لخمس سنوات.",
-          dz: "باش تتسجّل، قدّم الطلب في القنصلية الجزائرية لي تابع ليها عنوانك. كارطة التسجيل القنصلي صالحة خمس سنين." } },
+          en: "For Algerians living abroad: apply for registration at the Algerian consular office covering your address there. The consular registration card is valid for five years.",
+          fr: "Pour les Algériens résidant à l'étranger : demandez l’immatriculation au poste consulaire algérien dont dépend votre adresse sur place. La carte d’immatriculation consulaire est valable cinq ans.",
+          ar: "للجزائريين المقيمين في الخارج: قدّم طلب التسجيل لدى الممثلية القنصلية الجزائرية التي يقع عنوانك هناك ضمن دائرتها. بطاقة التسجيل القنصلي صالحة لخمس سنوات.",
+          dz: "للجزايريين لي ساكنين برّا: باش تتسجّل، قدّم الطلب في القنصلية الجزائرية لي تابع ليها عنوانك تمّا. كارطة التسجيل القنصلي صالحة خمس سنين." } },
         { cites: [PR, WC, NY, BE], text: {
           en: "Registration is for Algerians who reside regularly abroad. The consular card is issued free of charge and is valid five years; renewal must be requested.",
           fr: "L'immatriculation concerne les Algériens résidant régulièrement à l'étranger. La carte consulaire est délivrée gratuitement et valable cinq ans ; son renouvellement doit être demandé.",
