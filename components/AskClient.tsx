@@ -548,9 +548,24 @@ const TurnView = forwardRef<
   const [comment, setComment] = useState("");
   const [link, setLink] = useState("");
   const [feedbackStatus, setFeedbackStatus] = useState<"idle" | "sending" | "error">("idle");
-  const [showList, setShowList] = useState(false);
+  // null: never opened. false: closed again, so the button that comes back takes the focus.
+  const [showList, setShowList] = useState<boolean | null>(null);
   const steps = status === "done" ? checklistItems(turn.answer) : [];
   const reasons = t.reasons as Record<string, string>;
+  // Buttons that disappear when pressed hand the focus to their turn, so keyboard users keep their place.
+  const turnEl = useRef<HTMLLIElement | null>(null);
+  const setTurnEl = useCallback(
+    (el: HTMLLIElement | null) => {
+      turnEl.current = el;
+      if (typeof ref === "function") ref(el);
+      else if (ref) ref.current = el;
+    },
+    [ref],
+  );
+  const stay = <A extends unknown[]>(action: (...args: A) => void) => (...args: A) => {
+    turnEl.current?.focus({ preventScroll: true });
+    action(...args);
+  };
 
   async function submitFeedback(rating: "up" | "down") {
     setFeedbackStatus("sending");
@@ -561,13 +576,14 @@ const TurnView = forwardRef<
         await onFeedback(rating);
       }
       setFeedbackStatus("idle");
+      turnEl.current?.focus({ preventScroll: true });
     } catch {
       setFeedbackStatus("error");
     }
   }
 
   return (
-    <li ref={ref} tabIndex={-1} className="group scroll-mt-24 focus:outline-none focus-visible:outline-none">
+    <li ref={setTurnEl} tabIndex={-1} className="group scroll-mt-24 focus:outline-none focus-visible:outline-none">
       <div className="flex justify-end">
         <p dir="auto" className="max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-ee-md bg-surface px-4 py-2.5 text-ink group-focus-visible:ring-2 group-focus-visible:ring-accent">
           <span className="sr-only">{t.you}: </span>
@@ -598,11 +614,11 @@ const TurnView = forwardRef<
         {turn.error && <p role="alert" className="mt-3 font-semibold text-alert">{turn.error}</p>}
         {/* Asked before a language switch: the answer stays as written; one tap asks again in the page language. */}
         {turn.kind === "ai" && status === "done" && turn.lang && turn.lang !== locale && answerLang !== locale && !(meta?.chips && meta.chips.length) && (
-          <button type="button" onClick={onAskAgain} className="link mt-3 text-sm font-semibold">
+          <button type="button" onClick={stay(onAskAgain)} className="link mt-3 text-sm font-semibold">
             {fmt(t.askAgainIn, { lang: LANGUAGE_NAMES[locale][locale] })}
           </button>
         )}
-        {turn.kind === "search" && turn.results && <Results r={turn.results} place={turn.place} dict={dict} locale={locale} onWriteAnswer={onWriteAnswer} onPlace={onPlace} />}
+        {turn.kind === "search" && turn.results && <Results r={turn.results} place={turn.place} dict={dict} locale={locale} onWriteAnswer={stay(onWriteAnswer)} onPlace={stay(onPlace)} />}
 
         {status === "done" && meta?.chips && meta.chips.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2" role="group">
@@ -624,7 +640,7 @@ const TurnView = forwardRef<
         {status === "done" && !(meta?.chips && meta.chips.length) && steps.length >= 2 && (
           <div className="mt-4">
             {!showList ? (
-              <button type="button" onClick={() => setShowList(true)} className="link text-sm font-semibold">
+              <button type="button" autoFocus={showList === false} onClick={() => setShowList(true)} className="link text-sm font-semibold">
                 {t.checklist}
               </button>
             ) : (
@@ -710,6 +726,7 @@ const TurnView = forwardRef<
                     <button
                       key={k}
                       type="button"
+                      autoFocus={k === Object.keys(reasons)[0]}
                       aria-pressed={reason === k}
                       onClick={() => setReason(k)}
                       className={`rounded-full border px-3 py-1.5 text-sm ${reason === k ? "border-brand bg-brand text-brand-ink" : "border-line bg-paper hover:border-brand"}`}
@@ -805,7 +822,7 @@ function Checklist({ items, title, dict, dir, onHide }: { items: string[]; title
     <section dir={dir} className="rounded-2xl border border-line bg-surface p-4" aria-label={t.checklistTitle}>
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">{t.checklistTitle}</h3>
-        <button type="button" onClick={onHide} className="link text-xs">{t.hide}</button>
+        <button type="button" autoFocus onClick={onHide} className="link text-xs">{t.hide}</button>
       </div>
       <ul className="mt-2 space-y-1.5">
         {items.map((it, i) => (
