@@ -101,6 +101,18 @@ describe("consular card for someone living in Algeria", () => {
       expect(m.sources.some((s) => /immatriculation consulaire|change of residence/i.test(s.title))).toBe(true);
     }
   });
+
+  it("is told the card exists only for Algerians abroad", async () => {
+    await ask({ question: PROCEDURES.consular.q, where: ORAN });
+    expect(sent.system).toMatch(/consular card exist only for Algerians living abroad/);
+  });
+});
+
+describe("someone abroad is not given the in-Algeria filing steps", () => {
+  it("says so in the prompt", async () => {
+    await ask({ question: PROCEDURES.passport.q, where: LYON });
+    expect(sent.system).toMatch(/filing steps for residents of Algeria/);
+  });
 });
 
 describe("the written answer is built from the same pages as the free quick answer", () => {
