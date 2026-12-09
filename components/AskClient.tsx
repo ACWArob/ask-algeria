@@ -586,7 +586,8 @@ const TurnView = forwardRef<
     <li ref={setTurnEl} tabIndex={-1} className="group scroll-mt-24 focus:outline-none focus-visible:outline-none">
       <div className="flex justify-end">
         <p dir="auto" className="max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-ee-md bg-surface px-4 py-2.5 text-ink group-focus-visible:ring-2 group-focus-visible:ring-accent">
-          <span className="sr-only">{t.you}: </span>
+          {/* Its own dir keeps "You:" from deciding which way the question reads. */}
+          <span className="sr-only" dir="auto">{t.you}: </span>
           {turn.question}
         </p>
       </div>
@@ -901,8 +902,8 @@ function Results({
             })}</dd></>)}
             {m.emails.length > 0 && (<><dt className="text-muted">{t.email}</dt><dd dir="ltr" className="text-start rtl:text-right">{m.emails.join(" · ")}</dd></>)}
             {m.hours && (<><dt className="text-muted">{t.hours}</dt><dd dir="auto">{m.hours}</dd></>)}
-            {m.appointments && (<><dt className="text-muted">{t.appointments}</dt><dd><a href={m.appointments} target="_blank" rel="noopener noreferrer" className="link break-all">{m.appointments}</a></dd></>)}
-            {m.website && (<><dt className="text-muted">{t.website}</dt><dd><a href={m.website} target="_blank" rel="noopener noreferrer" className="link break-all">{m.website}</a></dd></>)}
+            {m.appointments && (<><dt className="text-muted">{t.appointments}</dt><dd><a href={m.appointments} target="_blank" rel="noopener noreferrer" className="link break-all" dir="ltr">{m.appointments}</a></dd></>)}
+            {m.website && (<><dt className="text-muted">{t.website}</dt><dd><a href={m.website} target="_blank" rel="noopener noreferrer" className="link break-all" dir="ltr">{m.website}</a></dd></>)}
           </dl>
           {m.checked && <p className="mt-2 text-xs text-muted">{fmt(t.checked, { date: formatDate(m.checked, locale) })}</p>}
         </section>

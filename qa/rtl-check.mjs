@@ -50,6 +50,21 @@ for (const lang of ["en", "fr"]) {
   await checkPlaceholders(lang, "/embassies");
 }
 
+// 4. A question reads in its own direction, whatever the page's, and a web address keeps its order.
+for (const [lang, question, direction] of [["ar", "kifach njeded passport?", "ltr"], ["dz", "Comment renouveler mon passeport ?", "ltr"], ["fr", "كيفاش نجدد الباسبور؟", "rtl"], ["ar", "رقم هاتف القنصلية في ليون", "rtl"]]) {
+  await open("/", lang);
+  await page.fill("#question", question);
+  await page.press("#question", "Enter");
+  const bubble = page.locator('main ol li p[dir="auto"]').filter({ hasText: question });
+  await bubble.waitFor();
+  const got = await bubble.evaluate((e) => getComputedStyle(e).direction);
+  if (got !== direction) failures.push(`${lang} /: "${question}" is shown ${got}`);
+  if (!question.includes("القنصلية")) continue;
+  await page.locator("li dl a").first().waitFor({ timeout: 60_000 });
+  const reordered = await page.$$eval("li dl a", (links) => links.filter((a) => a.textContent.startsWith("http") && getComputedStyle(a).direction !== "ltr").map((a) => a.textContent));
+  for (const url of reordered) failures.push(`${lang} /: address shown right-to-left (${url})`);
+}
+
 async function checkPlaceholders(lang, path) {
   const cut = await page.$$eval("input[placeholder]", (inputs) =>
     inputs
