@@ -103,6 +103,8 @@ export function PrepareClient({ dict, locale, procedures, letters, formLabels, i
   const shown = procedures.filter((p) => p.situations.some((s) => fitsPlace(s, place)));
   const [slug, setSlug] = useState(initial ?? procedures[0]?.slug ?? "");
   const proc = shown.find((p) => p.slug === slug) ?? shown[0];
+  // Asked for (a guide's button, or picked before changing place) but not prepared for this place.
+  const unavailable = place && proc && proc.slug !== slug ? procedures.find((p) => p.slug === slug) : undefined;
   const situations = proc?.situations.filter((s) => fitsPlace(s, place)) ?? [];
   const [situationId, setSituationId] = useState("");
   const situation = situations.find((s) => s.id === situationId) ?? situations[0];
@@ -260,6 +262,11 @@ export function PrepareClient({ dict, locale, procedures, letters, formLabels, i
           </fieldset>
           {proc && situation && (
           <>
+          {unavailable && (
+            <p id="prep-unavailable" role="status" className="max-w-prose rounded-xl border border-line border-s-4 border-s-brand bg-surface px-3 py-2">
+              {t.unavailableHere.replace("{procedure}", unavailable.title)}
+            </p>
+          )}
           <div className="max-w-prose">
             <label htmlFor="prep-procedure" className="mb-1.5 block font-semibold">{t.procedure}</label>
             <select id="prep-procedure" value={proc.slug} onChange={(e) => pickProcedure(e.target.value)} className="field">

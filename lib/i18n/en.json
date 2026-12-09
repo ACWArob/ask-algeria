@@ -353,6 +353,7 @@
       "nin": "National identification number (NIN)",
       "consularNo": "Consular registration number"
     },
+    "unavailableHere": "“{procedure}” is prepared here only for people living outside Algeria. Choose “Outside Algeria” above, or pick another procedure below.",
     "officeHint": {
       "consulate": "For this situation: the consulate or embassy where you are registered.",
       "apc": "For this situation: your commune (APC).",
