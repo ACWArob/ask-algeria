@@ -52,6 +52,8 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
     setError(null);
     if (!text.trim() && !file) return setError(t.needInput);
     const red = redact(text);
+    // The server counts the trimmed text after redaction; say so before uploading anything.
+    if (red.text.trim().length > LIMITS.translateMaxChars) return setError(t.tooLong);
     setNotice(red.removed > 0 ? fmt(t.redacted, { n: red.removed }) : null);
     if (red.removed > 0) setText(red.text);
 
@@ -78,6 +80,7 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
         setError(
           code === "too_large" || (res.status === 413 && !code) ? t.tooLarge
           : code === "too_many_pages" ? t.tooManyPages
+          : code === "too_long" ? t.tooLong
           : code === "bad_type" ? t.badType
           : code === "rate_limited" ? dict.ask.rateLimited
           : code === "quota" ? t.quota
