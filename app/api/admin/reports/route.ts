@@ -54,7 +54,7 @@ export async function POST(req: Request) {
       const f = new URLSearchParams(await readText(req, 8_000));
       updates = [{ id: f.get("id"), status: f.get("status"), note: f.get("note") }];
     } else {
-      const j = await readJson<{ updates?: unknown }>(req, 32_000);
+      const j = await readJson<{ updates?: unknown }>(req, 200_000); // 50 notes of 500 Arabic characters
       updates = Array.isArray(j.updates) ? j.updates.slice(0, 50) : [];
     }
   } catch {

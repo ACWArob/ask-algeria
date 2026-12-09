@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { claimReport, closeReport, createNotion, listOpen, releaseReport, reportToProperties, syncReports } from "../scripts/lib/reports-notion.mjs";
+
+vi.mock("server-only", () => ({}));
 
 function textOf(p: any): string {
   return (p?.rich_text ?? []).map((t: any) => t.text.content).join("");
@@ -191,3 +193,32 @@ describe("claiming a report so the server and the Mac never fix it twice", () =>
     expect(textOf(closed.properties.Note)).toContain("abc1234");
   });
 });
+
+describe("a big backlog of closed reports", () => {
+  it("is sent in batches the server accepts (50 at a time, notes capped), at most four batches a run", async () => {
+    const f = fakeNotion();
+    const s = server(Array.from({ length: 230 }, (_, i) => report(`r${i}`)));
+    await syncReports({ notion: f.notion, ...s });
+    for (const p of f.pages.values()) Object.assign(p.properties, { Status: { select: { name: "Fixed" } }, Note: { rich_text: [{ text: { content: "ن".repeat(900) } }] } });
+    const a = await syncReports({ notion: f.notion, ...s });
+    expect(s.batches).toEqual([50, 50, 50, 50]);
+    expect(a.closedOnServer).toHaveLength(200);
+    expect(s.marked.every((m) => m.note!.length <= 500)).toBe(true);
+    const b = await syncReports({ notion: f.notion, ...s });
+    expect(b.closedOnServer).toHaveLength(30);
+  });
+
+  it("the endpoint takes a full batch of 50 long Arabic notes", async () => {
+    vi.stubEnv("REPORTS_TOKEN", "r".repeat(40));
+    vi.stubEnv("VERCEL", "1");
+    const { POST } = await import("@/app/api/admin/reports/route");
+    const updates = Array.from({ length: 50 }, (_, i) => ({ id: `rmissing${i}`, status: "fixed", note: "ن".repeat(500) }));
+    const body = JSON.stringify({ updates });
+    // a real client declares the size in bytes, about twice the character count here
+    const headers = { authorization: `Bearer ${"r".repeat(40)}`, "content-type": "application/json", "content-length": String(Buffer.byteLength(body)), "x-vercel-forwarded-for": "9.7.7.7" };
+    const res = await POST(new Request("http://x/api/admin/reports", { method: "POST", headers, body }));
+    expect(res.status).toBe(200);
+    vi.unstubAllEnvs();
+  });
+});
+
