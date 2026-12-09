@@ -43,7 +43,7 @@ try {
       await server("/api/admin/reports", { method: "POST", body: JSON.stringify({ updates }) });
     },
   });
-  console.log(`[reports-sync] ${new Date().toISOString()} created ${r.created.length}, closed on server ${r.closedOnServer.length}, closed in Notion ${r.closedInNotion.length}, failed ${r.failed.length}`);
+  console.log(`[reports-sync] ${new Date().toISOString()} created ${r.created.length}, closed on server ${r.closedOnServer.length}, closed in Notion ${r.closedInNotion.length}, reopened in Notion ${r.reopenedInNotion.length}, failed ${r.failed.length}`);
   for (const f of r.failed) console.error(`[reports-sync] ${f.id}: ${f.error}`);
   if (r.failed.length) process.exit(1);
 } catch (err) {

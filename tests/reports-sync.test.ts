@@ -222,3 +222,34 @@ describe("a big backlog of closed reports", () => {
   });
 });
 
+describe("Reopen on /admin", () => {
+  const edit = (f: ReturnType<typeof fakeNotion>, at: string) => {
+    for (const p of f.pages.values()) Object.assign(p, { last_edited_time: at });
+  };
+
+  it("reaches Notion instead of being closed again by the next sync", async () => {
+    const f = fakeNotion();
+    const s = server([report("r1")]);
+    await syncReports({ notion: f.notion, ...s });
+    await closeReport(f.notion, "r1", "Fixed", "done");
+    edit(f, "2026-12-08T10:00:00.000Z");
+    s.exportReports = async () => [report("r1", { reopenedAt: "2026-12-08T12:00:00.000Z" })];
+    const a = await syncReports({ notion: f.notion, ...s });
+    expect(a.closedOnServer).toEqual([]);
+    expect(a.reopenedInNotion).toEqual(["r1"]);
+    expect([...f.pages.values()][0].properties.Status.select.name).toBe("Open");
+    // closed again in Notion after the reopen: that is newer, so it goes to the server
+    await closeReport(f.notion, "r1", "Rejected", "checked again");
+    edit(f, "2026-12-08T13:00:00.000Z");
+    expect((await syncReports({ notion: f.notion, ...s })).closedOnServer).toEqual(["r1"]);
+  });
+
+  it("is recorded on the report, and cleared when it is closed again", async () => {
+    const { fileReport, resetReports, sanitizeReport, setReportStatus } = await import("@/lib/reports");
+    resetReports();
+    const r = await fileReport(sanitizeReport({ reason: "other", question: "q", answer: "a" }));
+    await setReportStatus(r.id, "fixed");
+    expect((await setReportStatus(r.id, "open"))!.reopenedAt).toMatch(/^\d{4}-/);
+    expect((await setReportStatus(r.id, "rejected"))!.reopenedAt).toBeUndefined();
+  });
+});

@@ -43,6 +43,8 @@ export interface Report extends Omit<ReportDraft, "ref"> {
   status: ReportStatus;
   note?: string;
   closedAt?: string;
+  /** Set by Reopen, so the Notion sync knows the reopen is newer than a closed row. */
+  reopenedAt?: string;
 }
 
 const LIMITS = { question: 500, answer: 4000, text: 1000, place: 120, title: 200, url: 300, sources: 10 };
@@ -221,6 +223,7 @@ export async function setReportStatus(id: string, status: ReportStatus, note?: s
   report.status = status;
   report.note = note ? clean(note, 500) || undefined : status === "open" ? undefined : report.note;
   report.closedAt = status === "open" ? undefined : new Date().toISOString();
+  report.reopenedAt = status === "open" ? new Date().toISOString() : undefined;
   const member = report.member;
   const stillOpen = member ? status === "open" || all.some((r) => r.status === "open" && r.member === member && r.id !== id) : false;
   if (kv) {

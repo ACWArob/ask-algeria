@@ -66,6 +66,7 @@ export function parseRow(page) {
   const p = page.properties ?? {};
   return {
     pageId: page.id,
+    editedAt: page.last_edited_time ?? "",
     reportId: text(p["Report ID"]),
     status: sel(p.Status),
     reason: sel(p.Reason),
@@ -129,7 +130,7 @@ const CLOSE_BATCHES = 4;
 
 /**
  * One sync pass: every server report is in Notion exactly once; a report closed in Notion (Fixed/Rejected) is closed on
- * the server, so its answer stops being "disputed"; a report closed on the server (the /admin page) is closed in Notion.
+ * the server, so its answer stops being "disputed"; a report closed or reopened on the server (the /admin page) is closed or reopened in Notion.
  * `exportReports()` returns the server's reports; `markOnServer([{id, status: "fixed"|"rejected", note}])` closes up to 50 in
  * one call. The server rate-limits calls (5 a minute), so a sync is one read and at most four writes; the rest of a bigger
  * backlog goes on the next run. One report that Notion
@@ -139,7 +140,7 @@ const CLOSE_BATCHES = 4;
 export async function syncReports({ notion, exportReports, markOnServer }) {
   const reports = await exportReports();
   const rows = new Map((await notion.listRows()).map((r) => [r.reportId, r]));
-  const out = { created: [], closedOnServer: [], closedInNotion: [], failed: [] };
+  const out = { created: [], closedOnServer: [], closedInNotion: [], reopenedInNotion: [], failed: [] };
   const toClose = [];
   for (const r of reports) {
     try {
@@ -164,7 +165,11 @@ export async function syncReports({ notion, exportReports, markOnServer }) {
       out.created.push(r.id);
       return;
     }
-    if (row.status !== "Open" && STATUSES.includes(row.status) && r.status === "open") {
+    const reopened = r.status === "open" && row.status !== "Open" && Date.parse(row.editedAt) < Date.parse(r.reopenedAt);
+    if (reopened) {
+      await notion.updateRow(row.pageId, { Status: { select: { name: "Open" } }, ...CLEAR_CLAIM });
+      out.reopenedInNotion.push(r.id);
+    } else if (row.status !== "Open" && STATUSES.includes(row.status) && r.status === "open") {
       toClose.push({ id: r.id, status: row.status.toLowerCase(), note: row.note.slice(0, 500) || undefined });
     } else if (row.status === "Open" && r.status !== "open") {
       await notion.updateRow(row.pageId, {
