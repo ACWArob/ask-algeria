@@ -178,6 +178,7 @@
     "disclaimer": "La traduction automatique peut comporter des erreurs. Pour toute démarche officielle, fiez-vous au document original.",
     "takePhoto": "📷 Prendre une photo",
     "tooManyPages": "Ce PDF est trop long. Envoyez seulement les pages utiles (10 maximum).",
+    "quota": "La limite de documents pour aujourd'hui est atteinte sur cette connexion. Réessayez demain.",
     "paused": "L'aide aux documents est suspendue pour le moment en raison d'une forte demande. Réessayez plus tard."
   },
   "directory": {

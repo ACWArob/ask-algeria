@@ -74,7 +74,7 @@ export async function POST(req: Request) {
   if (isMock()) return new Response(streamText(mockTranslation(target, mode)), { headers });
   // Spending guard (lib/spend.ts): kill switch, daily budget, per-visitor daily quota.
   const allowed = await allowAi(clientIp(req.headers), "translate");
-  if (!allowed.ok) return NextResponse.json({ error: allowed.reason === "quota" ? "rate_limited" : "paused" }, { status: 429 });
+  if (!allowed.ok) return NextResponse.json({ error: allowed.reason === "quota" ? "quota" : "paused" }, { status: 429 });
 
   const system = translateSystemPrompt(target, mode);
   // At most two translations running at once per visitor.

@@ -78,6 +78,7 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
           : code === "too_many_pages" ? t.tooManyPages
           : code === "bad_type" ? t.badType
           : code === "rate_limited" ? dict.ask.rateLimited
+          : code === "quota" ? t.quota
           : code === "paused" ? t.paused
           : t.error,
         );

@@ -1,0 +1,59 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setSharedKv } from "@/lib/kv";
+import { acquireSlot, resetSpend } from "@/lib/spend";
+
+const { stream } = vi.hoisted(() => ({ stream: vi.fn() }));
+vi.mock("server-only", () => ({}));
+vi.mock("@anthropic-ai/sdk", () => ({
+  default: class {
+    messages = { stream };
+  },
+}));
+
+const says = (text: string, stop_reason = "end_turn") => () => ({
+  async *[Symbol.asyncIterator]() {
+    if (text) yield { type: "content_block_delta", delta: { type: "text_delta", text } };
+  },
+  abort: vi.fn(),
+  finalMessage: async () => ({ usage: { input_tokens: 100, output_tokens: 30 }, stop_reason }),
+});
+
+let ip = 0;
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubEnv("MOCK_LLM", "0");
+  vi.stubEnv("AI_DISABLED", "0");
+  vi.stubEnv("AI_DAILY_BUDGET_USD", "5");
+  vi.stubEnv("ANTHROPIC_API_KEY", "unit-test-key");
+  vi.stubEnv("PUBLIC_SITE", "");
+  vi.stubEnv("VERCEL", "");
+  vi.stubEnv("NETLIFY", "");
+  vi.stubEnv("TRUST_PROXY", "1");
+  setSharedKv(null);
+  resetSpend();
+  stream.mockImplementation(says("Test reply."));
+  ip++;
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  setSharedKv(undefined);
+});
+
+async function post(fields: Record<string, string | File> = { text: "Bonjour" }) {
+  const { POST } = await import("@/app/api/translate/route");
+  const form = new FormData();
+  form.set("target", "en");
+  for (const [k, v] of Object.entries(fields)) form.set(k, v);
+  const res = await POST(new Request("http://test/api/translate", { method: "POST", headers: { "x-forwarded-for": `10.9.0.${ip}` }, body: form }));
+  return { status: res.status, body: await res.text() };
+}
+
+describe("daily document limit", () => {
+  it("is reported as 'quota', not as asking too fast", async () => {
+    vi.stubEnv("TRANSLATE_DAILY_PER_IP", "1");
+    expect((await post()).status).toBe(200);
+    const second = await post();
+    expect(second.status).toBe(429);
+    expect(JSON.parse(second.body)).toEqual({ error: "quota" });
+  });
+});
