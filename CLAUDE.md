@@ -55,6 +55,8 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 
 ## Lessons
 
+- 2026-12-09 — free quick answers quoted unrelated pages (CNAS allowances for "paypal", rural housing for an AADL file, visa extension for a tourist visa): a shared word in a page's text is not relevance, and a national page is not a resident's office — check every example question from Algeria and abroad (tests/quick-answer-accuracy.test.ts).
+
 - 2026-12-09 — on Arabic pages every empty dir="auto" box was left-to-right, and the screen-reader "You:" inside a dir="auto" bubble decided the direction of the question — an empty auto box needs the :placeholder-shown rule in globals.css (give it placeholder=" "), and helper text inside a dir="auto" element gets its own dir; check with qa/rtl-check.mjs.
 - 2026-12-09 — source cards ran off 360px phones: a `grid` with only `sm:grid-cols-2` has an auto-width column on phones, which `truncate` text stretches — give grids `grid-cols-1`, and run `node qa/mobile-a11y.e2e.mjs` after layout changes.
 
