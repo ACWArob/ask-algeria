@@ -654,7 +654,7 @@ const TurnView = forwardRef<
         {meta && shownSources.length > 0 && !busy && (
           <section className="mt-6" aria-label={t.sources}>
             <h3 className="text-sm font-semibold text-muted">{t.sources}</h3>
-            <ol className="mt-2 grid gap-2 sm:grid-cols-2">
+            <ol className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {shownSources.map((s) => (
                 <li key={s.n}>
                   <a
