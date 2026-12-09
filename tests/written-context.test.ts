@@ -56,6 +56,17 @@ const PROCEDURES: Record<string, { q: string; about: RegExp }> = {
 };
 const WILAYA_PORTALS = (sources as { domain: string; category?: string }[]).filter((s) => s.category === "wilayas").map((s) => s.domain.replace(/^www\./, ""));
 
+describe("a resident of one wilaya never gets another wilaya's pages", () => {
+  const places: [string, string][] = [["Alger", "wilaya-alger.dz"], ["Tamanrasset", ""], ["Oran", "wilayaoran.dz"]];
+  it.each(places)("%s", async (wilaya, own) => {
+    for (const [name, { q }] of Object.entries(PROCEDURES)) {
+      const m = await ask({ question: q, where: { in: "dz", wilaya } });
+      const other = m.sources.filter((s) => s.domain.replace(/^www\./, "") !== own && WILAYA_PORTALS.includes(s.domain.replace(/^www\./, "")));
+      expect(other.map((s) => s.url), `${name} ${wilaya}`).toEqual([]);
+    }
+  });
+});
+
 describe("a clarifying chip is answered in the conversation's language, not the page's", () => {
   const cases: [string, string, string, string][] = [
     ["fr", "Comment renouveler mon passeport ?", "Espagne", "fr"],

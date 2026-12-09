@@ -334,6 +334,8 @@ export async function POST(req: Request) {
     ...otherMissionHosts(post?.domains ?? null, Boolean(post?.inAlgeria), multiPostCountry ?? namedCountry ?? (topics.includes("consular_visa") ? nationalityCountry(question) : null)),
     // Someone living abroad goes through a consulate: a wilaya's local procedure would mislead them.
     ...(abroad ? WILAYA_PORTALS : []),
+    // In Algeria: only their own wilaya's portal; another wilaya's local procedure isn't theirs.
+    ...(post?.inAlgeria ? WILAYA_PORTALS.filter((d) => d !== post.domains[0]?.replace(/^www\./, "")) : []),
     // Ministry portals whose service is only for Algerians abroad (e.g. demande12s.interieur.gov.dz): irrelevant for residents.
     ...(post?.inAlgeria ? ABROAD_PORTALS : []),
   ];
