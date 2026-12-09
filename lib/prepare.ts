@@ -135,6 +135,10 @@ const STOP = new Set([
   "commune", "court", "tribunal", "mairie", "apc", "daira", "daïra", "town", "city", "hall", "people's", "communal", "assembly", "section",
   "قنصلية", "القنصلية", "العامة", "سفارة", "السفارة", "الجزائر", "الجزائرية", "بلدية", "البلدية", "محكمة", "المحكمة",
 ]);
+// Articles and the generic part of a city name ("New York", "San Francisco"): on their own they'd match any rule.
+for (const w of ["the", "and", "for", "les", "des", "aux", "pour", "sur", "new", "san", "los", "saint", "سان", "نيو", "لدى", "على"]) STOP.add(w);
+/** "للجزائر", "بالقنصلية": a generic Arabic word behind its prefixes is still generic. */
+const AR_GENERIC = /^و?(?:بال|فال|كال|لل|ال|[بلف])?(?:جزائر|جزائرية|قنصلية|عامة|سفارة|بلدية|محكمة)$/u;
 const WORD = /[\p{L}\p{N}'’-]+/gu;
 
 /** Distinctive words of the office the person typed (e.g. "Consulat général à Lyon" → ["lyon"]). */
@@ -146,7 +150,7 @@ export function officeWords(office: string): string[] {
     const bare = x.replace(/^[بلف](?=[\u0600-\u06FF]{3,})/, "");
     return bare !== x ? [x, bare] : [x];
   });
-  return [...new Set(words.filter((w) => w.length >= 3 && !STOP.has(w) && !/^\p{N}+$/u.test(w)))];
+  return [...new Set(words.filter((w) => w.length >= 3 && !STOP.has(w) && !AR_GENERIC.test(w) && !/^\p{N}+$/u.test(w)))];
 }
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

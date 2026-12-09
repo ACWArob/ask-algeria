@@ -136,6 +136,20 @@ describe("prepare config", () => {
     expect(mentionsOffice("تذكر قنصلية لندن أن…", officeWords("سفارة الجزائر بلندن"))).toBe(true);
   });
 
+  it("articles and generic parts of an office name never claim another consulate's rule as yours", () => {
+    for (const [office, other] of [
+      ["Consulate General of Algeria in New York", "London asks for a new passport photo."],
+      ["Consulate of Algeria in San Francisco", "San Remo and the Milan district."],
+      ["Consulat d'Algérie pour les Alpes à Grenoble", "À Londres, les photos sont exigées pour les mineurs."],
+      ["The consulate of Algeria for the city of Lyon", "London asks for the old passport."],
+      ["القنصلية العامة للجزائر بليون", "تطلب لندن جواز السفر القديم للجزائر."],
+      ["قنصلية الجزائر في سان فرانسيسكو", "سان ريمو تتبع ميلانو."],
+    ]) expect(mentionsOffice(other, officeWords(office)), `${office} ← ${other}`).toBe(false);
+    expect(mentionsOffice("New York asks for two photos.", officeWords("Consulate General of Algeria in New York"))).toBe(true);
+    expect(mentionsOffice("In Lyon, book first.", officeWords("The consulate of Algeria for the city of Lyon"))).toBe(true);
+    expect(mentionsOffice("قنصلية ليون تطلب صورتين.", officeWords("القنصلية العامة للجزائر بليون"))).toBe(true);
+  });
+
   it("keeps only known string fields from storage", () => {
     expect(cleanDetails({ firstName: "Amel", evil: "x", phone: 5 })).toEqual({ ...emptyDetails(), firstName: "Amel" });
     expect(cleanDetails(null)).toEqual(emptyDetails());
