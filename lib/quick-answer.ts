@@ -50,7 +50,7 @@ const GENERIC = new Set(["renewal", "fees", "documents", "lost", "appointment", 
 /** Concepts that make a page about a different variant of the procedure ("emergency passport" vs "passport"). */
 const VARIANT = new Set(["laissez_passer", "emergency"]);
 /** Subjects that share a word with another ("immatriculation" consulaire / du véhicule): a page titled with one the person didn't ask about is off topic. */
-const UNASKED_SUBJECT = new Set(["vehicle", "micro_import"]);
+const UNASKED_SUBJECT = new Set(["vehicle", "micro_import", "visa_extension"]);
 
 export function pageOnTopic(question: string, page: QuickPage): boolean {
   const exp = expandQuery(question);

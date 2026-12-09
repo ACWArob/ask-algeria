@@ -33,6 +33,7 @@ export const CONCEPTS: Record<string, string[]> = {
   legalization: ["legalization", "legalisation", "légalisation", "apostille", "authentication", "certification conforme", "copie conforme", "تصديق", "مصادقة", "مطابقة للأصل", "legalize", "legalise", "légaliser", "legaliser", "تصديق الوثائق", "نصدق", "nsadda9"],
   national_service: ["national service", "military service", "service national", "service militaire", "الخدمة الوطنية", "الخدمة العسكرية", "سرفيس", "sarvis", "khdma nationale", "sursis", "السورسي", "recensement", "régularisation militaire"],
   visa: ["visa", "تأشيرة", "فيزا", "entry visa", "visa d'entrée"],
+  visa_extension: ["visa extension", "extend my visa", "extend a visa", "prolongation de visa", "prolonger mon visa", "prolonger un visa", "prolonger le visa", "تمديد التأشيرة", "تمديد الفيزا"],
   tourist_visa: ["tourist visa", "visa touristique", "تأشيرة سياحية", "فيزا سياحية"],
   residence_permit: ["residence permit", "carte de séjour", "titre de séjour", "séjour", "بطاقة الإقامة", "permis de séjour"],
   licence_capacity: ["certificat de capacité", "certificat de capacite", "certificate of capacity", "capacity certificate", "exchange my driving licence", "exchange my algerian driving licence", "exchange my driving license", "exchange my algerian driving license", "exchange driving licence", "driving licence exchange", "licence exchange", "échange de permis", "échange du permis", "شهادة الكفاءة", "شهادة القدرة", "استبدال رخصة السياقة", "تبديل رخصة السياقة"],

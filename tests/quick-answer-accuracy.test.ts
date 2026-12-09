@@ -260,3 +260,17 @@ describe("written answers still receive a page whose link was replaced", () => {
     }
   });
 });
+
+describe("an entry-visa question is not answered with the visa-extension file", () => {
+  it.each<[Locale, string]>([
+    ["en", "Do British friends need a visa to attend my wedding in Algeria?"],
+    ["fr", "Quel visa dois je demander et a qui pour aller en Algérie ?"],
+    ["ar", "السلام عليكم ورحمة الله. كيف ابدا التأشيرة"],
+  ])("%s: %s", (lang, q) => {
+    for (const p of BOTH) expect(urls(ask(q, lang, p)).filter((u) => /prolongation|%d8%aa%d9%85%d8%af%d9%8a%d8%af/i.test(u)), p).toEqual([]);
+  });
+
+  it("someone extending a visa still gets it", () => {
+    expect(urls(ask("Comment prolonger mon visa en Algérie ?", "fr", "oran")).join()).toMatch(/prolongation/);
+  });
+});
