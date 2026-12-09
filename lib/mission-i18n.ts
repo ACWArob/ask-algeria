@@ -7,7 +7,13 @@ import table from "@/data/mission-i18n.json";
  * translation (a new or edited entry) is shown as it is. tests/mission-page.test.ts checks every string is covered.
  */
 type Tr = Partial<Record<Locale, string>>; // "en" only where the official text is not in English
-const T = table as { hours: Record<string, Tr>; notes: Record<string, Tr>; cities: Record<string, string> };
+const T = table as {
+  hours: Record<string, Tr>;
+  notes: Record<string, Tr>;
+  cities: Record<string, string>;
+  phoneLabels: Record<string, Tr>;
+  jurisdictions: Record<string, Tr>;
+};
 
 export function localHours(text: string, locale: Locale): string {
   if (!text) return text;
@@ -23,4 +29,19 @@ export function localNote(text: string, locale: Locale): string {
 export function localCity(city: string, locale: Locale): string {
   if (!city || (locale !== "ar" && locale !== "dz")) return city;
   return T.cities[city] || city;
+}
+
+/** "Tel", "Fax", "Emergency"… in the reader's language. */
+export function localPhoneLabel(label: string, locale: Locale): string {
+  return T.phoneLabels[label]?.[locale] || label;
+}
+
+/** A "label: number" entry with its label translated; the number is left as written. */
+export function localPhone(entry: string, locale: Locale): string {
+  return entry.replace(/^\s*([^:+\d][^:]*?)\s*:/, (_, label: string) => `${localPhoneLabel(label, locale)}:`);
+}
+
+/** The area a consulate covers. */
+export function localJurisdiction(text: string, locale: Locale): string {
+  return T.jurisdictions[text]?.[locale] || text;
 }

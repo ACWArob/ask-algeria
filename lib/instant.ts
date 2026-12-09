@@ -2,7 +2,7 @@ import "server-only";
 import type { Locale } from "@/lib/i18n";
 import { BIRTH_REGISTRATION, glossaryQueries, questionTopics } from "@/lib/detect";
 import { detectMultiPostCountry, detectPost, LOCATION_FIRST, postFromGeo, readGeo, residenceText, WILAYAS, type PostHint } from "@/lib/posts";
-import { allMissionHosts, isMissionContactQuestion, missionPostFromText, missionHosts, nationalityCountry, locationDependent, matchMissions, MISSIONS, otherMissionHosts, mentionsMission } from "@/lib/missions";
+import { allMissionHosts, isMissionContactQuestion, missionPostFromText, missionHosts, nationalityCountry, locationDependent, matchMissions, MISSIONS, otherMissionHosts, mentionsMission, missionName } from "@/lib/missions";
 import { coversOwnWords, coversTopic, guideAnswer, pageOnTopic, quickAnswer, type QuickPage } from "@/lib/quick-answer";
 import { searchChunks } from "@/lib/search";
 import { expandQuery } from "@/lib/synonyms";
@@ -11,7 +11,7 @@ import { GUIDES } from "@/lib/guides";
 import sourcesJson from "@/data/sources.json";
 import { resolveWhere, whereCountry, type Where } from "@/lib/where";
 import { askCity, askCountry } from "@/lib/clarify";
-import { localHours } from "@/lib/mission-i18n";
+import { localHours, localPhone } from "@/lib/mission-i18n";
 import { officeName } from "@/lib/prompts";
 import { previousSearchSubject } from "@/lib/followups";
 
@@ -276,9 +276,9 @@ export function instantSearch(
     if (m && m.status !== "unverified") {
       missionHostsOf = new Set(missionHosts(m).map((d) => d.replace(/^www\./, "").toLowerCase()));
       mission = {
-        name: locale === "fr" ? m.name_fr : m.name_en,
+        name: missionName(m, locale),
         address: m.address || undefined,
-        phones: m.phones,
+        phones: m.phones.map((p) => localPhone(p, locale)),
         emails: m.emails,
         hours: localHours(m.hours, locale) || undefined,
         website: m.website || undefined,

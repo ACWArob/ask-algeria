@@ -99,7 +99,8 @@ describe("instant search (no AI)", () => {
       const advice = result.quick?.sections.flatMap((section) => section.points.map((point) => point.text)).join(" ");
       expect(advice).toMatch(/خمس سنين|خمس سنوات/);
       expect(advice).not.toMatch(/السوابق|الكازيي/);
-      expect(result.mission?.phones).toContain("Tel: 514-846-0442");
+      // The label is in the reader's language; the number is untouched.
+      expect(result.mission?.phones.join(" ")).toContain(": 514-846-0442");
     }
   });
 

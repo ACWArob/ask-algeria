@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EmbassiesClient, type CountryGroup, type MissionView } from "@/components/EmbassiesClient";
 import { getDict } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
-import { localCity, localHours, localNote } from "@/lib/mission-i18n";
+import { localCity, localHours, localNote, localJurisdiction, localPhone } from "@/lib/mission-i18n";
 import { FAX_NOTE, MISSION_TYPES, PUBLIC_NOTE, safeUrl, MISSIONS, foldText, missionCountry, missionName, officeIndex, parsePhone } from "@/lib/missions";
 import { pageMeta } from "@/lib/seo-page";
 
@@ -30,10 +30,10 @@ export default async function EmbassiesPage() {
       unverified,
       website: safeUrl(m.website),
       address: unverified ? "" : m.address,
-      phones: unverified ? [] : m.phones.map(parsePhone),
+      phones: unverified ? [] : m.phones.map((p) => parsePhone(localPhone(p, locale))),
       emails: unverified ? [] : m.emails,
       hours: unverified ? "" : localHours(m.hours, locale),
-      jurisdiction: unverified ? "" : m.jurisdiction,
+      jurisdiction: unverified ? "" : localJurisdiction(m.jurisdiction, locale),
       appointment: unverified ? "" : safeUrl(m.appointment_url),
       sourceUrl: safeUrl(m.source_url),
       checked: m.source_url ? m.checked : "",

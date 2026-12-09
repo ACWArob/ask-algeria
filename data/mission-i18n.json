@@ -613,5 +613,154 @@
     "Windhoek": "ويندهوك",
     "Yaoundé": "ياوندي",
     "Zagreb": "زغرب"
+  },
+  "phoneLabels": {
+    "Tel": {
+      "fr": "Tél.",
+      "ar": "الهاتف",
+      "dz": "التيليفون"
+    },
+    "Fax": {
+      "fr": "Fax",
+      "ar": "الفاكس",
+      "dz": "الفاكس"
+    },
+    "Emergency": {
+      "fr": "Urgences",
+      "ar": "الطوارئ",
+      "dz": "الاستعجالات"
+    },
+    "Emergency toll-free": {
+      "fr": "Numéro vert (urgences)",
+      "ar": "رقم مجاني للطوارئ",
+      "dz": "نمرو بلاش للاستعجالات"
+    },
+    "Toll-free (emergency)": {
+      "fr": "Numéro vert (urgences)",
+      "ar": "رقم مجاني للطوارئ",
+      "dz": "نمرو بلاش للاستعجالات"
+    },
+    "Toll-free (green number)": {
+      "fr": "Numéro vert",
+      "ar": "الرقم الأخضر",
+      "dz": "النمرو الأخضر"
+    },
+    "Green number": {
+      "fr": "Numéro vert",
+      "ar": "الرقم الأخضر",
+      "dz": "النمرو الأخضر"
+    },
+    "Numéro vert": {
+      "fr": "Numéro vert",
+      "ar": "الرقم الأخضر",
+      "dz": "النمرو الأخضر"
+    },
+    "Línea Verde": {
+      "fr": "Numéro vert",
+      "ar": "الرقم الأخضر",
+      "dz": "النمرو الأخضر"
+    },
+    "Hotline": {
+      "fr": "Permanence téléphonique",
+      "ar": "الخط الساخن",
+      "dz": "الخط الساخن"
+    },
+    "Hotline (green number)": {
+      "fr": "Permanence (numéro vert)",
+      "ar": "الخط الساخن (الرقم الأخضر)",
+      "dz": "الخط الساخن (النمرو الأخضر)"
+    },
+    "Chancellery": {
+      "fr": "Chancellerie",
+      "ar": "المستشارية",
+      "dz": "المستشارية"
+    },
+    "Consular section": {
+      "fr": "Section consulaire",
+      "ar": "القسم القنصلي",
+      "dz": "القسم القنصلي"
+    },
+    "Consular section fax": {
+      "fr": "Fax de la section consulaire",
+      "ar": "فاكس القسم القنصلي",
+      "dz": "فاكس القسم القنصلي"
+    },
+    "Consular service": {
+      "fr": "Service consulaire",
+      "ar": "المصلحة القنصلية",
+      "dz": "المصلحة القنصلية"
+    },
+    "Passports": {
+      "fr": "Passeports",
+      "ar": "جوازات السفر",
+      "dz": "الباسبورات"
+    },
+    "Civil Status": {
+      "fr": "État civil",
+      "ar": "الحالة المدنية",
+      "dz": "الحالة المدنية"
+    },
+    "Biometric passport appointments": {
+      "fr": "Rendez-vous passeport biométrique",
+      "ar": "مواعيد جواز السفر البيومتري",
+      "dz": "رونديفو الباسبور البيومتري"
+    },
+    "Consular Registration & Biometric Documents": {
+      "fr": "Immatriculation et documents biométriques",
+      "ar": "التسجيل القنصلي والوثائق البيومترية",
+      "dz": "التسجيل القنصلي والوراق البيومترية"
+    },
+    "Social Affairs & Document Authentication": {
+      "fr": "Affaires sociales et légalisations",
+      "ar": "الشؤون الاجتماعية والتصديق على الوثائق",
+      "dz": "الشؤون الاجتماعية والتصديق على الوراق"
+    },
+    "Visa, Commercial & Maritime Authentication": {
+      "fr": "Visas et légalisations commerciales et maritimes",
+      "ar": "التأشيرات والتصديقات التجارية والبحرية",
+      "dz": "الفيزا والتصديقات التجارية والبحرية"
+    },
+    "On-call & General Affairs": {
+      "fr": "Permanence et affaires générales",
+      "ar": "المناوبة والشؤون العامة",
+      "dz": "المداومة والشؤون العامة"
+    },
+    "Office of Consular Affairs (national service)": {
+      "fr": "Affaires consulaires (service national)",
+      "ar": "مكتب الشؤون القنصلية (الخدمة الوطنية)",
+      "dz": "مكتب الشؤون القنصلية (الخدمة الوطنية)"
+    }
+  },
+  "jurisdictions": {
+    "Consular section covers Ontario, Alberta, British Columbia, Saskatchewan, Manitoba, Yukon, the Northern Territories, and Gatineau and its region": {
+      "fr": "La section consulaire couvre l'Ontario, l'Alberta, la Colombie-Britannique, la Saskatchewan, le Manitoba, le Yukon, les Territoires du Nord, ainsi que Gatineau et sa région",
+      "ar": "يغطي القسم القنصلي أونتاريو وألبرتا وكولومبيا البريطانية وساسكاتشوان ومانيتوبا ويوكون والأقاليم الشمالية وغاتينو ومنطقتها",
+      "dz": "القسم القنصلي يغطي أونتاريو، ألبرتا، كولومبيا البريطانية، ساسكاتشوان، مانيتوبا، يوكون، الأقاليم الشمالية، وغاتينو والنواحي تاعها"
+    },
+    "Quebec (except the Outaouais region) and the provinces of Eastern Canada": {
+      "fr": "Le Québec (sauf la région de l'Outaouais) et les provinces de l'Est du Canada",
+      "ar": "كيبيك (باستثناء منطقة أوتاويه) ومقاطعات شرق كندا",
+      "dz": "كيبيك (من غير منطقة أوتاويه) والمقاطعات تاع شرق كندا"
+    },
+    "Consular section covers: Delaware, Maryland, North Carolina, South Carolina, Virginia, West Virginia, Washington D.C.": {
+      "fr": "La section consulaire couvre : Delaware, Maryland, Caroline du Nord, Caroline du Sud, Virginie, Virginie-Occidentale, Washington D.C.",
+      "ar": "يغطي القسم القنصلي: ديلاوير، ماريلاند، كارولينا الشمالية، كارولينا الجنوبية، فرجينيا، فرجينيا الغربية، واشنطن العاصمة",
+      "dz": "القسم القنصلي يغطي: ديلاوير، ماريلاند، كارولينا الشمالية، كارولينا الجنوبية، فرجينيا، فرجينيا الغربية، واشنطن العاصمة"
+    },
+    "25 states: Alabama, Arkansas, Connecticut, Florida, Georgia, Illinois, Indiana, Iowa, Kentucky, Louisiana, Maine, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, New Hampshire, New Jersey, New York, Ohio, Pennsylvania, Rhode Island, Tennessee, Vermont, Wisconsin": {
+      "fr": "25 États : Alabama, Arkansas, Connecticut, Floride, Géorgie, Illinois, Indiana, Iowa, Kentucky, Louisiane, Maine, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, New Hampshire, New Jersey, New York, Ohio, Pennsylvanie, Rhode Island, Tennessee, Vermont, Wisconsin",
+      "ar": "25 ولاية: ألاباما، أركنساس، كونيتيكت، فلوريدا، جورجيا، إلينوي، إنديانا، أيوا، كنتاكي، لويزيانا، مين، ماساتشوستس، ميشيغان، مينيسوتا، ميسيسيبي، ميزوري، نيوهامبشير، نيوجيرسي، نيويورك، أوهايو، بنسلفانيا، رود آيلاند، تينيسي، فيرمونت، ويسكونسن",
+      "dz": "25 ولاية: ألاباما، أركنساس، كونيتيكت، فلوريدا، جورجيا، إلينوي، إنديانا، أيوا، كنتاكي، لويزيانا، مين، ماساتشوستس، ميشيغان، مينيسوتا، ميسيسيبي، ميزوري، نيوهامبشير، نيوجيرسي، نيويورك، أوهايو، بنسلفانيا، رود آيلاند، تينيسي، فيرمونت، ويسكونسن"
+    },
+    "19 states: California, Arizona, Nevada, Oregon, Washington, Utah, Colorado, Hawaii, Alaska, North Dakota, South Dakota, Nebraska, Oklahoma, Texas, Kansas, Wyoming, Montana, Idaho, New Mexico": {
+      "fr": "19 États : Californie, Arizona, Nevada, Oregon, Washington, Utah, Colorado, Hawaï, Alaska, Dakota du Nord, Dakota du Sud, Nebraska, Oklahoma, Texas, Kansas, Wyoming, Montana, Idaho, Nouveau-Mexique",
+      "ar": "19 ولاية: كاليفورنيا، أريزونا، نيفادا، أوريغون، واشنطن، يوتا، كولورادو، هاواي، ألاسكا، داكوتا الشمالية، داكوتا الجنوبية، نبراسكا، أوكلاهوما، تكساس، كانساس، وايومنغ، مونتانا، أيداهو، نيو مكسيكو",
+      "dz": "19 ولاية: كاليفورنيا، أريزونا، نيفادا، أوريغون، واشنطن، يوتا، كولورادو، هاواي، ألاسكا، داكوتا الشمالية، داكوتا الجنوبية، نبراسكا، أوكلاهوما، تكساس، كانساس، وايومنغ، مونتانا، أيداهو، نيو مكسيكو"
+    },
+    "Val-d'Oise (95), Oise (60), Calvados (14), Eure (27), Manche (50), Orne (61), Seine-Maritime (76)": {
+      "fr": "Val-d'Oise (95), Oise (60), Calvados (14), Eure (27), Manche (50), Orne (61), Seine-Maritime (76)",
+      "ar": "فال دواز (95)، واز (60)، كالفادوس (14)، أور (27)، المانش (50)، أورن (61)، سين ماريتيم (76)",
+      "dz": "فال دواز (95)، واز (60)، كالفادوس (14)، أور (27)، المانش (50)، أورن (61)، سين ماريتيم (76)"
+    }
   }
 }

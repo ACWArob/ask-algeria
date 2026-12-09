@@ -8,7 +8,7 @@ import { GUIDES } from "@/lib/guides";
 import { fmt, getDict, type Locale } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { MISSION_STRINGS, topicLabel } from "@/lib/i18n-mission";
-import { localCity, localHours, localNote } from "@/lib/mission-i18n";
+import { localCity, localHours, localNote, localJurisdiction, localPhone } from "@/lib/mission-i18n";
 import { findMission, groupByTopic, hasLaissezPasser, missionBadge, missionNotes, missionRecords, toPageLink } from "@/lib/mission-page";
 import { missionCountry, missionName, parsePhone, safeUrl } from "@/lib/missions";
 import { pageMeta } from "@/lib/seo-page";
@@ -65,7 +65,7 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
   const website = safeUrl(m.website);
   const appointment = unverified ? "" : safeUrl(m.appointment_url);
   const sourceUrl = safeUrl(m.source_url);
-  const phones = unverified ? [] : m.phones.map(parsePhone);
+  const phones = unverified ? [] : m.phones.map((p) => parsePhone(localPhone(p, locale)));
   const emails = unverified ? [] : m.emails;
   const hasContact = !unverified && Boolean(m.address || phones.length || emails.length || m.hours || m.jurisdiction);
 
@@ -162,7 +162,7 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
                   </Row>
                 )}
                 {m.hours && <Row label={e.hours}><bdi>{localHours(m.hours, locale)}</bdi></Row>}
-                {m.jurisdiction && <Row label={s.jurisdiction}><bdi>{m.jurisdiction}</bdi></Row>}
+                {m.jurisdiction && <Row label={s.jurisdiction}><bdi>{localJurisdiction(m.jurisdiction, locale)}</bdi></Row>}
                 {note && <Row label={e.note}><bdi className="text-muted">{localNote(note, locale)}</bdi></Row>}
               </dl>
             ) : (
