@@ -5,7 +5,7 @@ import { fmt, LOCALES } from "@/lib/i18n/core";
 import type { Dict, Locale } from "@/lib/i18n";
 import { redact } from "@/lib/redact";
 import { Markdown } from "./Markdown";
-import { ERROR_MARK, readStream } from "./stream";
+import { ERROR_MARK, readStream, TRUNCATED_MARK } from "./stream";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPT = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/gif"];
@@ -20,6 +20,7 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
   const [mode, setMode] = useState<"summary" | "full">("summary");
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState("");
+  const [truncated, setTruncated] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -65,6 +66,7 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
     abortRef.current = ac;
     setStatus("working");
     setResult("");
+    setTruncated(false);
     try {
       const res = await fetch("/api/translate", { method: "POST", body: fd, signal: ac.signal });
       if (res.status === 401) {
@@ -85,11 +87,15 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
         setStatus("error");
         return;
       }
-      const full = await readStream(res, (all) => setResult(all.replace(ERROR_MARK, "")), ac.signal);
-      if (full.includes(ERROR_MARK)) {
+      const clean = (all: string) => all.replace(ERROR_MARK, "").replace(TRUNCATED_MARK, "").trim();
+      const full = await readStream(res, (all) => setResult(clean(all)), ac.signal);
+      if (full.includes(ERROR_MARK) || !clean(full)) {
         setError(t.error);
         setStatus("error");
-      } else setStatus("done");
+      } else {
+        setTruncated(full.includes(TRUNCATED_MARK));
+        setStatus("done");
+      }
     } catch (e) {
       if ((e as Error).name === "AbortError") return;
       setError(t.error);
@@ -214,6 +220,7 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
               <Markdown text={result} document />
             </div>
           )}
+          {status === "done" && truncated && <p role="alert" className="mt-6 text-sm font-semibold text-alert">{t.truncated}</p>}
           {status === "done" && <p className="mt-6 border-s-4 border-brand ps-3 text-sm font-semibold">{t.disclaimer}</p>}
         </div>
       </section>

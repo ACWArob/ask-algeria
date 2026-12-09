@@ -76,3 +76,24 @@ describe("two documents at once", () => {
     expect(await acquireSlot("translate", `10.9.0.${ip}`, 1)).not.toBeNull();
   });
 });
+
+describe("replies that are not the whole result", () => {
+  it("marks a translation cut off at the length limit", async () => {
+    stream.mockImplementation(says("First half", "max_tokens"));
+    expect((await post()).body).toBe("First half\n\n\u0000TRUNCATED");
+  });
+
+  it("marks an empty reply (e.g. a refusal) as an error", async () => {
+    stream.mockImplementation(says("", "refusal"));
+    expect((await post()).body).toContain("\u0000ERROR");
+  });
+
+  it("marks a refusal after some text as an error", async () => {
+    stream.mockImplementation(says("I can", "refusal"));
+    expect((await post()).body).toContain("\u0000ERROR");
+  });
+
+  it("adds nothing to a complete reply", async () => {
+    expect((await post()).body).toBe("Test reply.");
+  });
+});

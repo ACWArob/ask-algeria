@@ -1,4 +1,6 @@
 export const ERROR_MARK = "\u0000ERROR";
+/** Sent by /api/translate after a result that hit the length limit. */
+export const TRUNCATED_MARK = "\u0000TRUNCATED";
 /** Sent by /api/ask before a "written answers are paused" notice that starts after the meta line. */
 export const PAUSE_MARK = "\u0000PAUSED";
 

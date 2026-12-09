@@ -179,6 +179,7 @@
     "takePhoto": "📷 Prendre une photo",
     "tooManyPages": "Ce PDF est trop long. Envoyez seulement les pages utiles (10 maximum).",
     "quota": "La limite de documents pour aujourd'hui est atteinte sur cette connexion. Réessayez demain.",
+    "truncated": "Le résultat est incomplet : ce document est trop long pour être traité en une fois. Envoyez moins de pages ou une partie plus courte pour obtenir la suite.",
     "paused": "L'aide aux documents est suspendue pour le moment en raison d'une forte demande. Réessayez plus tard."
   },
   "directory": {

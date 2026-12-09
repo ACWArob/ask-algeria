@@ -170,9 +170,13 @@ export async function POST(req: Request) {
             wrote = true;
           }
         }
-        usage = (await stream.finalMessage().catch(() => null))?.usage;
+        const final = await stream.finalMessage().catch(() => null);
+        usage = final?.usage;
         noteAiOk();
         count("translate");
+        // Never pass off part of a document as all of it, or nothing at all as a result.
+        if (!wrote || final?.stop_reason === "refusal") controller.enqueue(enc.encode("\n\n\u0000ERROR"));
+        else if (final?.stop_reason === "max_tokens") controller.enqueue(enc.encode("\n\n\u0000TRUNCATED"));
       } catch (err) {
         console.error("[translate] failed:", err instanceof Error ? err.message : err);
         noteAiError(err);
