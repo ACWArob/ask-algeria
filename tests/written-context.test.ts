@@ -56,6 +56,25 @@ const PROCEDURES: Record<string, { q: string; about: RegExp }> = {
 };
 const WILAYA_PORTALS = (sources as { domain: string; category?: string }[]).filter((s) => s.category === "wilayas").map((s) => s.domain.replace(/^www\./, ""));
 
+describe("a clarifying chip is answered in the conversation's language, not the page's", () => {
+  const cases: [string, string, string, string][] = [
+    ["fr", "Comment renouveler mon passeport ?", "Espagne", "fr"],
+    ["ar", "كيف أجدد جواز سفري؟", "بلجيكا", "ar"],
+    ["dz", "كيفاش نجدد الباسبور تاعي؟", "سبانيا", "dz"],
+  ];
+  it.each(cases)("%s question on the English page", async (_l, question, chip, want) => {
+    const first = await ask({ question, lang: "en" });
+    expect(first.answerLang).toBe(want);
+    expect(first.chips).toContain(chip);
+    expect((await ask({ question: chip, lang: "en", context: question })).answerLang).toBe(want);
+  });
+
+  it("the city chip after a country chip too", async () => {
+    const q = "Comment renouveler mon passeport ?";
+    expect((await ask({ question: "Lyon", lang: "en", context: `${q} | France` })).answerLang).toBe("fr");
+  });
+});
+
 describe("every city chip resolves to that city's office", () => {
   it("Nice", async () => {
     const m = await ask({ question: "Nice", context: "How do I renew my passport? | France" });

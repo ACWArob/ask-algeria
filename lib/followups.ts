@@ -1,5 +1,7 @@
+import { OTHER_PLACE } from "@/lib/clarify";
 import { questionTopics } from "@/lib/detect";
 import type { Locale } from "@/lib/i18n";
+import { detectMultiPostCountry, detectPost } from "@/lib/posts";
 
 /**
  * One-tap follow-up questions shown under an answer ("How much does it cost?", "And for a child?").
@@ -37,6 +39,17 @@ export function previousSearchSubject(question: string, previous: string): strin
   const normalized = question.trim().toLowerCase();
   if (!FOLLOW_UP_TEXT.has(normalized) && !FOLLOW_UP_START.test(normalized) && !isImplicitFollowUp(normalized)) return "";
   return previous.split(" | ").reverse().find((candidate) => questionTopics(candidate).length) ?? "";
+}
+
+/** A tapped chip or a bare place ("Lyon", "Espagne", "Autre pays"): it answers "where do you live?". */
+function isPlaceReply(text: string): boolean {
+  return text.trim().split(/\s+/).length <= 4 && !questionTopics(text).length && Boolean(detectPost(text) ?? detectMultiPostCountry(text) ?? OTHER_PLACE.exec(text));
+}
+
+/** The question a place reply belongs to ("" when this isn't one): its language and subject are the turn's. */
+export function placeReplySubject(question: string, context: string): string {
+  if (!context || !isPlaceReply(question)) return "";
+  return context.split(" | ").reverse().find((part) => !isPlaceReply(part)) ?? "";
 }
 
 /** Already asked about this → don't offer it again. */

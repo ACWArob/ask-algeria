@@ -21,7 +21,7 @@ import { askCity, askCountry, OTHER_PLACE, type Clarify } from "@/lib/clarify";
 import { makeScrubber } from "@/lib/scrub";
 import { parseWhere, resolveWhere, whereCountry } from "@/lib/where";
 import sourcesJson from "@/data/sources.json";
-import { followUps } from "@/lib/followups";
+import { followUps, placeReplySubject } from "@/lib/followups";
 import { answerCacheKey, answerStore, corpusVersion, isCacheable, normalizeQuestion } from "@/lib/answer-cache";
 import { answerMember, disputedMembers, faqMember, issueRef } from "@/lib/reports";
 import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
@@ -208,7 +208,10 @@ export async function POST(req: Request) {
   const multiPostCountry = post ? null : namedCountry;
 
   const keepLang = body.keepLang === true;
-  const quickLang = chooseAnswerLang(selected, detectLanguage(question), question, keepLang);
+  // A tapped chip ("Espagne", "Lyon") has no language of its own: stay in the language of the question it answers.
+  const placeSubject = placeReplySubject(question, context);
+  const langText = placeSubject || question;
+  const quickLang = chooseAnswerLang(selected, detectLanguage(langText), langText, keepLang);
   // Location-dependent procedure but we don't know where they are: ask first (no mixed answer from random consulates).
   // Ask at most once per question type: if an earlier turn was already location-dependent, we already asked;
   // when the person carries on without answering, answer in general terms instead of asking again.
@@ -321,7 +324,7 @@ export async function POST(req: Request) {
       : await expandQuery(question, context);
   const expandCalls = expandMode === "llm" && !mock && !expansion.skipped ? 1 : 0;
   if (expansion.via === "primary") count("expand_primary");
-  const answerLang = chooseAnswerLang(selected, expansion.lang, question, keepLang);
+  const answerLang = chooseAnswerLang(selected, placeSubject ? detectLanguage(placeSubject) : expansion.lang, langText, keepLang);
 
   const base = [...new Set([...expansion.queries, ...glossaryQueries(`${context} ${question}`)])];
   const queries = post && !post.inAlgeria ? [...base, ...base.slice(0, 3).map((q) => `${q} ${post.place}`)] : base;
