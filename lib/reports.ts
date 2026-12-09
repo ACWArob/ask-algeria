@@ -12,7 +12,7 @@
  * Store: the shared store when configured (lib/kv.ts), else this server's memory (local dev, tests).
  */
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { sharedKv, type Kv } from "@/lib/kv";
+import { sharedKv, type Cmd, type Kv } from "@/lib/kv";
 import { redact, stripInvisible } from "@/lib/redact";
 
 export const REASONS = ["wrong_info", "outdated", "wrong_office", "not_answered", "wrong_language", "other"] as const;
@@ -117,6 +117,7 @@ export function checkRef(ref: unknown, env: Env = process.env): string | null {
 
 const REPORT_TTL_S = 180 * 24 * 60 * 60;
 const MAX_LIST = 1000;
+const READ_BATCH = 100;
 const DISPUTED_KEY = "aa:disputed";
 const INDEX_KEY = "aa:rep:index";
 const repKey = (id: string) => `aa:rep:${id}`;
@@ -143,11 +144,19 @@ const parse = (v: unknown): Report | null => {
 
 async function loadAll(kv: Kv | null): Promise<Report[]> {
   if (!kv) return mem().order.map((id) => mem().reports.get(id)!).filter(Boolean);
-  const ids = await kv.pipeline([["LRANGE", INDEX_KEY, 0, MAX_LIST - 1]]);
-  const list = Array.isArray(ids?.[0]) ? (ids[0] as string[]) : [];
-  if (!list.length) return [];
-  const rows = await kv.pipeline(list.map((id) => ["GET", repKey(id)]));
-  return (rows ?? []).map(parse).filter((r): r is Report => r !== null);
+  const ids = await read(kv, [["LRANGE", INDEX_KEY, 0, MAX_LIST - 1]]);
+  const list = Array.isArray(ids[0]) ? [...new Set(ids[0] as string[])] : [];
+  const rows: unknown[] = [];
+  // In small batches: a full list is several MB, too much for one request's size and time limits.
+  for (let i = 0; i < list.length; i += READ_BATCH) rows.push(...(await read(kv, list.slice(i, i + READ_BATCH).map((id) => ["GET", repKey(id)]))));
+  return rows.map(parse).filter((r): r is Report => r !== null);
+}
+
+/** A store that doesn't answer is an error, never an empty list. */
+async function read(kv: Kv, cmds: Cmd[]): Promise<unknown[]> {
+  const r = await kv.pipeline(cmds, { critical: true });
+  if (!r) throw new Error("Shared store did not answer");
+  return r;
 }
 
 /** Dispute members for the answer cache and the FAQ. Cached 30 s per server; a store failure keeps the last known set. */

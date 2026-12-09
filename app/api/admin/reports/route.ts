@@ -34,7 +34,12 @@ export async function GET(req: Request) {
   if (!(await authorized(req))) return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: NO_STORE });
   const s = new URL(req.url).searchParams.get("status") ?? "open";
   const since = Date.parse(new URL(req.url).searchParams.get("since") ?? "");
-  let reports = await listReports(isStatus(s) ? s : s === "all" ? undefined : "open");
+  let reports;
+  try {
+    reports = await listReports(isStatus(s) ? s : s === "all" ? undefined : "open");
+  } catch {
+    return NextResponse.json({ error: "store_unavailable" }, { status: 503, headers: NO_STORE });
+  }
   if (Number.isFinite(since)) reports = reports.filter((r) => Date.parse(r.at) > since);
   return NextResponse.json({ notice: NOTICE, count: reports.length, reports }, { headers: NO_STORE });
 }

@@ -16,6 +16,7 @@ const ERRORS: Record<string, string> = {
   error: "That token isn't right.",
   tooMany: "Too many attempts. Wait ten minutes.",
   notConfigured: "ADMIN_TOKEN isn't set (16+ characters) on this deployment.",
+  store: "The report store didn't answer. Reload in a minute.",
 };
 
 const ROWS: [Metric, string][] = [
@@ -54,7 +55,8 @@ export default async function AdminPage(props: { searchParams: Promise<{ error?:
   const spent = spentToday();
   const cap = budgetUsd();
   const show = STATUSES.includes(status as ReportStatus) ? (status as ReportStatus) : status === "all" ? undefined : "open";
-  const reports = (await listReports(show).catch(() => [])).slice(0, 100);
+  const listed = await listReports(show).catch(() => null);
+  const reports = listed?.slice(0, 100) ?? [];
   return (
     <main id="main" className="mx-auto max-w-2xl px-4 pb-16 pt-16">
       <h1 className="display text-2xl font-bold">Admin</h1>
@@ -86,7 +88,8 @@ export default async function AdminPage(props: { searchParams: Promise<{ error?:
           </a>
         ))}
       </nav>
-      {reports.length === 0 && <p className="mt-3 text-muted">None.</p>}
+      {!listed && <p role="alert" className="mt-3 font-semibold text-alert">{ERRORS.store}</p>}
+      {listed && reports.length === 0 && <p className="mt-3 text-muted">None.</p>}
       <ul className="mt-3 space-y-4">
         {reports.map((r) => <ReportCard key={r.id} r={r} />)}
       </ul>
