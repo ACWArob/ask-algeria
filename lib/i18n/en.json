@@ -182,6 +182,7 @@
     "truncated": "The result is cut off: this document is too long to do in one go. Send fewer pages or a shorter part to get the rest.",
     "tooLong": "That text is too long (up to 20,000 characters). Paste it in smaller parts.",
     "pdfUnchecked": "We couldn't count the pages in this PDF. Send a photo of the pages you need, or a PDF under 1.5 MB.",
+    "privacyPasted": "Pasted text may first go to a lower-cost DeepSeek model through OpenRouter, only with providers that keep nothing and don't train on it. Uploaded files always go to Anthropic.",
     "paused": "Document help is paused for now because of high demand. Please try again later."
   },
   "directory": {
