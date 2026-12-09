@@ -31,7 +31,9 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
   async function pickFile(f0: File | null) {
     setError(null);
     const pick = ++pickId.current;
-    if (!f0) return setFile(null);
+    // A new choice replaces the old one even when it is refused: never send a file the person has moved on from.
+    setFile(null);
+    if (!f0) return;
     // Phone photos are often 4–10 MB: shrink to a sharp 2000 px JPEG so they fit the upload limit.
     const f = f0.type.startsWith("image/") && f0.size > 1_500_000 ? await shrinkImage(f0) : f0;
     if (pick !== pickId.current) return; // a newer file was chosen while this one was shrinking
@@ -156,7 +158,12 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
               accept="image/*"
               capture="environment"
               className="hidden"
-              onChange={(e) => void pickFile(e.target.files?.[0] ?? null)}
+              onChange={(e) => {
+                void pickFile(e.target.files?.[0] ?? null);
+                // Reset both inputs, so neither shows an older name and the same photo can be chosen again.
+                e.target.value = "";
+                if (fileRef.current) fileRef.current.value = "";
+              }}
             />
             <button
               type="button"
@@ -167,16 +174,19 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
             </button>
             <p id="file-hint" className="text-sm text-muted">{t.uploadHint}</p>
             {file && (
-              <button
-                type="button"
-                className="link min-h-[40px] text-sm"
-                onClick={() => {
-                  setFile(null);
-                  if (fileRef.current) fileRef.current.value = "";
-                }}
-              >
-                {t.remove}
-              </button>
+              <p className="flex w-full min-w-0 flex-wrap items-center gap-x-3">
+                <bdi className="min-w-0 break-all text-sm font-semibold">{file.name}</bdi>
+                <button
+                  type="button"
+                  className="link min-h-[40px] text-sm"
+                  onClick={() => {
+                    setFile(null);
+                    if (fileRef.current) fileRef.current.value = "";
+                  }}
+                >
+                  {t.remove}
+                </button>
+              </p>
             )}
           </div>
         </div>
