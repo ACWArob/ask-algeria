@@ -8,3 +8,7 @@ out
 data/apify-raw-*.json
 data/crawl-additions.json
 pr-body.md
+test-results/
+playwright-report/
+next-env.d.ts
+AGENTS.md
