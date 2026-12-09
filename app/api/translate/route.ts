@@ -72,14 +72,18 @@ export async function POST(req: Request) {
 
   const headers = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" };
   if (isMock()) return new Response(streamText(mockTranslation(target, mode)), { headers });
-  // Spending guard (lib/spend.ts): kill switch, daily budget, per-visitor daily quota.
-  const allowed = await allowAi(clientIp(req.headers), "translate");
-  if (!allowed.ok) return NextResponse.json({ error: allowed.reason === "quota" ? "quota" : "paused" }, { status: 429 });
-
-  const system = translateSystemPrompt(target, mode);
-  // At most two translations running at once per visitor.
+  // At most two translations running at once per visitor. Checked first: a request refused here must not use one
+  // of the day's documents.
   const release = await acquireSlot("translate", clientIp(req.headers), Number(process.env.TRANSLATE_CONCURRENCY_PER_IP) || 2);
   if (!release) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+  // Spending guard (lib/spend.ts): kill switch, daily budget, per-visitor daily quota.
+  const allowed = await allowAi(clientIp(req.headers), "translate");
+  if (!allowed.ok) {
+    await release();
+    return NextResponse.json({ error: allowed.reason === "quota" ? "quota" : "paused" }, { status: 429 });
+  }
+
+  const system = translateSystemPrompt(target, mode);
 
   // Plain text (no file), when AI_PRIMARY_STEPS includes "translate": try the low-cost model (lib/primary.ts) and
   // check the whole reply before sending it. Files and images always go to Claude; any error or failed check too.

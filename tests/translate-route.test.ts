@@ -57,3 +57,22 @@ describe("daily document limit", () => {
     expect(JSON.parse(second.body)).toEqual({ error: "quota" });
   });
 });
+
+describe("two documents at once", () => {
+  it("a request refused because others are still running does not use up the day's limit", async () => {
+    vi.stubEnv("TRANSLATE_DAILY_PER_IP", "1");
+    vi.stubEnv("TRANSLATE_CONCURRENCY_PER_IP", "1");
+    const release = await acquireSlot("translate", `10.9.0.${ip}`, 1);
+    expect(JSON.parse((await post()).body)).toEqual({ error: "rate_limited" });
+    await release!();
+    expect((await post()).status).toBe(200);
+  });
+
+  it("gives the slot back when the day's limit refuses the request", async () => {
+    vi.stubEnv("TRANSLATE_DAILY_PER_IP", "1");
+    vi.stubEnv("TRANSLATE_CONCURRENCY_PER_IP", "1");
+    await post();
+    expect((await post()).status).toBe(429);
+    expect(await acquireSlot("translate", `10.9.0.${ip}`, 1)).not.toBeNull();
+  });
+});
