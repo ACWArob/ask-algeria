@@ -1,0 +1,36 @@
+// Regression table for the free quick answers: real homepage / warm-up questions, asked from Oran and from Lyon,
+// checked against the guide page or the official page that actually answers them.
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
+import { instantSearch, type InstantResult } from "@/lib/instant";
+import { parseWhere } from "@/lib/where";
+import type { Locale } from "@/lib/i18n";
+
+const PLACES = {
+  oran: parseWhere({ in: "dz", wilaya: "Oran" }),
+  lyon: parseWhere({ in: "abroad", country: "France", city: "Lyon" }),
+};
+type Place = keyof typeof PLACES;
+const BOTH: Place[] = ["oran", "lyon"];
+
+const ask = (q: string, lang: Locale, place: Place): InstantResult => instantSearch(q, lang, new Headers(), "", PLACES[place]);
+const urls = (r: InstantResult) => (r.quick?.sources ?? []).map((s) => s.url);
+/** URL of the source behind the first fact shown. */
+const leadUrl = (r: InstantResult) => {
+  const n = r.quick?.sections[0]?.points[0]?.sources[0];
+  return r.quick?.sources.find((s) => s.n === n)?.url ?? "";
+};
+
+describe("Edahabia card questions are answered by the card page", () => {
+  const CARD = "poste.dz/services/particular/carte";
+  it.each<[Locale, string]>([
+    ["en", "How do I order an Edahabia card from Algérie Poste?"],
+    ["fr", "Comment commander la carte Edahabia d'Algérie Poste ?"],
+    ["ar", "كيف أطلب البطاقة الذهبية من بريد الجزائر؟"],
+    ["dz", "كيفاش نطلب الكارطة الذهبية من البوسطة؟"],
+  ])("%s: %s", (lang, q) => {
+    for (const p of BOTH) expect(leadUrl(ask(q, lang, p)), p).toContain(CARD);
+  });
+});

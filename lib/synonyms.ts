@@ -61,7 +61,9 @@ export const CONCEPTS: Record<string, string[]> = {
   equivalence: ["equivalence", "équivalence", "معادلة", "معادلة الشهادة", "diploma recognition", "reconnaissance de diplôme"],
   electricity_gas: ["sonelgaz", "électricité", "electricite", "electricity", "gaz", "gas", "كهرباء", "سونلغاز", "facture d'électricité"],
   water: ["water", "eau", "ade", "ماء", "facture d'eau", "seaal"],
-  post: ["algérie poste", "algerie poste", "poste", "ccp", "edahabia", "dahabia", "الذهبية", "بريد الجزائر", "بوسطة"],
+  post: ["algérie poste", "algerie poste", "poste", "ccp", "بريد الجزائر", "بوسطة"],
+  // Its own idea: the card page, not any Algérie Poste page.
+  edahabia: ["edahabia", "dahabia", "carte edahabia", "الذهبية", "البطاقة الذهبية", "الكارطة الذهبية"],
   internet: ["internet", "algérie télécom", "algerie telecom", "idoom", "adsl", "fibre", "اتصالات الجزائر", "انترنت"],
   health: ["health", "santé", "sante", "صحة", "hôpital", "hopital", "hospital", "مستشفى", "vaccin", "vaccination", "لقاح", "médecin", "doctor"],
   emergency: ["emergency", "urgence", "urgences", "طوارئ", "samu", "protection civile", "الحماية المدنية"],
