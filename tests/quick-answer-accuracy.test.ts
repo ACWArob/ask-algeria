@@ -94,10 +94,20 @@ describe("a resident in Algeria is not sent to the abroad-only civil-status step
     expect(ask("How do I register a birth?", "en", "oran").quick?.sections[0].points[0].text).toMatch(/commune/);
   });
 
+  it.each(["How do I register a birth?", "How do I register a death?"])("%s — someone in Lyon gets neither the marriage steps nor the commune's rules", (q) => {
+    const titles = (ask(q, "en", "lyon").quick?.sections ?? []).map((s) => s.title ?? "");
+    expect(titles.filter((t) => /marriage|in Algeria/i.test(t) && !/birth|death/i.test(t))).toEqual([]);
+    expect(titles.filter((t) => /in Algeria/.test(t))).toEqual([]);
+  });
+
+  it("an Oran resident asking about a body transfer still gets Oran's own page", () => {
+    expect(urls(ask("Demande de transfert de corps d'une personne décédée", "fr", "oran")).join()).toContain("wilayaoran.dz");
+  });
+
   it("someone abroad, or a question about abroad, still gets them", () => {
     const abroadTitle = (r: InstantResult) => (r.quick?.sections ?? []).some((s) => ABROAD.test(s.title ?? ""));
     expect(abroadTitle(ask("Where do I register my marriage?", "en", "lyon"))).toBe(true);
     expect(abroadTitle(ask("How do I register a marriage that took place abroad?", "en", "oran"))).toBe(true);
-    expect(abroadTitle(ask("How do I register a death at the Algerian consulate?", "en", "oran"))).toBe(true);
+    expect(abroadTitle(ask("How do I register my marriage at the Algerian consulate?", "en", "oran"))).toBe(true);
   });
 });

@@ -196,7 +196,8 @@ export function instantSearch(
   // Living in Algeria with a guide that has in-Algeria sections: the guide wins (the Ministry's pages mix rules
   // for residents and for Algerians abroad on one page, in two languages).
   const gslug0 = guides[0]?.slug;
-  const guideForAlgeria = Boolean(post?.inAlgeria && gslug0 && GUIDES[gslug0].sections.some((x) => /in-algeria/.test(x.id)));
+  // Civil status is the exception: its section is a summary, so the wilaya's own page on the event still goes first.
+  const guideForAlgeria = Boolean(post?.inAlgeria && gslug0 && gslug0 !== "civil-status" && GUIDES[gslug0].sections.some((x) => /in-algeria/.test(x.id)));
   // With any guide, a national page is not "their office" for a resident in Algeria (a rural-housing decree for an
   // AADL file): only their own wilaya's portal goes before the guide.
   const nationalOnly = (domain: string) => Boolean(post?.inAlgeria && gslug0) && !(domain === ownDomains[0] && WILAYA_PORTALS.includes(domain));

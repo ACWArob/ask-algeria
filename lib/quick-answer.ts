@@ -158,7 +158,7 @@ type L4 = Record<"en" | "fr" | "ar" | "dz", string>;
 export interface GuideLike {
   /** `onlyIf`: a section shown only when the question matches it (leaving the register is not how to join it). */
   /** `abroadOnly`: not shown to a resident in Algeria unless the question is about abroad or a consulate. */
-  sections: { id: string; title: L4; points: { text: L4; cites: string[] }[]; onlyIf?: RegExp; abroadOnly?: boolean }[];
+  sections: { id: string; title: L4; points: { text: L4; cites: string[] }[]; onlyIf?: RegExp; abroadOnly?: boolean; dzOnly?: boolean }[];
   fees?: { inAlgeria?: true; office: L4; items: L4; payment: L4; cites: string[] }[];
 }
 export interface GuideAnswer {
@@ -169,6 +169,16 @@ export interface GuideAnswer {
 
 /** The question itself is about something abroad or at a consulate. */
 const ASKS_ABROAD = /abroad|overseas|foreign|outside algeria|consul|embass|étranger|etranger|ambassade|خارج|الغربة|قنصل|سفار|(?<![\p{L}])(?:برا|برّا|barra)(?![\p{L}])/iu;
+
+const ASKS_IN_ALGERIA = /in algeria|en algérie|en algerie|في الجزائر|بالجزائر|في الدزاير|f dzayer/iu;
+
+/** Civil-status events: a question about one is not answered by a section titled for another. */
+const EVENTS: [RegExp, string[]][] = [[/birth/i, ["birth_registration", "birth_12s"]], [/marriage/i, ["marriage"]], [/death/i, ["death"]], [/divorce/i, ["divorce"]]];
+function otherEvent(concepts: string[], titleEn: string): boolean {
+  if (!EVENTS.some(([, ids]) => ids.some((c) => concepts.includes(c)))) return false;
+  const named = EVENTS.filter(([re]) => re.test(titleEn));
+  return named.length > 0 && !named.some(([, ids]) => ids.some((c) => concepts.includes(c)));
+}
 
 const wordRe = (w: string) => new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu");
 
@@ -198,6 +208,8 @@ export function guideAnswer(
   const ranked = guide.sections
     .filter((s) => !s.onlyIf || inAlgeria === true || s.onlyIf.test(question))
     .filter((s) => !s.abroadOnly || inAlgeria !== true || ASKS_ABROAD.test(question))
+    .filter((s) => !s.dzOnly || inAlgeria !== false || ASKS_IN_ALGERIA.test(question))
+    .filter((s) => !otherEvent(exp.concepts, s.title.en))
     .map((s, i) => {
       const toks = searchTokens(`${s.title.en} ${s.title[locale]} ${s.points.map((p) => p.text.en).join(" ")}`);
       const set = new Set(toks);
@@ -223,7 +235,7 @@ export function guideAnswer(
   }
   // The abroad steps were left out: what is left answers only if a section is titled for what was asked (a family
   // book section is not how to register a marriage in Algeria). Otherwise the official pages answer.
-  if (ranked.length < guide.sections.length && guide.sections.some((s) => s.abroadOnly) && inAlgeria === true && !ASKS_ABROAD.test(question)) {
+  if (guide.sections.some((s) => s.abroadOnly) && inAlgeria === true && !ASKS_ABROAD.test(question)) {
     const titled = ranked.some(({ s }) => {
       const toks = searchTokens(`${s.title.en} ${s.title[locale]}`);
       const set = new Set(toks);
