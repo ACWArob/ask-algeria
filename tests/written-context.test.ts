@@ -93,6 +93,36 @@ describe("a follow-up that names no service stays on the procedure", () => {
   });
 });
 
+describe("consular card for someone living in Algeria", () => {
+  it("is not answered from vehicle number-plate pages", async () => {
+    for (const lang of ["en", "fr"]) {
+      const m = await ask({ question: lang === "en" ? PROCEDURES.consular.q : "Comment obtenir la carte consulaire ?", lang, where: ORAN });
+      expect(m.sources.filter((s) => /v[ée]hicule|plaques|vehicle/i.test(s.title)).map((s) => s.title)).toEqual([]);
+      expect(m.sources.some((s) => /immatriculation consulaire|change of residence/i.test(s.title))).toBe(true);
+    }
+  });
+});
+
+describe("the written answer is built from the same pages as the free quick answer", () => {
+  it.each(Object.entries(PROCEDURES))("%s", async (_name, { q }) => {
+    const { instantSearch } = await import("@/lib/instant");
+    for (const where of [ORAN, LYON]) {
+      const m = await ask({ question: q, where });
+      const have = new Set(m.sources.map((s) => s.url));
+      const free = instantSearch(q, "en", new Headers(), "", where as never).quick?.sources ?? [];
+      expect(free.length).toBeGreaterThan(0);
+      expect(have.has(free[0].url), `${where.in} ${free[0].title}`).toBe(true);
+      const { LIMITS } = await import("@/lib/config");
+      expect(m.sources.length).toBeLessThanOrEqual(LIMITS.topChunks);
+    }
+  });
+
+  it("includes the fee pages for a passport fee question in Algeria", async () => {
+    const m = await ask({ question: "How much does a first biometric passport cost?", where: ORAN });
+    expect(m.sources.some((s) => /joradp\.dz|mf\.gov\.dz/.test(s.domain))).toBe(true);
+  });
+});
+
 describe("a clarifying chip is answered in the conversation's language, not the page's", () => {
   const cases: [string, string, string, string][] = [
     ["fr", "Comment renouveler mon passeport ?", "Espagne", "fr"],

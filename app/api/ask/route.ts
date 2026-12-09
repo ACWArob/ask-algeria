@@ -34,6 +34,7 @@ import { refusalText, topicGate } from "@/lib/topic-gate";
 import { hostOf, isMissionHost, mentionsMission, missionPostFromText, nationalityCountry, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
 import { isOfficialUrl } from "@/lib/official-hosts";
 import { coversOwnWords, coversTopic } from "@/lib/quick-answer";
+import { instantSearch } from "@/lib/instant";
 import { checkAnswer, wrongScript } from "@/lib/answer-check";
 import { callPrimary, overflowAt, primaryCoolingDown, primaryFor, PrimaryError } from "@/lib/primary";
 import { coolingNow, fallbackOnBusy, overCapacity, perMinute, quotaLimits } from "@/lib/surge";
@@ -400,6 +401,28 @@ export async function POST(req: Request) {
         promptSources.push({ n: promptSources.length + 1, docId: rec.id, title: rec.title, url: rec.url, domain: rec.domain, excerpts: [rec.text.slice(0, 1800)] });
       }
     }
+  }
+
+  // The pages behind the free quick answer shown above (fees, the in-Algeria or abroad list) always go to the model,
+  // so a written answer can't miss or contradict them. Same office rules; they replace the weakest hits.
+  {
+    const norm = (u: string) => u.replace(/\/$/, "");
+    const byUrl = new Map([...corpusMap.values()].map((r) => [norm(r.url), r]));
+    const excluded = new Set(excludeDomains.map((d) => d.replace(/^www\./, "").toLowerCase()));
+    const pinned = new Map<string, PromptSource>();
+    for (const src of instantSearch(asked, answerLang, req.headers, context, savedWhere).quick?.sources ?? []) {
+      const rec = byUrl.get(norm(src.url));
+      const dom = rec?.domain.replace(/^www\./, "").toLowerCase() ?? "";
+      if (!rec || pinned.size >= 5 || excluded.has(dom) || (ownHosts.size && isMissionHost(dom) && !ownHosts.has(dom))) continue;
+      pinned.set(norm(rec.url), { n: 0, docId: rec.id, title: rec.title, url: rec.url, domain: rec.domain, excerpts: [rec.text.slice(0, 5000)] });
+    }
+    const have = new Set(promptSources.map((p) => norm(p.url)));
+    const missing = [...pinned].filter(([url]) => !have.has(url)).map(([, p]) => p);
+    // No hit was about the subject (consular card, asked from Algeria): the unfiltered fallback is only noise then.
+    let room = !onTopic.length && pinned.size ? 0 : LIMITS.topChunks - missing.length - promptSources.filter((p) => pinned.has(norm(p.url))).length;
+    promptSources = [...promptSources.filter((p) => pinned.has(norm(p.url)) || room-- > 0).map((p) => pinned.get(norm(p.url)) ?? p), ...missing].map(
+      (p, i) => ({ ...p, n: i + 1 }),
+    );
   }
 
   // Apply the official-host rules before sources reach the model or the response.
