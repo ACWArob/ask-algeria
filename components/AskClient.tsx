@@ -614,7 +614,7 @@ const TurnView = forwardRef<
         {turn.error && <p role="alert" className="mt-3 font-semibold text-alert">{turn.error}</p>}
         {/* Asked before a language switch: the answer stays as written; one tap asks again in the page language. */}
         {turn.kind === "ai" && status === "done" && turn.lang && turn.lang !== locale && answerLang !== locale && !(meta?.chips && meta.chips.length) && (
-          <button type="button" onClick={stay(onAskAgain)} className="link mt-3 text-sm font-semibold">
+          <button type="button" onClick={stay(onAskAgain)} className="link tap mt-3 text-sm font-semibold">
             {fmt(t.askAgainIn, { lang: LANGUAGE_NAMES[locale][locale] })}
           </button>
         )}
@@ -629,7 +629,7 @@ const TurnView = forwardRef<
                 disabled={!onChip}
                 onClick={() => onChip?.(c)}
                 dir="auto"
-                className="rounded-full border border-brand/40 bg-surface px-4 py-2 text-sm font-semibold text-brand transition-colors hover:border-brand hover:bg-brand hover:text-brand-ink disabled:opacity-50"
+                className="min-h-[40px] rounded-full border border-brand/40 bg-surface px-4 py-2 text-sm font-semibold text-brand transition-colors hover:border-brand hover:bg-brand hover:text-brand-ink disabled:opacity-50"
               >
                 {c}
               </button>
@@ -640,7 +640,7 @@ const TurnView = forwardRef<
         {status === "done" && !(meta?.chips && meta.chips.length) && steps.length >= 2 && (
           <div className="mt-4">
             {!showList ? (
-              <button type="button" autoFocus={showList === false} onClick={() => setShowList(true)} className="link text-sm font-semibold">
+              <button type="button" autoFocus={showList === false} onClick={() => setShowList(true)} className="link tap text-sm font-semibold">
                 {t.checklist}
               </button>
             ) : (
@@ -659,7 +659,7 @@ const TurnView = forwardRef<
                   type="button"
                   onClick={() => onChip(f)}
                   dir="auto"
-                  className="rounded-full border border-line bg-paper px-3.5 py-1.5 text-sm text-ink transition-colors hover:border-brand hover:bg-brand-soft"
+                  className="min-h-[40px] rounded-full border border-line bg-paper px-3.5 py-1.5 text-sm text-ink transition-colors hover:border-brand hover:bg-brand-soft"
                 >
                   {f}
                 </button>
@@ -729,7 +729,7 @@ const TurnView = forwardRef<
                       autoFocus={k === Object.keys(reasons)[0]}
                       aria-pressed={reason === k}
                       onClick={() => setReason(k)}
-                      className={`rounded-full border px-3 py-1.5 text-sm ${reason === k ? "border-brand bg-brand text-brand-ink" : "border-line bg-paper hover:border-brand"}`}
+                      className={`min-h-[40px] rounded-full border px-3 py-1.5 text-sm ${reason === k ? "border-brand bg-brand text-brand-ink" : "border-line bg-paper hover:border-brand"}`}
                     >
                       {label}
                     </button>
@@ -742,6 +742,7 @@ const TurnView = forwardRef<
                   rows={2}
                   dir="auto"
                   placeholder={t.commentPlaceholder}
+                  aria-label={t.commentPlaceholder}
                   className="field mt-2 w-full text-sm"
                 />
                 <input
@@ -761,7 +762,7 @@ const TurnView = forwardRef<
                     type="button"
                     disabled={!reason || feedbackStatus === "sending"}
                     onClick={() => void submitFeedback("down")}
-                    className="shrink-0 rounded-full bg-brand px-4 py-1.5 text-sm font-semibold text-brand-ink disabled:opacity-40"
+                    className="min-h-[40px] shrink-0 rounded-full bg-brand px-4 py-1.5 text-sm font-semibold text-brand-ink disabled:opacity-40"
                   >
                     {t.send}
                   </button>
@@ -822,12 +823,12 @@ function Checklist({ items, title, dict, dir, onHide }: { items: string[]; title
     <section dir={dir} className="rounded-2xl border border-line bg-surface p-4" aria-label={t.checklistTitle}>
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">{t.checklistTitle}</h3>
-        <button type="button" autoFocus onClick={onHide} className="link text-xs">{t.hide}</button>
+        <button type="button" autoFocus onClick={onHide} className="link tap text-xs">{t.hide}</button>
       </div>
       <ul className="mt-2 space-y-1.5">
         {items.map((it, i) => (
           <li key={i}>
-            <label className="flex cursor-pointer items-start gap-2.5 text-[0.9375rem]">
+            <label className="flex min-h-[40px] cursor-pointer items-start gap-2.5 py-1 text-[0.9375rem]">
               <input
                 type="checkbox"
                 checked={done[i]}
@@ -840,9 +841,9 @@ function Checklist({ items, title, dict, dir, onHide }: { items: string[]; title
         ))}
       </ul>
       <div className="mt-3 flex flex-wrap gap-2 text-sm">
-        <button type="button" onClick={copy} className="rounded-full border border-line bg-paper px-3 py-1 hover:border-brand">{copied ? t.copied : t.copy}</button>
-        <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line bg-paper px-3 py-1 hover:border-brand">{t.shareWhatsApp}</a>
-        <button type="button" onClick={print} className="rounded-full border border-line bg-paper px-3 py-1 hover:border-brand">{t.print}</button>
+        <button type="button" onClick={copy} className="tap rounded-full border border-line bg-paper px-3 py-1 hover:border-brand">{copied ? t.copied : t.copy}</button>
+        <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" className="tap rounded-full border border-line bg-paper px-3 py-1 hover:border-brand">{t.shareWhatsApp}</a>
+        <button type="button" onClick={print} className="tap rounded-full border border-line bg-paper px-3 py-1 hover:border-brand">{t.print}</button>
       </div>
     </section>
   );
@@ -867,7 +868,7 @@ function Results({
                 type="button"
                 onClick={() => onPlace(c)}
                 dir="auto"
-                className="rounded-full border border-brand/40 bg-surface px-3.5 py-1.5 text-sm font-semibold text-brand transition-colors hover:border-brand hover:bg-brand hover:text-brand-ink"
+                className="min-h-[40px] rounded-full border border-brand/40 bg-surface px-3.5 py-1.5 text-sm font-semibold text-brand transition-colors hover:border-brand hover:bg-brand hover:text-brand-ink"
               >
                 {c}
               </button>
@@ -880,7 +881,7 @@ function Results({
         <p className="text-sm">
           <span className="font-semibold">{t.yourOffice}: </span>
           {r.office.inAlgeria ? fmt(t.officeAlgeria, { place: r.office.place }) : r.office.site ? (
-            <a href={r.office.site} target="_blank" rel="noopener noreferrer" className="link">{r.office.name}</a>
+            <a href={r.office.site} target="_blank" rel="noopener noreferrer" className="link tap">{r.office.name}</a>
           ) : (
             r.office.name
           )}
@@ -1025,7 +1026,7 @@ function WherePicker({
       <p className={`${below ? "mt-2" : "mb-3"} flex w-full flex-wrap items-center justify-center gap-x-2 text-sm`}>
         <span aria-hidden="true">📍</span>
         <span dir="auto" className="font-semibold">{label}</span>
-        <button ref={changeRef} type="button" onClick={() => setStep("pick")} className="link">{t.whereChange}</button>
+        <button ref={changeRef} type="button" onClick={() => setStep("pick")} className="link tap">{t.whereChange}</button>
       </p>
     );
   }
@@ -1041,7 +1042,7 @@ function WherePicker({
           </div>
           <p className="mt-2 text-xs text-muted">{t.whereHint}</p>
           {step === "pick" && where && (
-            <button type="button" className="link mt-1 min-h-[40px] text-sm" onClick={() => setStep("idle")}>{t.whereBack}</button>
+            <button type="button" className="link mt-1 min-h-[40px] min-w-[40px] text-sm" onClick={() => setStep("idle")}>{t.whereBack}</button>
           )}
         </>
       )}
@@ -1062,7 +1063,7 @@ function WherePicker({
             <option value="" disabled>{t.whereWilaya}…</option>
             {places.wilayas.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
           </select>
-          <button type="button" className="link min-h-[40px] text-sm" onClick={() => setStep("pick")}>{t.whereBack}</button>
+          <button type="button" className="link min-h-[40px] min-w-[40px] text-sm" onClick={() => setStep("pick")}>{t.whereBack}</button>
         </div>
       )}
       {step === "abroad" && (
@@ -1103,7 +1104,7 @@ function WherePicker({
               </select>
             </>
           )}
-          <button type="button" className="link min-h-[40px] text-sm" onClick={() => setStep("pick")}>{t.whereBack}</button>
+          <button type="button" className="link min-h-[40px] min-w-[40px] text-sm" onClick={() => setStep("pick")}>{t.whereBack}</button>
         </div>
       )}
     </div>

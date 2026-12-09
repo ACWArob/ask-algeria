@@ -104,7 +104,7 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
           <p className="mt-3 text-sm text-muted">
             {fmt(s.checked, { date: formatDate(m.checked, locale) })}
             {" · "}
-            <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="link">
+            <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="link tap">
               {s.source}
             </a>
           </p>
@@ -128,7 +128,7 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
             {unverified ? (
               <p className="mt-4 rounded-xl border border-line border-s-4 border-s-accent/70 px-4 py-3 text-[0.9375rem] text-muted">
                 {e.unverified}{" "}
-                <a href="https://www.mfa.gov.dz" target="_blank" rel="noopener noreferrer" className="link font-semibold">
+                <a href="https://www.mfa.gov.dz" target="_blank" rel="noopener noreferrer" className="link tap font-semibold">
                   {e.mfa}
                 </a>
               </p>
@@ -142,7 +142,7 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
                         <li key={i}>
                           {p.label && <span className="text-muted">{p.label}: </span>}
                           {p.tel ? (
-                            <a href={`tel:${p.tel}`} className="link"><bdi dir="ltr">{p.display}</bdi></a>
+                            <a href={`tel:${p.tel}`} className="link tap"><bdi dir="ltr">{p.display}</bdi></a>
                           ) : (
                             <bdi dir="ltr">{p.display}</bdi>
                           )}
@@ -156,7 +156,7 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
                   <Row label={e.email}>
                     <ul className="space-y-0.5">
                       {emails.map((x) => (
-                        <li key={x}><a href={`mailto:${x}`} className="link [overflow-wrap:anywhere]"><bdi dir="ltr">{x}</bdi></a></li>
+                        <li key={x}><a href={`mailto:${x}`} className="link tap [overflow-wrap:anywhere]"><bdi dir="ltr">{x}</bdi></a></li>
                       ))}
                     </ul>
                   </Row>
@@ -201,7 +201,7 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
                       <ul className="mt-2 space-y-2">
                         {g.pages.map((p) => (
                           <li key={p.id} className="text-[0.9375rem]">
-                            <a href={p.url} target="_blank" rel="noopener noreferrer" className="link" dir="auto">
+                            <a href={p.url} target="_blank" rel="noopener noreferrer" className="link tap" dir="auto">
                               {p.title}
                             </a>
                             {p.archived && (
@@ -237,14 +237,14 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
             <ul className="mt-3 space-y-2">
               {GUIDE_SLUGS.filter((slug) => Object.hasOwn(GUIDES, slug)).map((slug) => (
                 <li key={slug}>
-                  <Link href={`/services/${slug}`} className="link">{GUIDES[slug].title[locale]}</Link>
+                  <Link href={`/services/${slug}`} className="link tap">{GUIDES[slug].title[locale]}</Link>
                 </li>
               ))}
               <li>
-                <Link href="/prepare" className="link">{dict.prepare.nav}</Link>
+                <Link href="/prepare" className="link tap">{dict.prepare.nav}</Link>
               </li>
               <li>
-                <Link href="/embassies" className="link">{s.back}</Link>
+                <Link href="/embassies" className="link tap">{s.back}</Link>
               </li>
             </ul>
           </nav>

@@ -63,7 +63,7 @@ export function Footer({ dict, authed = true }: { dict: Dict; authed?: boolean }
                 ["/legal", dict.nav.legal],
               ] as const
             ).map(([href, label], i) => (
-              <Link key={i} href={href} className="link inline-flex min-h-[40px] items-center">{label}</Link>
+              <Link key={i} href={href} className="link inline-flex min-h-[40px] min-w-[40px] items-center">{label}</Link>
             ))}
             {!isPublic() && (
               <form action="/api/logout" method="post">

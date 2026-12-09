@@ -126,7 +126,7 @@ export function EmbassiesClient({
               {found.kind === "office" && (
                 <>
                   {fmt(t.usResult, { state: found.place, post: found.post })}{" "}
-                  <button type="button" className="link font-semibold" onClick={() => showMission(found.id)}>
+                  <button type="button" className="link tap font-semibold" onClick={() => showMission(found.id)}>
                     {t.show}
                   </button>
                 </>
@@ -203,7 +203,7 @@ function MissionCard({ m, dict, locale }: { m: MissionView; dict: Dict; locale: 
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="font-semibold leading-snug">
-            <Link href={`/embassies/${encodeURIComponent(m.id)}`} className="underline decoration-brand/40 underline-offset-[3px] hover:text-brand hover:decoration-brand">{m.name}</Link>
+            <Link href={`/embassies/${encodeURIComponent(m.id)}`} className="tap underline decoration-brand/40 underline-offset-[3px] hover:text-brand hover:decoration-brand">{m.name}</Link>
           </h3>
           {m.altName && <p className="text-sm text-muted"><bdi>{m.altName}</bdi></p>}
           {!m.name.includes(m.city) && <p className="mt-0.5 text-sm text-muted"><bdi>{m.city}</bdi></p>}
@@ -216,13 +216,13 @@ function MissionCard({ m, dict, locale }: { m: MissionView; dict: Dict; locale: 
       {m.unverified ? (
         <p className="mt-3 rounded-xl border border-line border-s-4 border-s-accent/70 px-3 py-2 text-sm text-muted">
           {t.unverified}{" "}
-          <a href="https://www.mfa.gov.dz" target="_blank" rel="noopener noreferrer" className="link font-semibold">
+          <a href="https://www.mfa.gov.dz" target="_blank" rel="noopener noreferrer" className="link tap font-semibold">
             {t.mfa}
           </a>
           {m.website && (
             <>
               {" · "}
-              <a href={m.website} target="_blank" rel="noopener noreferrer" className="link" dir="ltr">{host(m.website)}</a>
+              <a href={m.website} target="_blank" rel="noopener noreferrer" className="link tap" dir="ltr">{host(m.website)}</a>
             </>
           )}
         </p>
@@ -236,7 +236,7 @@ function MissionCard({ m, dict, locale }: { m: MissionView; dict: Dict; locale: 
                   <li key={i}>
                     {p.label && <span className="text-muted">{p.label}: </span>}
                     {p.tel ? (
-                      <a href={`tel:${p.tel}`} className="link"><bdi dir="ltr">{p.display}</bdi></a>
+                      <a href={`tel:${p.tel}`} className="link tap"><bdi dir="ltr">{p.display}</bdi></a>
                     ) : (
                       <bdi dir="ltr">{p.display}</bdi>
                     )}
@@ -250,7 +250,7 @@ function MissionCard({ m, dict, locale }: { m: MissionView; dict: Dict; locale: 
             <Row label={t.email}>
               <ul className="space-y-0.5">
                 {m.emails.map((e) => (
-                  <li key={e}><a href={`mailto:${e}`} className="link [overflow-wrap:anywhere]"><bdi dir="ltr">{e}</bdi></a></li>
+                  <li key={e}><a href={`mailto:${e}`} className="link tap [overflow-wrap:anywhere]"><bdi dir="ltr">{e}</bdi></a></li>
                 ))}
               </ul>
             </Row>
@@ -278,7 +278,7 @@ function MissionCard({ m, dict, locale }: { m: MissionView; dict: Dict; locale: 
 
       {m.sourceUrl && m.checked && (
         <p className="mt-3 text-xs text-muted">
-          <a href={m.sourceUrl} target="_blank" rel="noopener noreferrer" className="hover:text-ink hover:underline">
+          <a href={m.sourceUrl} target="_blank" rel="noopener noreferrer" className="tap hover:text-ink hover:underline">
             {fmt(t.source, { date: formatDate(m.checked, locale) })}
           </a>
         </p>

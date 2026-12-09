@@ -60,7 +60,7 @@ export function HomeClient({
               <div className="min-w-0 flex-1">
                 <h3 className="font-semibold leading-snug">
                   {svc.page ? (
-                    <Link href={svc.page} className="hover:text-brand hover:underline hover:underline-offset-4">{svc.name[locale]}</Link>
+                    <Link href={svc.page} className="tap hover:text-brand hover:underline hover:underline-offset-4">{svc.name[locale]}</Link>
                   ) : (
                     svc.name[locale]
                   )}
@@ -98,7 +98,7 @@ export function HomeClient({
             </span>
             <div className="min-w-0 flex-1">
               <h3 className="font-semibold leading-snug">
-                <Link href="/embassies" className="hover:text-brand hover:underline hover:underline-offset-4">{dict.embassies.homeName}</Link>
+                <Link href="/embassies" className="tap hover:text-brand hover:underline hover:underline-offset-4">{dict.embassies.homeName}</Link>
               </h3>
               <p className="mt-0.5 text-[0.9375rem] text-muted">{dict.embassies.homeLine}</p>
               <div className="mt-3 text-sm">

@@ -61,7 +61,7 @@ export function DirectoryClient({ dict, groups, locale }: { dict: Dict; groups: 
               {g.entries.map((e) => (
                 <li key={e.url} className="grid gap-1 py-4 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6">
                   <div className="min-w-0">
-                    <a href={e.url} target="_blank" rel="noopener noreferrer" className="link font-semibold">{e.name}</a>
+                    <a href={e.url} target="_blank" rel="noopener noreferrer" className="link tap font-semibold">{e.name}</a>
                     {e.altName && e.altName !== e.name && <p className="text-sm text-muted"><bdi>{e.altName}</bdi></p>}
                   </div>
                   <div className="flex flex-wrap items-baseline gap-x-4 text-sm text-muted sm:justify-end">

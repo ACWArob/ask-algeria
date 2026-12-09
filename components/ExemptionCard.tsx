@@ -45,12 +45,12 @@ export function ExemptionCard({ locale }: { locale: Locale }) {
             </p>
             <p className="mt-1.5 text-sm text-muted">
               {t.source}{" "}
-              <a href={meta!.url} target="_blank" rel="noopener noreferrer" className="link" dir="auto">{meta!.title}</a>{" "}
+              <a href={meta!.url} target="_blank" rel="noopener noreferrer" className="link tap" dir="auto">{meta!.title}</a>{" "}
               <span dir="ltr">({meta!.domain})</span>, {fmt(t.checked, { date: formatDate(meta!.fetched, locale) })}
               {meta!.archived && meta!.archivedUrl && (
                 <>
                   {" · "}
-                  <a href={meta!.archivedUrl} target="_blank" rel="noopener noreferrer" className="link">{t.archived}</a>
+                  <a href={meta!.archivedUrl} target="_blank" rel="noopener noreferrer" className="link tap">{t.archived}</a>
                 </>
               )}
               <span className="hidden break-all text-xs rtl:text-right print:block" dir="ltr">{safeDecode(meta!.url)}</span>

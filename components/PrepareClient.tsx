@@ -498,7 +498,7 @@ function DocBody({ doc, opensNew }: { doc: PacketDoc; opensNew: string }) {
                   <li key={s.n} className="flex gap-2.5">
                     <span className="cite !m-0 shrink-0" aria-hidden="true">{s.n}</span>
                     <div className="min-w-0 flex-1">
-                      <a href={s.url} target="_blank" rel="noopener noreferrer" className="link block text-sm font-semibold leading-snug" dir="auto">
+                      <a href={s.url} target="_blank" rel="noopener noreferrer" className="link tap block text-sm font-semibold leading-snug" dir="auto">
                         {s.title}
                         <span className="sr-only"> ({opensNew})</span>
                       </a>
@@ -560,7 +560,7 @@ function DocBody({ doc, opensNew }: { doc: PacketDoc; opensNew: string }) {
           <ul className="mt-4 space-y-3">
             {doc.links.map((l) => (
               <li key={l.url}>
-                <a href={l.url} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1.5 font-semibold">
+                <a href={l.url} target="_blank" rel="noopener noreferrer" className="link tap inline-flex items-center gap-1.5 font-semibold">
                   {l.label}
                   <ExternalIcon />
                   <span className="sr-only">({opensNew})</span>

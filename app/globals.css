@@ -274,4 +274,6 @@ html[dir="rtl"] body {
 @media (pointer: coarse) {
   /* iOS Safari zooms the whole page when a focused field's text is under 16px. */
   input, select, textarea { font-size: max(1rem, 1em) !important; }
+  /* Small text links and buttons get a finger-sized target (desktop spacing is unchanged). */
+  .tap { display: inline-flex; min-height: 40px; min-width: 40px; align-items: center; }
 }

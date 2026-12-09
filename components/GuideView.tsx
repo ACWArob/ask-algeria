@@ -124,12 +124,12 @@ export async function GuideView({ guide: G }: { guide: Guide }) {
               <li key={rec.id} id={`src-${n}`} className="flex scroll-mt-6 gap-2.5">
                 <span className="cite !m-0 shrink-0" aria-hidden="true">{n}</span>
                 <div className="min-w-0 flex-1">
-                  <a href={rec.url} target="_blank" rel="noopener noreferrer" className="link block text-sm font-semibold leading-snug" dir="auto">{rec.title}</a>
+                  <a href={rec.url} target="_blank" rel="noopener noreferrer" className="link tap block text-sm font-semibold leading-snug" dir="auto">{rec.title}</a>
                   <span className="block truncate text-xs text-muted rtl:text-right" dir="ltr">{rec.domain}</span>
                   {rec.extraction === "archived" && (
                     <span className="block text-xs text-muted">
                       {archiveUrl ? (
-                        <a href={archiveUrl} target="_blank" rel="noopener noreferrer" className="link">{x.archivedTag}</a>
+                        <a href={archiveUrl} target="_blank" rel="noopener noreferrer" className="link tap">{x.archivedTag}</a>
                       ) : (
                         x.archivedTag
                       )}
