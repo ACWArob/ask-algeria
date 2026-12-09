@@ -420,9 +420,10 @@ export async function POST(req: Request) {
     const missing = [...pinned].filter(([url]) => !have.has(url)).map(([, p]) => p);
     // No hit was about the subject (consular card, asked from Algeria): the unfiltered fallback is only noise then.
     let room = !onTopic.length && pinned.size ? 0 : LIMITS.topChunks - missing.length - promptSources.filter((p) => pinned.has(norm(p.url))).length;
-    promptSources = [...promptSources.filter((p) => pinned.has(norm(p.url)) || room-- > 0).map((p) => pinned.get(norm(p.url)) ?? p), ...missing].map(
-      (p, i) => ({ ...p, n: i + 1 }),
-    );
+    // The mission's contact record (added above) always stays, with its own text.
+    const contact = (p: PromptSource) => Boolean(p.docId?.startsWith("mission:"));
+    const kept = promptSources.filter((p) => contact(p) || pinned.has(norm(p.url)) || room-- > 0);
+    promptSources = [...kept.map((p) => (contact(p) ? p : (pinned.get(norm(p.url)) ?? p))), ...missing].map((p, i) => ({ ...p, n: i + 1 }));
   }
 
   // Apply the official-host rules before sources reach the model or the response.

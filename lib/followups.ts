@@ -1,6 +1,7 @@
 import { OTHER_PLACE } from "@/lib/clarify";
 import { questionTopics } from "@/lib/detect";
 import type { Locale } from "@/lib/i18n";
+import { mentionsMission } from "@/lib/missions";
 import { detectMultiPostCountry, detectPost } from "@/lib/posts";
 
 /**
@@ -43,7 +44,7 @@ export function previousSearchSubject(question: string, previous: string): strin
 
 /** A tapped chip or a bare place ("Lyon", "Espagne", "Autre pays"): it answers "where do you live?". */
 function isPlaceReply(text: string): boolean {
-  return text.trim().split(/\s+/).length <= 4 && !questionTopics(text).length && Boolean(detectPost(text) ?? detectMultiPostCountry(text) ?? OTHER_PLACE.exec(text));
+  return text.trim().split(/\s+/).length <= 4 && !questionTopics(text).length && !mentionsMission(text) && Boolean(detectPost(text) ?? detectMultiPostCountry(text) ?? OTHER_PLACE.exec(text));
 }
 
 /** The question a place reply belongs to ("" when this isn't one): its language and subject are the turn's. */
