@@ -54,6 +54,7 @@ export const CONCEPTS: Record<string, string[]> = {
   auto_entrepreneur: ["auto-entrepreneur", "auto entrepreneur", "anae", "مقاول ذاتي", "المقاول الذاتي"],
   startup: ["startup", "start-up", "label startup", "مؤسسة ناشئة", "incubateur"],
   bac: ["bac", "baccalauréat", "baccalaureat", "baccalaureate", "بكالوريا", "البكالوريا", "باك", "lbac"],
+  results: ["result", "results", "résultat", "résultats", "resultat", "resultats", "نتائج", "نتيجة", "النتائج"],
   bem: ["bem", "brevet", "شهادة التعليم المتوسط", "بيام"],
   university: ["university", "université", "universite", "الجامعة", "جامعة", "progres", "étudiant", "student", "inscription universitaire", "préinscription", "orientation", "طالب"],
   student_housing: ["onou", "webonou", "résidence universitaire", "cité universitaire", "student residence", "student housing", "hébergement universitaire", "الإقامة الجامعية", "الإيواء الجامعي", "bourse et hébergement"],

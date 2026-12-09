@@ -45,7 +45,7 @@ const FACT = /\d|\$|€|£|dz?d|da\b|dinar|fee|frais|tarif|document|pièce|requi
 
 /** Is this page about the question at all (its title names one of the question's concepts)? */
 /** Concepts that only qualify a question ("renew", "fees"): a page about them alone isn't about the topic. */
-const GENERIC = new Set(["renewal", "fees", "documents", "lost", "appointment", "contact", "minors", "abroad", "foreigner"]);
+const GENERIC = new Set(["renewal", "fees", "documents", "lost", "appointment", "contact", "minors", "abroad", "foreigner", "results"]);
 
 /** Concepts that make a page about a different variant of the procedure ("emergency passport" vs "passport"). */
 const VARIANT = new Set(["laissez_passer", "emergency"]);
@@ -103,6 +103,11 @@ export function quickAnswer(question: string, pages: QuickPage[], maxFacts = 5):
   const exp = expandQuery(question);
   const groups = exp.groups;
   if (!groups.length || !pages.length) return null;
+  // Asked for results: a results page is the answer, not the next step's (university registration for Bac holders).
+  if (exp.concepts.includes("results")) {
+    const named = pages.filter((p) => expandQuery(p.title).concepts.includes("results"));
+    if (named.length) pages = named;
+  }
   const scored: { text: string; page: number; score: number; order: number }[] = [];
   pages.slice(0, 4).forEach((p, pi) => {
     const title = p.title.toLowerCase().replace(/\W+$/, "");

@@ -34,3 +34,14 @@ describe("Edahabia card questions are answered by the card page", () => {
     for (const p of BOTH) expect(leadUrl(ask(q, lang, p)), p).toContain(CARD);
   });
 });
+
+describe("Bac results questions lead with the results page", () => {
+  it.each<[Locale, string]>([
+    ["en", "Where and when are Bac results published?"],
+    ["fr", "Où et quand sont publiés les résultats du Bac ?"],
+    ["ar", "أين ومتى تُعلن نتائج البكالوريا؟"],
+    ["dz", "وين ووقتاش يخرجو نتائج الباك؟"],
+  ])("%s: %s", (lang, q) => {
+    for (const p of BOTH) expect(leadUrl(ask(q, lang, p)), p).toContain("bac.onec.dz");
+  });
+});
