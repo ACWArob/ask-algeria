@@ -3,11 +3,11 @@
 import { useRef, useState } from "react";
 import { fmt, LOCALES } from "@/lib/i18n/core";
 import type { Dict, Locale } from "@/lib/i18n";
+import { LIMITS } from "@/lib/config";
 import { redact } from "@/lib/redact";
 import { Markdown } from "./Markdown";
 import { ERROR_MARK, readStream, TRUNCATED_MARK } from "./stream";
 
-const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPT = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/gif"];
 
 type Status = "idle" | "working" | "done" | "error";
@@ -40,7 +40,7 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
       if (fileRef.current) fileRef.current.value = "";
       return;
     }
-    if (f.size > MAX_BYTES) {
+    if (f.size > LIMITS.uploadMaxBytes) {
       setError(t.tooLarge);
       if (fileRef.current) fileRef.current.value = "";
       return;
@@ -76,7 +76,7 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
       if (!res.ok) {
         const code = ((await res.json().catch(() => ({}))) as { error?: string }).error;
         setError(
-          code === "too_large" ? t.tooLarge
+          code === "too_large" || (res.status === 413 && !code) ? t.tooLarge
           : code === "too_many_pages" ? t.tooManyPages
           : code === "bad_type" ? t.badType
           : code === "rate_limited" ? dict.ask.rateLimited
