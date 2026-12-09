@@ -157,7 +157,8 @@ export function quickAnswer(question: string, pages: QuickPage[], maxFacts = 5):
 type L4 = Record<"en" | "fr" | "ar" | "dz", string>;
 export interface GuideLike {
   /** `onlyIf`: a section shown only when the question matches it (leaving the register is not how to join it). */
-  sections: { id: string; title: L4; points: { text: L4; cites: string[] }[]; onlyIf?: RegExp }[];
+  /** `abroadOnly`: not shown to a resident in Algeria unless the question is about abroad or a consulate. */
+  sections: { id: string; title: L4; points: { text: L4; cites: string[] }[]; onlyIf?: RegExp; abroadOnly?: boolean }[];
   fees?: { inAlgeria?: true; office: L4; items: L4; payment: L4; cites: string[] }[];
 }
 export interface GuideAnswer {
@@ -165,6 +166,9 @@ export interface GuideAnswer {
   fee?: { office: string; items: string; payment: string; sources: number[] };
   sources: { n: number; id: string }[];
 }
+
+/** The question itself is about something abroad or at a consulate. */
+const ASKS_ABROAD = /abroad|overseas|foreign|outside algeria|consul|embass|étranger|etranger|ambassade|خارج|الغربة|قنصل|سفار|(?<![\p{L}])(?:برا|برّا|barra)(?![\p{L}])/iu;
 
 const wordRe = (w: string) => new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu");
 
@@ -193,6 +197,7 @@ export function guideAnswer(
   const aboutOther = (t: string) => !mine.some((r) => r.test(t)) && others.some((r) => r.test(t));
   const ranked = guide.sections
     .filter((s) => !s.onlyIf || inAlgeria === true || s.onlyIf.test(question))
+    .filter((s) => !s.abroadOnly || inAlgeria !== true || ASKS_ABROAD.test(question))
     .map((s, i) => {
       const toks = searchTokens(`${s.title.en} ${s.title[locale]} ${s.points.map((p) => p.text.en).join(" ")}`);
       const set = new Set(toks);
@@ -215,6 +220,16 @@ export function guideAnswer(
       return concepts.some((g) => coversGroup(toks, set, g));
     });
     if (!anyCovers) return null;
+  }
+  // The abroad steps were left out: what is left answers only if a section is titled for what was asked (a family
+  // book section is not how to register a marriage in Algeria). Otherwise the official pages answer.
+  if (ranked.length < guide.sections.length && guide.sections.some((s) => s.abroadOnly) && inAlgeria === true && !ASKS_ABROAD.test(question)) {
+    const titled = ranked.some(({ s }) => {
+      const toks = searchTokens(`${s.title.en} ${s.title[locale]}`);
+      const set = new Set(toks);
+      return exp.groups.slice(0, exp.conceptCount).some((g) => coversGroup(toks, set, g));
+    });
+    if (!titled) return null;
   }
   const ids: string[] = [];
   const num = (id: string) => {

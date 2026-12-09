@@ -76,3 +76,28 @@ describe("the consular card is presented as a service for Algerians abroad", () 
     }
   });
 });
+
+describe("a resident in Algeria is not sent to the abroad-only civil-status steps", () => {
+  const ABROAD = /abroad|à l'étranger|في الخارج|بالخارج|برا|برّا|الغربة/i;
+  it.each<[Locale, string]>([
+    ["en", "Where do I register my marriage?"],
+    ["fr", "Comment enregistrer mon mariage ?"],
+    ["ar", "كيف أسجّل عقد الزواج؟"],
+    ["en", "How do I register a birth?"],
+  ])("%s: %s", (lang, q) => {
+    const titles = (ask(q, lang, "oran").quick?.sections ?? []).map((s) => s.title ?? "");
+    expect(titles.filter((t) => ABROAD.test(t))).toEqual([]);
+  });
+
+  it("they get the commune's rules instead", () => {
+    expect(ask("Where do I register my marriage?", "en", "oran").quick?.sections[0].title).toMatch(/in Algeria/);
+    expect(ask("How do I register a birth?", "en", "oran").quick?.sections[0].points[0].text).toMatch(/commune/);
+  });
+
+  it("someone abroad, or a question about abroad, still gets them", () => {
+    const abroadTitle = (r: InstantResult) => (r.quick?.sections ?? []).some((s) => ABROAD.test(s.title ?? ""));
+    expect(abroadTitle(ask("Where do I register my marriage?", "en", "lyon"))).toBe(true);
+    expect(abroadTitle(ask("How do I register a marriage that took place abroad?", "en", "oran"))).toBe(true);
+    expect(abroadTitle(ask("How do I register a death at the Algerian consulate?", "en", "oran"))).toBe(true);
+  });
+});

@@ -9,7 +9,8 @@ import type { Locale } from "@/lib/i18n";
 
 type L = Record<Locale, string>;
 export interface GuidePoint { text: L; cites: string[] }
-export interface GuideSection { id: string; title: L; points: GuidePoint[] }
+/** `abroadOnly`: steps for events or people outside Algeria (see guideAnswer). */
+export interface GuideSection { id: string; title: L; points: GuidePoint[]; abroadOnly?: boolean }
 export interface FeeRow { inAlgeria?: true; office: L; items: L; payment: L; cites: string[] }
 
 const W = "passport-embwashington-biometric-passport";

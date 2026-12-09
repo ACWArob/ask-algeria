@@ -22,6 +22,8 @@ const PT = "cpontoise-mfa-gov-dz-fr-consular-services-civil-status-1-ranscriptio
 const IST = "cgistanbul.mfa.gov.dz-extracts-of-civil-registration";
 const OTT = "www-embassyalgeria-ca-etatcivil";
 const LIV = "wilayaoran.dz-etat-civil-livret-de-famille-fiche-familiale";
+/** Interior Ministry civil-status page (births, marriages and deaths in Algeria). */
+const INT = "interieur-gov-dz-2024-02-29-etat-civil";
 const MM = "cgparis-mfa-gov-dz-fr-consular-services-civil-status-1-marginal-entrie";
 
 export const GUIDE = {
@@ -44,6 +46,7 @@ export const GUIDE = {
   sections: [
     {
       id: "why",
+      abroadOnly: true,
       title: { en: "What transcription means", fr: "Ce que signifie la transcription", ar: "معنى التسجيل (النقل) في الحالة المدنية", dz: "واش معناها الترنسكريبسيون" },
       points: [
         { cites: [PT, CW], text: {
@@ -60,6 +63,7 @@ export const GUIDE = {
     },
     {
       id: "birth",
+      abroadOnly: true,
       title: { en: "Registering a birth abroad", fr: "Enregistrer une naissance à l'étranger", ar: "تسجيل ميلاد وقع في الخارج", dz: "تسجيل زيادة صرات في الغربة" },
       points: [
         { cites: [LDT], text: {
@@ -91,6 +95,7 @@ export const GUIDE = {
     },
     {
       id: "marriage",
+      abroadOnly: true,
       title: { en: "Registering a marriage abroad", fr: "Enregistrer un mariage à l'étranger", ar: "تسجيل زواج وقع في الخارج", dz: "تسجيل زواج صرا في الغربة" },
       points: [
         { cites: [SFM, NY], text: {
@@ -148,6 +153,7 @@ export const GUIDE = {
     },
     {
       id: "changes",
+      abroadOnly: true,
       title: { en: "Updating records and divorces abroad", fr: "Mise à jour des actes et divorces à l'étranger", ar: "تحيين العقود والطلاق في الخارج", dz: "تحيين العقود والطلاق في الغربة" },
       points: [
         { cites: [MM], text: {
@@ -160,6 +166,27 @@ export const GUIDE = {
           fr: "Un divorce prononcé à l'étranger n'a pas d'effet en Algérie tant qu'un tribunal algérien ne lui a pas donné l'exequatur (New York, Paris, Istanbul). Paris indique de s'adresser au juge du statut personnel du tribunal du lieu de naissance si vous êtes né en Algérie, ou au tribunal de Sidi M'Hamed à Alger si vous êtes né à l'étranger ; Istanbul cite le tribunal de Sidi M'Hamed.",
           ar: "الطلاق الصادر في الخارج لا أثر له في الجزائر ما لم تمنحه محكمة جزائرية الصيغة التنفيذية (نيويورك وباريس وإسطنبول). وتذكر قنصلية باريس تقديم الطلب إلى قاضي شؤون الأسرة بمحكمة مكان الميلاد إن كنت مولودًا في الجزائر، أو إلى محكمة سيدي امحمد بالجزائر العاصمة إن كنت مولودًا في الخارج؛ وتذكر قنصلية إسطنبول محكمة سيدي امحمد.",
           dz: "الطلاق لي يوقع في الغربة ما عندو حتى أثر في الدزاير حتى محكمة جزائرية تعطيه الإكزيكاتور (نيويورك، باريس، إسطنبول). باريس تقول قدم الطلب لقاضي الأحوال الشخصية في محكمة بلاصة الزيادة إذا ولدت في الدزاير، ولا لمحكمة سيدي امحمد في الجزائر العاصمة إذا ولدت برا؛ وإسطنبول تذكر محكمة سيدي امحمد." } },
+      ],
+    },
+    {
+      id: "in-algeria",
+      title: { en: "Birth registration, marriage and death records in Algeria", fr: "Déclaration de naissance, actes de mariage et de décès en Algérie", ar: "تسجيل المولود وعقود الزواج والوفاة في الجزائر", dz: "تسجيل المولود ووثائق الزواج والوفاة في الدزاير" },
+      points: [
+        { cites: [INT, LIV], text: {
+          en: "Declare a birth at the commune where the child was born within 5 days (20 days in the southern wilayas), with the family book and, where needed, the parents' birth certificates and marriage certificate. After the deadline you have to go through the courts.",
+          fr: "La naissance se déclare à la commune du lieu d'accouchement dans les 5 jours (20 jours dans les wilayas du Sud), avec le livret de famille et, le cas échéant, les actes de naissance des parents et leur acte de mariage. Passé ce délai, il faut saisir la justice.",
+          ar: "يُصرَّح بالمولود لدى بلدية مكان الولادة خلال 5 أيام (20 يومًا في ولايات الجنوب)، مع دفتر العائلة، وعند الاقتضاء شهادتي ميلاد الوالدين وعقد زواجهما. بعد انقضاء الأجل يجب اللجوء إلى القضاء.",
+          dz: "المولود يتسجّل في البلدية وين زاد في ظرف 5 أيام (20 يوم في ولايات الجنوب)، بدفتر العائلة، وإذا لزم شهادة الميلاد تاع الوالدين وعقد الزواج. إذا فات الوقت لازم تروح للعدالة." } },
+        { cites: [INT, LIV], text: {
+          en: "A marriage file includes a residence slip for one of the spouses, a medical certificate for both and the identity cards of two witnesses. Military personnel, minors and people married before need extra documents.",
+          fr: "Le dossier de mariage comprend la fiche de résidence de l'un des époux, le certificat médical des deux époux et la carte d'identité de deux témoins. Des pièces en plus sont demandées aux militaires, aux mineurs et aux personnes déjà mariées auparavant.",
+          ar: "يتضمن ملف الزواج بطاقة إقامة لأحد الزوجين، وشهادة طبية لكليهما، وبطاقتي تعريف الشاهدين. وتُطلب وثائق إضافية من العسكريين والقصّر ومن سبق لهم الزواج.",
+          dz: "الدوسي تاع الزواج فيه ورقة الإقامة تاع واحد من الزوجين، شهادة طبية للزوج، ولاكارط ديدونتيتي تاع زوج شهود. العسكريين والقاصرين واللي سبقلهم تزوجو يزيدو وراق." } },
+        { cites: [INT, LIV], text: {
+          en: "Declare a death within 24 hours (20 days in the South) at the commune where it happened, with the death certificate from the doctor or police officer and the family book.",
+          fr: "Le décès se déclare dans les 24 heures (20 jours au Sud) à la commune du lieu du décès, avec le certificat de décès établi par le médecin ou l'officier de police et le livret de famille.",
+          ar: "يُصرَّح بالوفاة خلال 24 ساعة (20 يومًا في الجنوب) لدى بلدية مكان الوفاة، مع شهادة الوفاة من الطبيب أو ضابط الشرطة ودفتر العائلة.",
+          dz: "الوفاة تتسجّل في ظرف 24 ساعة (20 يوم في الجنوب) في البلدية وين صرات، بشهادة الوفاة من الطبيب ولا ضابط الشرطة ودفتر العائلة." } },
       ],
     },
   ] as GuideSection[],
