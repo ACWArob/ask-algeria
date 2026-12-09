@@ -15,7 +15,7 @@ describe("findOffice", () => {
   it("finds every mission city, typed in English, French or Arabic", () => {
     const wrong: string[] = [];
     for (const m of OFFICES) {
-      const french = /Algérie à (.+)$/.exec(m.name_fr)![1];
+      const french = /Algérie (?:à|au) (.+)$/.exec(m.name_fr)![1];
       // "عمان" is both Oman and Amman once the shadda is dropped, and "Washington" is also a state.
       for (const q of [m.city, french, localCity(m.city, "ar")].filter((x) => x !== "عمّان" && x !== "Washington")) {
         if (cityOf(q) !== m.city) wrong.push(`${q} -> ${cityOf(q)} (want ${m.city})`);

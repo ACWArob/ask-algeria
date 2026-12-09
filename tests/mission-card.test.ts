@@ -40,8 +40,8 @@ describe("office card", () => {
     const wrong: string[] = [];
     for (const [city] of cities) {
       const m = MISSIONS.find((x) => x.city === city)!;
-      const french = /Algérie (?:à|au) (.+)$/.exec(m.name_fr)![1];
-      for (const q of [`adresse du consulat d'Algérie à ${french}`, `عنوان قنصلية الجزائر في ${localCity(city, "ar")}`]) {
+      const french = /Algérie ((?:à|au) .+)$/.exec(m.name_fr)![1];
+      for (const q of [`adresse du consulat d'Algérie ${french}`, `عنوان قنصلية الجزائر في ${localCity(city, "ar")}`]) {
         const got = matchMissions(q, [], 1)[0]?.city;
         if (got !== city) wrong.push(`${q} -> ${got}`);
       }

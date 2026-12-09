@@ -28,3 +28,9 @@ describe("list search", () => {
     expect(missions("narnia")).toEqual([]);
   });
 });
+
+describe("French mission names", () => {
+  it('contract "à Le" to "au"', () => {
+    expect(MISSIONS.filter((m) => / à Le /.test(m.name_fr)).map((m) => m.name_fr)).toEqual([]);
+  });
+});

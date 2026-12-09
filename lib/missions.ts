@@ -155,6 +155,7 @@ const EXONYMS: Record<string, string[]> = {
   Copenhagen: ["Copenhague"],
   Dubai: ["Dubaï"],
   Tunis: ["Tounes"],
+  "El Kef": ["Le Kef"],
   Seville: ["Séville"],
   Naples: ["Napoli"],
   Milan: ["Milano"],
@@ -194,7 +195,7 @@ export function officeIndex(locale: Locale): OfficeIndex {
   // Consulates first: in a city with both an embassy and a consulate, consular services are the consulate's.
   const offices = MISSIONS.filter((m) => m.type !== "Permanent Mission").sort((a, b) => (RANK[a.type] ?? 9) - (RANK[b.type] ?? 9));
   for (const m of offices) {
-    const french = /Algérie à (.+)$/.exec(m.name_fr)?.[1] ?? "";
+    const french = /Algérie (?:à|au) (.+)$/.exec(m.name_fr)?.[1] ?? "";
     // "Washington" alone is also a state, and "عمان" is both Oman and Amman: leave those to the list below.
     const names = m.city === "Washington, D.C." ? [m.city, "Washington DC", localCity(m.city, "ar")] : [m.city, french, ...(EXONYMS[m.city] ?? []), localCity(m.city, "ar")];
     for (const key of names.map(placeKey)) if (key.length > 2 && key !== "عمان") index.cities[key] ??= view(m);
@@ -266,7 +267,7 @@ function placeIn(w: string, t: string, raw: string): boolean {
  * everyday words ("مسقط رأسي" = my birthplace, "ليل" = night). `t` is folded text.
  */
 function localCityIn(m: Mission, t: string): boolean {
-  const names = [/Algérie (?:à|au) (.+)$/.exec(m.name_fr)?.[1] ?? "", localCity(m.city, "ar")].map(foldText).filter((n) => n.length >= 3 && !AMBIGUOUS.has(n));
+  const names = [/Algérie (?:à|au) (.+)$/.exec(m.name_fr)?.[1] ?? "", localCity(m.city, "ar")].map(foldText).filter((n) => n.length >= 3 && n !== "nice");
   return names.some((n) => {
     const esc = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const before = "(?:(?:^|\\s)(?:in|at|à|a|au|en|de|في|fi|f)\\s+|(?:^|\\s)ب|(?:consulat|consulate|ambassade|embassy|قنصليه|سفاره)\\s+)";
