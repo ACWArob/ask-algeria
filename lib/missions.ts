@@ -261,13 +261,26 @@ function placeIn(w: string, t: string, raw: string): boolean {
   return new RegExp(`(?<![\\p{L}\\p{N}])${LOCATIVE}${esc}(?![\\p{L}\\p{N}])`, "iu").test(raw);
 }
 
+/**
+ * The city under its French or Arabic name. Only right after "in" or the word for a consulate, because several are
+ * everyday words ("مسقط رأسي" = my birthplace, "ليل" = night). `t` is folded text.
+ */
+function localCityIn(m: Mission, t: string): boolean {
+  const names = [/Algérie (?:à|au) (.+)$/.exec(m.name_fr)?.[1] ?? "", localCity(m.city, "ar")].map(foldText).filter((n) => n.length >= 3 && !AMBIGUOUS.has(n));
+  return names.some((n) => {
+    const esc = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const before = "(?:(?:^|\\s)(?:in|at|à|a|au|en|de|في|fi|f)\\s+|(?:^|\\s)ب|(?:consulat|consulate|ambassade|embassy|قنصليه|سفاره)\\s+)";
+    return new RegExp(`${before}${esc}(?![\\p{L}])(?!\\s+ر[اأ]س)`, "iu").test(t);
+  });
+}
+
 function matchByPlace(text: string): Mission[] {
   const t = foldText(text);
   const raw = text.toLowerCase();
   const out: Mission[] = [];
   for (const m of MISSIONS) {
     const city = foldText(m.city.replace(/,.*$/, ""));
-    if (city.length >= 3 && placeIn(city, t, raw) && !out.includes(m)) out.push(m);
+    if (((city.length >= 3 && placeIn(city, t, raw)) || localCityIn(m, t)) && !out.includes(m)) out.push(m);
   }
   if (out.length) return out;
   // Country names: keep the longest match so "Democratic Republic of the Congo" doesn't also pull in "Republic of the Congo".
@@ -291,8 +304,10 @@ function matchByPlace(text: string): Mission[] {
 export function matchMissions(text: string, postDomains: string[] = [], limit = 3, context = ""): Mission[] {
   const out: Mission[] = [];
   if (postDomains.length) {
-    const want = new Set(postDomains.map((d) => d.replace(/^www\./, "").toLowerCase()));
-    for (const m of MISSIONS) if (missionHosts(m).some((h) => want.has(h)) || want.has(`${m.id}.mfa.gov.dz`)) out.push(m);
+    // In the post's own order: French consulates also list the embassy's site, and the person's office comes first.
+    for (const d of postDomains.map((x) => x.replace(/^www\./, "").toLowerCase())) {
+      for (const m of MISSIONS) if ((missionHosts(m).includes(d) || d === `${m.id}.mfa.gov.dz`) && !out.includes(m)) out.push(m);
+    }
   }
   let byPlace = matchByPlace(text);
   if (!byPlace.length && !out.length && context) byPlace = matchByPlace(context);

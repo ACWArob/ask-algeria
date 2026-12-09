@@ -273,7 +273,7 @@ export function instantSearch(
   if (!post?.inAlgeria && (contactQuestion || needsRegistrationContact)) {
     const m = contactQuestion
       ? matchMissions(question, post?.domains ?? [], 1, context)[0]
-      : MISSIONS.find((mission) => missionHosts(mission).some((host) => officeHosts.has(host)));
+      : matchMissions("", [...officeHosts], 1)[0];
     if (m && m.status !== "unverified") {
       missionHostsOf = new Set(missionHosts(m).map((d) => d.replace(/^www\./, "").toLowerCase()));
       mission = {
