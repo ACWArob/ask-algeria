@@ -1,0 +1,63 @@
+// What a written answer is built from (retrieved pages, prompt rules, reply language), by residence. The model is
+// stubbed: no paid calls.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setSharedKv } from "@/lib/kv";
+import { resetSpend } from "@/lib/spend";
+import sources from "@/data/sources.json";
+
+const { create, stream } = vi.hoisted(() => ({ create: vi.fn(), stream: vi.fn() }));
+vi.mock("server-only", () => ({}));
+vi.mock("@anthropic-ai/sdk", () => ({ default: class { messages = { create, stream }; } }));
+
+let sent = { system: "", user: "" };
+beforeEach(() => {
+  for (const [k, v] of Object.entries({
+    MOCK_LLM: "0", AI_DISABLED: "0", ANSWER_CACHE: "off", ANTHROPIC_API_KEY: "unit-test-key", AI_DAILY_BUDGET_USD: "1000",
+    AI_HOURLY_PER_IP: "100000", AI_DAILY_PER_IP: "100000", AI_MAX_PER_MIN: "100000", RATE_LIMIT_PER_MIN: "100000",
+    PUBLIC_SITE: "", VERCEL: "", NETLIFY: "",
+  })) vi.stubEnv(k, v);
+  setSharedKv(null);
+  resetSpend();
+  sent = { system: "", user: "" };
+  create.mockResolvedValue({ content: [{ type: "text", text: "{}" }], usage: { input_tokens: 1, output_tokens: 1 } });
+  stream.mockImplementation((req: { system: string; messages: { content: string }[] }) => {
+    sent = { system: req.system, user: req.messages[0].content };
+    return {
+      async *[Symbol.asyncIterator]() {
+        yield { type: "content_block_delta", delta: { type: "text_delta", text: "ok" } };
+      },
+      abort: vi.fn(),
+      finalMessage: async () => ({ usage: { input_tokens: 1, output_tokens: 1 }, stop_reason: "end_turn" }),
+    };
+  });
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  setSharedKv(undefined);
+});
+
+type Meta = { answerLang: string; place?: string; chips?: string[]; refused?: boolean; sources: { url: string; domain: string; title: string }[] };
+async function ask(body: Record<string, unknown>): Promise<Meta> {
+  const { POST } = await import("@/app/api/ask/route");
+  const res = await POST(new Request("http://test/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang: "en", ...body }) }));
+  const raw = await res.text();
+  return JSON.parse(raw.slice(0, raw.indexOf("\n"))) as Meta;
+}
+
+const ORAN = { in: "dz", wilaya: "Oran" };
+const LYON = { in: "abroad", country: "France", city: "Lyon" };
+const PROCEDURES: Record<string, { q: string; about: RegExp }> = {
+  passport: { q: "How do I renew my passport?", about: /passeport|passport|جواز/i },
+  cni: { q: "How do I get a national ID card?", about: /identit|التعريف/i },
+  casier: { q: "How do I get my criminal record certificate?", about: /casier|criminal|السوابق|bulletin|extraire des documents|استخراج|tribunaux|cours/i },
+  nationality: { q: "How do I get a certificate of nationality?", about: /nationalit|الجنسية|extraire des documents|استخراج|postes diplomatiques|الدبلوماسية/i },
+  consular: { q: "How do I get a consular card?", about: /immatricul|consular|consulaire|قنصلي|change of residence/i },
+  service: { q: "How do I deal with national service deferment?", about: /national service|service national|الخدمة|ottawa/i },
+};
+const WILAYA_PORTALS = (sources as { domain: string; category?: string }[]).filter((s) => s.category === "wilayas").map((s) => s.domain.replace(/^www\./, ""));
+
+describe("'where do you live?' is asked for relatives' documents too", () => {
+  it.each(["How do I renew my mother's passport?", "How can I get my brother's birth certificate?"])("%s", async (question) => {
+    expect((await ask({ question })).chips).toContain("I live in Algeria");
+  });
+});

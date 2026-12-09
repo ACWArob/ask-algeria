@@ -59,4 +59,4 @@ export function askCity(country: string, lang: Locale): Clarify | null {
 }
 
 /** Answers that mean "somewhere else / I don't know": don't loop, just answer generally. */
-export const OTHER_PLACE = /another (country|city)|autre (pays|ville)|بلد آخر|مدينة أخرى|بلاد أخرى|other|toronto/i;
+export const OTHER_PLACE = /(?<![\p{L}])(?:(?:an)?other (?:country|city)|autre (?:pays|ville)|بلد آخر|مدينة أخرى|بلاد أخرى)(?![\p{L}])/iu;
