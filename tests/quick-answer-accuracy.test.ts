@@ -147,3 +147,18 @@ describe("a traveller's customs question is not answered with the micro-import t
     expect(urls(ask("Quelles sont les règles du micro-import ?", "fr", "oran")).join()).toContain("anae.dz");
   });
 });
+
+describe("leaving the consular register", () => {
+  it.each<[Locale, string]>([
+    ["en", "How do I deregister from the consulate?"],
+    ["fr", "Comment me désinscrire du consulat ?"],
+  ])("%s: %s is answered about the register, not criminal records or passports", (lang, q) => {
+    for (const p of BOTH) {
+      const r = ask(q, lang, p);
+      expect((r.quick?.sections ?? []).flatMap((s) => [s.title ?? "", ...s.points.map((x) => x.text)]).join(" "), p).toMatch(
+        /deregistration|radiation|retour définitif/i,
+      );
+      expect((r.quick?.sources ?? []).filter((s) => /casier|passeport|criminal/i.test(s.title)), p).toEqual([]);
+    }
+  });
+});

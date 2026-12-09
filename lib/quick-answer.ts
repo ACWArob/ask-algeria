@@ -102,7 +102,7 @@ export function coversOwnWords(question: string, placeText: string, title: strin
 /** Qualifiers that say who or what happened: a page titled with one is about the person's case ("sortie des mineurs"). */
 const SITUATION = new Set(["minors", "lost"]);
 /** Words in too many titles to say what a page is about. */
-const WEAK = new Set(searchTokens("online ligne check status new work get take become formalités démarches demande service services carte card document certificat certificate permit authorization autorisation agency agence شهادة طلب خدمة بطاقة وثيقة رخصة ترخيص وكالة الوكالة"));
+const WEAK = new Set(searchTokens("online ligne check status new work get take become formalités démarches demande service services carte card document certificat certificate permit authorization autorisation agency agence consulat consulate consulaire ambassade embassy algérie algeria القنصلية قنصلية السفارة شهادة طلب خدمة بطاقة وثيقة رخصة ترخيص وكالة الوكالة"));
 
 /**
  * With no known service in the question, a page's lines are quoted only when its title says one of the question's
@@ -237,7 +237,9 @@ export function guideAnswer(
       let place = 0;
       if (inAlgeria === true) place = /in-algeria|online/.test(s.id) ? 3 : /abroad/.test(s.id) ? -4 : 0;
       if (inAlgeria === false) place = /abroad|first|how/.test(s.id) ? 2 : /in-algeria/.test(s.id) ? -4 : 0;
-      return { s, place, score: cov + titleHit + place - i * 0.2 };
+      // The question is exactly the case this section is for ("désinscrire" → deregistration): it leads.
+      const asked = s.onlyIf?.test(question) ? 8 : 0;
+      return { s, place, score: cov + titleHit + place + asked - i * 0.2 };
     })
     .sort((a, b) => b.score - a.score);
   // The question's subject (a concept, e.g. a death) is in none of the guide's sections: the guide doesn't answer
