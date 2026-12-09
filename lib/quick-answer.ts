@@ -176,7 +176,7 @@ type L4 = Record<"en" | "fr" | "ar" | "dz", string>;
 export interface GuideLike {
   /** `onlyIf`: a section shown only when the question matches it (leaving the register is not how to join it). */
   /** `abroadOnly`: not shown to a resident in Algeria unless the question is about abroad or a consulate. */
-  sections: { id: string; title: L4; points: { text: L4; cites: string[] }[]; onlyIf?: RegExp; abroadOnly?: boolean; dzOnly?: boolean }[];
+  sections: { id: string; title: L4; points: { text: L4; cites: string[] }[]; onlyIf?: RegExp; abroadOnly?: boolean; dzOnly?: boolean; leadsIf?: RegExp }[];
   fees?: { inAlgeria?: true; office: L4; items: L4; payment: L4; cites: string[] }[];
 }
 export interface GuideAnswer {
@@ -238,7 +238,7 @@ export function guideAnswer(
       if (inAlgeria === true) place = /in-algeria|online/.test(s.id) ? 3 : /abroad/.test(s.id) ? -4 : 0;
       if (inAlgeria === false) place = /abroad|first|how/.test(s.id) ? 2 : /in-algeria/.test(s.id) ? -4 : 0;
       // The question is exactly the case this section is for ("désinscrire" → deregistration): it leads.
-      const asked = s.onlyIf?.test(question) ? 8 : 0;
+      const asked = s.onlyIf?.test(question) || s.leadsIf?.test(question) ? 12 : 0;
       return { s, place, score: cov + titleHit + place + asked - i * 0.2 };
     })
     .sort((a, b) => b.score - a.score);

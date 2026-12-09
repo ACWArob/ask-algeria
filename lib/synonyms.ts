@@ -15,7 +15,7 @@ export const CONCEPTS: Record<string, string[]> = {
   id_card: ["identity card", "id card", "carte d'identité", "carte nationale d'identité", "cni", "cnibe", "بطاقة التعريف", "لاكارط", "ديدونتيتي"],
   birth_12s: ["12s", "12 s", "s12", "12 خ", "12خ", "acte de naissance spécial", "extrait de naissance", "birth certificate", "شهادة الميلاد", "شهادة ميلاد", "milad"],
   birth_registration: ["register birth", "birth registration", "déclaration de naissance", "transcription de naissance", "تسجيل المولود", "تسجيل الازدياد", "زيادة", ...BABY_TERMS, "inscrire mon enfant", "inscrire un enfant", "déclarer la naissance"],
-  marriage: ["marriage", "mariage", "زواج", "عقد الزواج", "transcription de mariage", "acte de mariage", "zwaj"],
+  marriage: ["marriage", "mariage", "زواج", "عقد الزواج", "transcription de mariage", "acte de mariage", "zwaj", "get married", "getting married", "to marry", "se marier", "me marier", "nous marier"],
   divorce: ["divorce", "طلاق", "jugement de divorce"],
   death: ["death", "décès", "deces", "rapatrier", "وفاة", "repatriation", "rapatriement", "dépouille", "corps", "جثمان", "نقل الجثمان", "funeral", "obsèques"],
   family_book: ["family book", "livret de famille", "دفتر العائلة", "livret"],

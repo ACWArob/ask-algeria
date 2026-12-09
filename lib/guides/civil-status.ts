@@ -171,6 +171,7 @@ export const GUIDE = {
     {
       id: "in-algeria",
       dzOnly: true,
+      leadsIf: /(?:get(?:ting)? married|marry) in algeria|(?:se|me|nous) marier (?:en alg[ée]rie|au bled)|الزواج (?:في|ب)\s?الجزائر/i,
       title: { en: "Birth registration, marriage and death records in Algeria", fr: "Déclaration de naissance, actes de mariage et de décès en Algérie", ar: "تسجيل المولود وعقود الزواج والوفاة في الجزائر", dz: "تسجيل المولود ووثائق الزواج والوفاة في الدزاير" },
       points: [
         { cites: [INT, LIV], text: {

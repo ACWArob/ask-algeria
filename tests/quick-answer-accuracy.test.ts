@@ -162,3 +162,16 @@ describe("leaving the consular register", () => {
     }
   });
 });
+
+describe("getting married in Algeria", () => {
+  it.each<[Locale, string]>([
+    ["en", "What are the formalities to get married in Algeria?"],
+    ["fr", "Quelles sont les formalités pour se marier en Algérie ?"],
+  ])("%s: %s gives the marriage file", (lang, q) => {
+    for (const p of BOTH) {
+      const r = ask(q, lang, p);
+      const text = (r.quick?.sections ?? []).flatMap((s) => s.points.map((x) => x.text)).join(" ");
+      expect(text, p).toMatch(/medical certificate|certificat médical/i);
+    }
+  });
+});
