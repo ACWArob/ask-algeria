@@ -12,6 +12,7 @@ import {
   cleanDetails,
   DETAIL_FIELDS,
   emptyDetails,
+  initialPlace,
   LETTER_LANGS,
   OPTIONAL_FIELDS,
   type DetailField,
@@ -33,6 +34,8 @@ import { zipBlob } from "@/lib/zip";
 const STORE_KEY = "aa_prepare";
 /** "Inside / outside Algeria" (not personal; remembered so the question isn't asked again). */
 const PLACE_KEY = "aa_prepare_place";
+/** The home page's answer at the time of that choice, so a later change there is followed. */
+const PLACE_WHEN_KEY = "aa_prepare_place_when";
 /** The home page's "where do you live?" answer, used as the default place. */
 const WHERE_KEY = "aa_where";
 
@@ -119,13 +122,7 @@ export function PrepareClient({ dict, locale, procedures, letters, formLabels, i
   useEffect(() => {
     setToday(new Date());
     try {
-      const p = localStorage.getItem(PLACE_KEY);
-      if (p === "algeria" || p === "abroad") setPlaceState(p);
-      else {
-        const w = JSON.parse(localStorage.getItem(WHERE_KEY) ?? "null") as { in?: string } | null;
-        if (w?.in === "dz") setPlaceState("algeria");
-        else if (w?.in === "abroad") setPlaceState("abroad");
-      }
+      setPlaceState(initialPlace(localStorage.getItem(PLACE_KEY), localStorage.getItem(PLACE_WHEN_KEY), localStorage.getItem(WHERE_KEY)));
     } catch {
       /* storage blocked or bad value */
     }
@@ -170,6 +167,7 @@ export function PrepareClient({ dict, locale, procedures, letters, formLabels, i
     setSituationId("");
     try {
       localStorage.setItem(PLACE_KEY, p);
+      localStorage.setItem(PLACE_WHEN_KEY, (JSON.parse(localStorage.getItem(WHERE_KEY) ?? "null") as { in?: string } | null)?.in ?? "");
     } catch {
       /* storage blocked */
     }

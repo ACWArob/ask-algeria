@@ -12,6 +12,21 @@ export const LETTER_LANGS: LetterLang[] = ["fr", "ar", "en"];
 
 /** Where the person lives: the Prepare page asks first and only shows the situations for that place. */
 export type Place = "algeria" | "abroad";
+/**
+ * The place to start with. `chosen` was picked on the Prepare page while the home page's answer was `chosenWhen`;
+ * `where` is that answer now (stored JSON). Whichever was said last wins.
+ */
+export function initialPlace(chosen: string | null, chosenWhen: string | null, where: string | null): Place | null {
+  const mine: Place | null = chosen === "algeria" || chosen === "abroad" ? chosen : null;
+  let said = "";
+  try {
+    said = (JSON.parse(where ?? "null") as { in?: string } | null)?.in ?? "";
+  } catch {
+    /* bad stored value */
+  }
+  if (said !== "dz" && said !== "abroad") return mine;
+  return mine && chosenWhen === said ? mine : said === "dz" ? "algeria" : "abroad";
+}
 export interface SituationConfig { id: string; sections: string[]; office: OfficeKind; place: Place | "any" }
 export interface ProcedureConfig { slug: string; base: string[]; situations: SituationConfig[] }
 

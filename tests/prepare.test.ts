@@ -16,6 +16,7 @@ import {
   buildPacket,
   cleanDetails,
   emptyDetails,
+  initialPlace,
   mentionsOffice,
   officeWords,
   PROCEDURES,
@@ -299,5 +300,19 @@ describe("packet", () => {
     expect(EXTRA.fr.prepareExtras.title).toMatch(/pas des exigences officielles/);
     expect(EXTRA.ar.prepareExtras.title).toMatch(/ليست شروطاً رسمية/);
     expect(EXTRA.dz.prepareExtras.title).toMatch(/ماشي شروط رسمية/);
+  });
+});
+
+describe("where the person lives", () => {
+  const where = (kind: "dz" | "abroad") => JSON.stringify(kind === "dz" ? { in: "dz", wilaya: "Oran" } : { in: "abroad", country: "France", city: "Lyon" });
+
+  it("the latest choice wins, whether made here or on the home page", () => {
+    expect(initialPlace(null, null, null)).toBeNull();
+    expect(initialPlace(null, null, where("dz"))).toBe("algeria");
+    expect(initialPlace("abroad", null, null)).toBe("abroad");
+    expect(initialPlace("algeria", "abroad", where("abroad"))).toBe("algeria"); // chosen here after the home page answer
+    expect(initialPlace("abroad", "abroad", where("dz"))).toBe("algeria"); // home page changed since
+    expect(initialPlace("abroad", "", where("dz"))).toBe("algeria"); // answered on the home page since
+    expect(initialPlace("abroad", null, "not json")).toBe("abroad");
   });
 });
