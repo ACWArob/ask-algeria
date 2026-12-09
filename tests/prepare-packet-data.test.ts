@@ -5,12 +5,12 @@ import { getDict, LOCALES } from "@/lib/i18n";
 import { EXTRA } from "@/lib/i18n-extra";
 import { isOfficialUrl } from "@/lib/official-hosts";
 import { packetFiles } from "@/lib/packet-html";
-import { buildPacket, emptyDetails, LETTER_LANGS, PROCEDURES, type LetterLang, type Packet, type PrepareProcedure, type PrepareSituation } from "@/lib/prepare";
+import { buildPacket, emptyDetails, LETTER_LANGS, PROCEDURES, type LetterLang, type Packet, type PacketInput, type PrepareProcedure, type PrepareSituation } from "@/lib/prepare";
 const { prepareProcedures } = await import("@/lib/prepare-data");
 const { corpusById } = await import("@/lib/corpus");
 
 /** Builds the packet exactly as components/PrepareClient.tsx does, for one UI language and one letter language. */
-function packetFor(locale: (typeof LOCALES)[number], proc: PrepareProcedure, s: PrepareSituation, letterLang: LetterLang = "fr"): Packet {
+function packetFor(locale: (typeof LOCALES)[number], proc: PrepareProcedure, s: PrepareSituation, letterLang: LetterLang = "fr", extra: Partial<PacketInput> = {}): Packet {
   const dict = getDict(locale);
   const t = dict.prepare;
   return buildPacket({
@@ -30,6 +30,7 @@ function packetFor(locale: (typeof LOCALES)[number], proc: PrepareProcedure, s: 
     today: new Date(2026, 11, 6),
     formatDate: (d) => d.toISOString().slice(0, 10),
     place: s.place === "any" ? undefined : s.place,
+    ...extra,
   });
 }
 
@@ -163,5 +164,20 @@ describe("the ZIP checklist file", () => {
     const html = String(packetFiles(pk)[0].data);
     const printed = [...html.matchAll(/<li value="(\d+)"><a /g)].map((m) => Number(m[1]));
     expect(printed).toEqual(cl.sources.map((x) => x.n));
+  });
+});
+
+describe("the packet and what the person already told us", () => {
+  const passport = () => prepareProcedures("en").find((p) => p.slug === "passport")!;
+  const renewal = () => passport().situations.find((s) => s.id === "passport-renewal")!;
+  const mine = (pk: Packet) => (pk.docs[0].kind === "checklist" ? pk.docs[0].groups.flatMap((g) => g.items).filter((i) => i.mine) : []);
+
+  it("a consulate saved on the home page marks its rules as yours until another office is typed", () => {
+    expect(mine(packetFor("en", passport(), renewal()))).toHaveLength(0);
+    const saved = mine(packetFor("en", passport(), renewal(), "fr", { savedCity: "London" }));
+    expect(saved.length).toBeGreaterThan(0);
+    for (const i of saved) expect(i.text).toMatch(/London/);
+    const typed = mine(packetFor("en", passport(), renewal(), "fr", { savedCity: "London", details: { ...emptyDetails(), office: "Consulate of Algeria in Lyon" } }));
+    for (const i of typed) expect(i.text).not.toMatch(/London/);
   });
 });

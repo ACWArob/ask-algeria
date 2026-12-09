@@ -254,6 +254,8 @@ export interface PacketInput {
   formatDate: (d: Date, lang: string) => string;
   /** Where the person lives: in Algeria, consulates' rules are left out even from shared sections. */
   place?: Place;
+  /** The consulate city saved on the home page; used for "Your office" until an office is typed. */
+  savedCity?: string;
 }
 
 export function fill(template: string, vars: Record<string, string>): string {
@@ -274,7 +276,8 @@ export function buildPacket(i: PacketInput): Packet {
   const prepared = fill(t.prepared, { date: i.formatDate(i.today, i.uiLang) });
 
   // 1. Checklist: only the guide's cited points for this situation; points naming the person's office go first.
-  const words = officeWords(`${d.office} ${d.city}`);
+  const saved = i.place === "abroad" && !v(d.office) ? (i.savedCity ?? "") : "";
+  const words = officeWords(`${d.office} ${d.city} ${saved}`);
   const groupsHere = i.place === "algeria" ? s.groups.map((g) => ({ ...g, points: g.points.filter((p) => !p.consular && !p.offices?.length) })) : s.groups;
   const others = groupsHere.flatMap((g) => g.points.filter((p) => isOtherOffice(p, words)).map((p) => ({ text: p.text, nums: p.nums })));
   const checklist: ChecklistDoc = {

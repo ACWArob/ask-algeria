@@ -117,12 +117,19 @@ export function PrepareClient({ dict, locale, procedures, letters, formLabels, i
   const [notice, setNotice] = useState<string | null>(null);
   const [today, setToday] = useState<Date | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [savedCity, setSavedCity] = useState("");
 
   // Read back saved details (only if the person chose "remember"). Runs once, in the browser.
   useEffect(() => {
     setToday(new Date());
     try {
       setPlaceState(initialPlace(localStorage.getItem(PLACE_KEY), localStorage.getItem(PLACE_WHEN_KEY), localStorage.getItem(WHERE_KEY)));
+    } catch {
+      /* storage blocked or bad value */
+    }
+    try {
+      const city = (JSON.parse(localStorage.getItem(WHERE_KEY) ?? "null") as { city?: unknown } | null)?.city;
+      if (typeof city === "string") setSavedCity(city.slice(0, 80));
     } catch {
       /* storage blocked or bad value */
     }
@@ -213,8 +220,9 @@ export function PrepareClient({ dict, locale, procedures, letters, formLabels, i
       today,
       formatDate,
       place: place ?? undefined,
+      savedCity,
     });
-  }, [proc, situation, details, today, locale, rtl, dict, t, letterLang, letters, formLabels, place]);
+  }, [proc, situation, details, today, locale, rtl, dict, t, letterLang, letters, formLabels, place, savedCity]);
 
   function download() {
     if (!packet || !proc) return;
