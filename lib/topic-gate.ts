@@ -103,7 +103,8 @@ const OFFTOPIC_HARD: RegExp[] = [
   /\bcapital of (?!an? |the (?:company|business|firm|capital))|\b(?:history of|who (?:won|invented|discovered|wrote|painted)|how tall is|meaning of life)\b/,
   /\b(?:capitale (?:de|du|des)|histoire (?:de la|du monde|de france|de l'algerie)|qui a (?:gagne|invente|decouvert|ecrit|peint))\b/,
   /(?<![\u0600-\u06FF])عاصمة\s+\S+|من (?:فاز|اخترع|اكتشف|كتب)/,
-  /\b(?:lose weight|diet plan|workout|gym)\b/,
+  /\b(?:lose weight|diet plan|workout|gym|n?farmati\w*)\b/,
+  /(?:نخسر|انقاص|تنقيص|نقص)\s+(?:من\s+)?(?:ال)?وزن|ريجيم|فرمط|(?:نربح|اربح|ربح)\s+(?:ال)?(?:دراهم|فلوس|مال)\s+(?:من|في)\s+(?:ال)?(?:انترنت|نت)/,
 ];
 
 /**
@@ -112,7 +113,8 @@ const OFFTOPIC_HARD: RegExp[] = [
  */
 const OFFTOPIC_SOFT: RegExp[] = [
   /\b(?:pizzas?|pizzeria|burgers?|burritos?|chipotle|restaurants?|couscous|tajine|chorba|makrout|rechta)\b|\bpizzeria\b/,
-  /بيتزا|مطعم/,
+  /بيتزا|مطعم|مطلوع|شوربة|طاجين|كسكس|كسرة|مقروط|بقلاوة|(?<![\u0621-\u064A])(?:نطيبو?|تطيبي?|يطيبو?)(?![\u0621-\u064A])/,
+  /\bl?(?:matlou[3a']h?|matlouh|kesra|baklawa)\b|\bntaye?b\w*/,
   /\b(?:president of|prime minister of|population of|dating|girlfriend|boyfriend|relationship advice)\b/,
 ];
 
