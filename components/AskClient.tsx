@@ -982,15 +982,15 @@ function WherePicker({
   where, onChange, places, dict, below = false,
 }: { where: Where | null; onChange: (w: Where | null) => void; places: WhereOptions; dict: Dict; below?: boolean }) {
   const t = dict.ask;
-  const [step, setStepState] = useState<"idle" | "dz" | "abroad">("idle");
+  const [step, setStepState] = useState<"idle" | "pick" | "dz" | "abroad">("idle");
   const [country, setCountry] = useState("");
   const changeRef = useRef<HTMLButtonElement>(null);
   const firstRef = useRef<HTMLButtonElement>(null);
   const selectRef = useRef<HTMLSelectElement>(null);
   // Keep keyboard focus on the picker when its content swaps (the focused control unmounts).
-  const setStep = (s: "idle" | "dz" | "abroad") => {
+  const setStep = (s: "idle" | "pick" | "dz" | "abroad") => {
     setStepState(s);
-    requestAnimationFrame(() => (s === "idle" ? (changeRef.current ?? firstRef.current) : selectRef.current)?.focus());
+    requestAnimationFrame(() => (s === "idle" ? (changeRef.current ?? firstRef.current) : s === "pick" ? firstRef.current : selectRef.current)?.focus());
   };
   const countryOpt = places.countries.find((c) => c.value === country);
   const select = "field min-h-[40px] w-full rounded-full border border-line bg-paper px-4 text-sm sm:w-auto";
@@ -1009,7 +1009,7 @@ function WherePicker({
       <p className={`${below ? "mt-2" : "mb-3"} flex w-full flex-wrap items-center justify-center gap-x-2 text-sm`}>
         <span aria-hidden="true">📍</span>
         <span dir="auto" className="font-semibold">{label}</span>
-        <button ref={changeRef} type="button" onClick={() => setStep(where.in)} className="link">{t.whereChange}</button>
+        <button ref={changeRef} type="button" onClick={() => setStep("pick")} className="link">{t.whereChange}</button>
       </p>
     );
   }
@@ -1017,13 +1017,16 @@ function WherePicker({
   return (
     <div role="group" aria-labelledby="where-title" className={`${below ? "mt-3" : "mb-4"} w-full rounded-3xl border border-line bg-surface p-4 text-center`}>
       <p id="where-title" className="font-semibold">{t.whereTitle}</p>
-      {step === "idle" && (
+      {(step === "idle" || step === "pick") && (
         <>
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             <button ref={firstRef} type="button" className={pill} onClick={() => setStep("dz")}>{t.whereIn}</button>
             <button type="button" className={pill} onClick={() => setStep("abroad")}>{t.whereOut}</button>
           </div>
           <p className="mt-2 text-xs text-muted">{t.whereHint}</p>
+          {step === "pick" && where && (
+            <button type="button" className="link mt-1 min-h-[40px] text-sm" onClick={() => setStep("idle")}>{t.whereBack}</button>
+          )}
         </>
       )}
       {step === "dz" && (
@@ -1043,7 +1046,7 @@ function WherePicker({
             <option value="" disabled>{t.whereWilaya}…</option>
             {places.wilayas.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
           </select>
-          <button type="button" className="link min-h-[40px] text-sm" onClick={() => setStep("idle")}>{t.whereBack}</button>
+          <button type="button" className="link min-h-[40px] text-sm" onClick={() => setStep("pick")}>{t.whereBack}</button>
         </div>
       )}
       {step === "abroad" && (
@@ -1084,7 +1087,7 @@ function WherePicker({
               </select>
             </>
           )}
-          <button type="button" className="link min-h-[40px] text-sm" onClick={() => setStep("idle")}>{t.whereBack}</button>
+          <button type="button" className="link min-h-[40px] text-sm" onClick={() => setStep("pick")}>{t.whereBack}</button>
         </div>
       )}
     </div>
