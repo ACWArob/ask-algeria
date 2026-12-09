@@ -197,7 +197,10 @@ export function instantSearch(
   // for residents and for Algerians abroad on one page, in two languages).
   const gslug0 = guides[0]?.slug;
   const guideForAlgeria = Boolean(post?.inAlgeria && gslug0 && GUIDES[gslug0].sections.some((x) => /in-algeria/.test(x.id)));
-  const officePages = guideForAlgeria ? [] : quickPages.filter((p) => p.office && pageOnTopic(searchText, p));
+  // With any guide, a national page is not "their office" for a resident in Algeria (a rural-housing decree for an
+  // AADL file): only their own wilaya's portal goes before the guide.
+  const nationalOnly = (domain: string) => Boolean(post?.inAlgeria && gslug0) && !(domain === ownDomains[0] && WILAYA_PORTALS.includes(domain));
+  const officePages = guideForAlgeria ? [] : quickPages.filter((p) => p.office && !nationalOnly(p.domain) && pageOnTopic(searchText, p));
   // The office's own facts in another language than the reader's: kept in case the guide has nothing for them.
   let officeFallback: InstantQuick | undefined;
   if (officePages.length) {

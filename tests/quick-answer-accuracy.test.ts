@@ -51,3 +51,10 @@ describe("auto-entrepreneur written in Arabic letters", () => {
     expect(leadUrl(ask("كيفاش نتسجّل أوطو أونتروبرونور؟", "dz", p))).toContain("anae.dz");
   });
 });
+
+describe("a resident in Algeria gets the guide, not a national page about something else", () => {
+  it("AADL file follow-up in Arabic shows the AADL guide, not rural-housing decrees", () => {
+    const r = ask("كيف أتابع ملف السكن في وكالة عدل؟", "ar", "oran");
+    expect(r.quick?.slug).toBe("aadl");
+  });
+});
