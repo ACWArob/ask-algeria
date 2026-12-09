@@ -39,6 +39,7 @@ export const CONCEPTS: Record<string, string[]> = {
   driving: ["driving licence", "driving license", "driver's license", "permis de conduire", "رخصة السياقة", "permis", "lpermis"],
   vehicle: ["carte grise", "vehicle registration", "immatriculation du véhicule", "plaque d'immatriculation", "plaques d'immatriculation", "véhicule", "véhicules", "vehicle", "car", "voiture", "طوموبيل", "السيارة", "سيارة", "tomobil"],
   customs: ["customs", "douane", "douanes", "dédouanement", "import", "importation", "الجمارك", "جمارك", "ديوانة", "duties", "droits de douane"],
+  micro_import: ["micro-import", "micro import", "micro-importation", "الاستيراد المصغر", "استيراد مصغر"],
   currency_declaration: ["currency declaration", "declare cash", "declare currency", "déclaration de devises", "déclarer des devises", "التصريح بالعملة", "التصريح بالعملات"],
   housing: ["aadl", "عدل", "logement", "housing", "سكن", "lpp", "lpl", "social housing", "logement social", "location-vente"],
   first_payment: ["first installment", "first instalment", "first payment", "première tranche", "premier versement", "الشطر الأول", "أول دفعة", "الدفعة الأولى"],

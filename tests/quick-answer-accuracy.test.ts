@@ -134,3 +134,16 @@ describe("a question with no known service never quotes an unrelated page", () =
     expect(urls(ask("Faut il une autorisation pour qu'un mineur sorte d'Algérie avec sa mère ?", "fr", "oran")).join()).toContain("wilayaoran.dz");
   });
 });
+
+describe("a traveller's customs question is not answered with the micro-import trading rules", () => {
+  it.each<[Locale, string]>([
+    ["en", "What's the customs allowance for a tourist entering Algeria?"],
+    ["fr", "que va t on nous demander à la douane en arrivant à Alger ?"],
+  ])("%s: %s", (lang, q) => {
+    for (const p of BOTH) expect(urls(ask(q, lang, p)).filter((u) => /anae\.dz/.test(u)), p).toEqual([]);
+  });
+
+  it("someone asking about micro-import still gets those rules", () => {
+    expect(urls(ask("Quelles sont les règles du micro-import ?", "fr", "oran")).join()).toContain("anae.dz");
+  });
+});
