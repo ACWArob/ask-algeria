@@ -16,6 +16,7 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
   const t = dict.translate;
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [preparing, setPreparing] = useState(false);
   const [target, setTarget] = useState<Locale>(locale);
   const [mode, setMode] = useState<"summary" | "full">("summary");
   const [status, setStatus] = useState<Status>("idle");
@@ -33,10 +34,14 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
     const pick = ++pickId.current;
     // A new choice replaces the old one even when it is refused: never send a file the person has moved on from.
     setFile(null);
+    setPreparing(false);
     if (!f0) return;
     // Phone photos are often 4–10 MB: shrink to a sharp 2000 px JPEG so they fit the upload limit.
-    const f = f0.type.startsWith("image/") && f0.size > 1_500_000 ? await shrinkImage(f0) : f0;
+    const shrink = f0.type.startsWith("image/") && f0.size > 1_500_000;
+    if (shrink) setPreparing(true);
+    const f = shrink ? await shrinkImage(f0) : f0;
     if (pick !== pickId.current) return; // a newer file was chosen while this one was shrinking
+    setPreparing(false);
     if (!ACCEPT.includes(f.type)) {
       setError(t.badType);
       if (fileRef.current) fileRef.current.value = "";
@@ -219,8 +224,8 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
         </p>
         {notice && <p role="status" className="rounded-xl bg-brand-soft px-3 py-2 text-sm font-semibold text-brand">{notice}</p>}
         {error && <p role="alert" className="text-sm font-semibold text-alert">{error}</p>}
-        <button type="submit" className="btn-primary w-full sm:w-auto" disabled={busy}>
-          {busy ? t.working : t.submit}
+        <button type="submit" className="btn-primary w-full sm:w-auto" disabled={busy || preparing}>
+          {busy || preparing ? t.working : t.submit}
         </button>
       </form>
 
