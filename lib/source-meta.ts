@@ -31,3 +31,10 @@ export function sourceMeta(id: string): SourceMeta | undefined {
   const archivedUrl = archiveUrls().get(id);
   return { id, title: r.title, url: r.url, domain: r.domain, fetched: r.fetched.slice(0, 10), archived: r.extraction === "archived", ...(archivedUrl ? { archivedUrl } : {}) };
 }
+
+/** Sites that no longer resolve: link the archived copy instead of an address that opens an error page. */
+const GONE_HOSTS = new Set(["casnos.com.dz"]);
+
+export function sourceHref(url: string, archivedUrl?: string): string {
+  return archivedUrl && GONE_HOSTS.has(new URL(url).hostname.replace(/^www\./, "")) ? archivedUrl : url;
+}

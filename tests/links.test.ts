@@ -4,6 +4,7 @@ import { GUIDES } from "@/lib/guides";
 import { MISSIONS } from "@/lib/missions";
 import { detectPost } from "@/lib/posts";
 import { SERVICES } from "@/lib/services";
+import { sourceHref, sourceMeta } from "@/lib/source-meta";
 import { SOURCES } from "@/lib/sources";
 
 vi.mock("server-only", () => ({}));
@@ -50,5 +51,13 @@ describe("links", () => {
       }
     }
     expect(bad).toEqual([]);
+  });
+
+  it("a guide source whose site is gone opens the archived copy", () => {
+    const cited = Object.values(GUIDES).flatMap((g) => [...g.sections.flatMap((x) => x.points), ...g.fees].flatMap((p) => p.cites));
+    const links = cited.map((id) => sourceMeta(id)!).map((m) => sourceHref(m.url, m.archivedUrl));
+    // casnos.com.dz no longer resolves (checked 2026-12-09); its pages are only in the Internet Archive.
+    expect(cited.some((id) => sourceMeta(id)!.domain === "casnos.com.dz")).toBe(true);
+    expect(links.filter((u) => new URL(u).hostname.replace(/^www\./, "") === "casnos.com.dz")).toEqual([]);
   });
 });

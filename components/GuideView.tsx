@@ -11,7 +11,7 @@ import { fmt, getDict, type Locale } from "@/lib/i18n";
 import { EXTRA } from "@/lib/i18n-extra";
 import { getLocale, getUrlLang } from "@/lib/i18n/server";
 import { breadcrumbJsonLd } from "@/lib/seo";
-import { sourceMeta } from "@/lib/source-meta";
+import { sourceHref, sourceMeta } from "@/lib/source-meta";
 
 /** One page layout for every service guide: cited points, optional fee table, numbered official sources. Server component. */
 export async function GuideView({ guide: G }: { guide: Guide }) {
@@ -124,7 +124,7 @@ export async function GuideView({ guide: G }: { guide: Guide }) {
               <li key={rec.id} id={`src-${n}`} className="flex scroll-mt-6 gap-2.5">
                 <span className="cite !m-0 shrink-0" aria-hidden="true">{n}</span>
                 <div className="min-w-0 flex-1">
-                  <a href={rec.url} target="_blank" rel="noopener noreferrer" className="link tap block text-sm font-semibold leading-snug" dir="auto">{rec.title}</a>
+                  <a href={sourceHref(rec.url, archiveUrl)} target="_blank" rel="noopener noreferrer" className="link tap block text-sm font-semibold leading-snug" dir="auto">{rec.title}</a>
                   <span className="block truncate text-xs text-muted rtl:text-right" dir="ltr">{rec.domain}</span>
                   {rec.extraction === "archived" && (
                     <span className="block text-xs text-muted">
