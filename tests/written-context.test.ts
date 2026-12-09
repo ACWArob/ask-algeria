@@ -191,3 +191,18 @@ describe("a short contact question after another question is not a place reply",
     expect((await ask({ question: "Lyon consulate phone number", context: "Comment renouveler mon passeport ?" })).answerLang).toBe("en");
   });
 });
+
+describe("a trip is not a move", () => {
+  it("keeps the saved wilaya when a resident travels to France", async () => {
+    for (const question of ["Do I need to renew my passport before travelling to France?", "Comment renouveler mon passeport avant un voyage en France ?"]) {
+      const m = await ask({ question, where: ORAN });
+      expect(m.chips, question).toBeUndefined();
+      expect(m.place, question).toBe("Oran");
+    }
+  });
+
+  it("keeps the saved city when someone abroad is travelling to Oran", async () => {
+    const m = await ask({ question: "How do I renew my passport? I am travelling to Oran this summer", where: LYON });
+    expect(m.place).toBe("Lyon");
+  });
+});
