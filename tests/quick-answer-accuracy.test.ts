@@ -175,3 +175,13 @@ describe("getting married in Algeria", () => {
     }
   });
 });
+
+describe("nationality certificate from abroad", () => {
+  it.each<[Locale, string, RegExp]>([
+    ["en", "How do I get a nationality certificate?", /diplomatic or consular mission/i],
+    ["ar", "كيف أستخرج شهادة الجنسية؟", /ممثلية دبلوماسية أو قنصلية/],
+  ])("%s: someone in Lyon is told where to ask", (lang, q, where) => {
+    const text = (ask(q, lang, "lyon").quick?.sections ?? []).flatMap((s) => s.points.map((x) => x.text)).join(" ");
+    expect(text).toMatch(where);
+  });
+});

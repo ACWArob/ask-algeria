@@ -45,11 +45,16 @@ export const GUIDE = {
       id: "abroad",
       title: { en: "From abroad (consulate)", fr: "Depuis l'étranger (consulat)", ar: "من الخارج (القنصلية)", dz: "من الغربة (القنصلية)" },
       points: [
-        { cites: [MISS_FR, MISS_AR, WA, BR], text: {
-          en: "The Ministry of Justice says Algerians abroad can collect an electronically signed nationality certificate at the nearest diplomatic or consular mission without travelling to Algeria. The Washington and Brussels notices repeat this but give no website, steps or documents.",
-          fr: "Le ministère de la Justice indique que les Algériens de l'étranger peuvent retirer un certificat de nationalité signé électroniquement auprès de la représentation diplomatique ou consulaire la plus proche, sans se déplacer en Algérie. Les avis de Washington et de Bruxelles le répètent mais ne donnent ni site, ni démarches, ni pièces.",
-          ar: "تذكر وزارة العدل أن الجزائريين بالخارج يمكنهم استلام شهادة الجنسية ممضاة إلكترونيًا لدى أقرب ممثلية دبلوماسية أو قنصلية دون التنقل إلى الجزائر. وتكرر ذلك إعلانات واشنطن وبروكسل دون ذكر موقع أو خطوات أو وثائق.",
-          dz: "وزارة العدل تقول الجزائريين لي في الغربة يقدرو يجبدو شهادة الجنسية ممضية إلكترونيا من أقرب سفارة ولا قنصلية بلا ما يروحو للدزاير. إعلانات واشنطن وبروكسل يعاودو نفس الشي بصح ما يعطيوش الموقع ولا الخطوات ولا الوراق." } },
+        { cites: [MISS_FR, MISS_AR], text: {
+          en: "The Ministry of Justice says Algerians abroad can collect an electronically signed nationality certificate at the nearest diplomatic or consular mission without travelling to Algeria.",
+          fr: "Le ministère de la Justice indique que les Algériens de l'étranger peuvent retirer un certificat de nationalité signé électroniquement auprès de la représentation diplomatique ou consulaire la plus proche, sans se déplacer en Algérie.",
+          ar: "تذكر وزارة العدل أن الجزائريين بالخارج يمكنهم استلام شهادة الجنسية ممضاة إلكترونيًا لدى أقرب ممثلية دبلوماسية أو قنصلية دون التنقل إلى الجزائر.",
+          dz: "وزارة العدل تقول الجزائريين لي في الغربة يقدرو يجبدو شهادة الجنسية ممضية إلكترونيا من أقرب سفارة ولا قنصلية بلا ما يروحو للدزاير." } },
+        { cites: [WA, BR], text: {
+          en: "The Washington and Brussels notices repeat this but give no website, steps or documents.",
+          fr: "Les avis de Washington et de Bruxelles le répètent mais ne donnent ni site, ni démarches, ni pièces.",
+          ar: "وتكرر إعلانات واشنطن وبروكسل ذلك دون ذكر موقع أو خطوات أو وثائق.",
+          dz: "إعلانات واشنطن وبروكسل يعاودو نفس الشي بصح ما يعطيوش الموقع ولا الخطوات ولا الوراق." } },
         { cites: [SF, NY], text: {
           en: "San Francisco and New York issue it to Algerian nationals established in their jurisdiction. The consulate submits the application on the Ministry of Justice platform; after the judicial authorities process it, the certificate is delivered electronically, signed. New York says no appointment is needed, applications can be made in person or by mail (notarised copies and a USPS Priority Mail return envelope), and the fee page shows it as free; San Francisco lists no fee.",
           fr: "San Francisco et New York le délivrent aux ressortissants algériens établis dans leur circonscription. Le consulat dépose la demande sur la plateforme du ministère de la Justice ; après traitement par les autorités judiciaires, le certificat est délivré électroniquement, signé. New York indique qu'aucun rendez-vous n'est nécessaire, que la demande se fait en personne ou par courrier (copies notariées et enveloppe de retour USPS Priority Mail), et que la page des tarifs l'indique gratuit ; San Francisco n'indique aucun tarif.",
