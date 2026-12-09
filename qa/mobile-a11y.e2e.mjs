@@ -90,6 +90,8 @@ for (const [viewport, lang] of [[SMALL, "en"], [SMALL, "ar"], [LANDSCAPE, "fr"]]
   await page.selectOption("#where-country", "France");
   await audit(page, `${tag} place picker`);
   await page.selectOption("#where-city", { index: 1 });
+  // The picker moves focus to "Change" on the next frame; typing before that would send Enter to the button.
+  await page.waitForFunction(() => document.activeElement?.tagName === "BUTTON");
   await page.fill("#question", QUESTION[lang]);
   await page.keyboard.press("Enter");
   const write = page.locator("article button.bg-brand");
