@@ -16,6 +16,26 @@ export function isPausedReply(full: string): boolean {
   }
 }
 
+/** The reply's first line, when it is ours: anything else (a network's sign-in page) must not be shown as an answer. */
+export function replyMeta<T = { type: "meta"; chips?: string[] }>(full: string): T | null {
+  const nl = full.indexOf("\n");
+  if (nl === -1) return null;
+  try {
+    const meta = JSON.parse(full.slice(0, nl)) as { type?: unknown } | null;
+    return meta?.type === "meta" ? (meta as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** An error mark, or nothing to show (empty, cut off, not our reply): say so instead of leaving a blank answer. */
+export function isFailedReply(full: string): boolean {
+  if (full.includes(ERROR_MARK)) return true;
+  const meta = replyMeta(full);
+  if (!meta) return true;
+  return !full.slice(full.indexOf("\n") + 1).replace(PAUSE_MARK, "").trim() && !meta.chips?.length;
+}
+
 /** Rejects if `p` has not settled in `ms`: a blocked BotID script can leave a POST /api/ask waiting forever. */
 export function within<T>(p: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {

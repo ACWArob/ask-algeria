@@ -13,7 +13,7 @@ import Link from "next/link";
 import { formatDate } from "@/lib/dates";
 import { MicIcon, SendIcon } from "./Icon";
 import { listen, speechCtor } from "@/lib/voice";
-import { ERROR_MARK, isPausedReply, PAUSE_MARK, readStream, within } from "./stream";
+import { ERROR_MARK, isFailedReply, isPausedReply, PAUSE_MARK, readStream, replyMeta, within } from "./stream";
 
 // The Markdown renderer is only for written (AI) answers: fetched when one is first asked for.
 const loadMarkdown = () => import("./Markdown");
@@ -193,24 +193,18 @@ export const AskClient = forwardRef<
             res,
             (all) => {
               const nl = all.indexOf("\n");
-              if (nl === -1) return;
-              let meta: AskMeta | null | undefined;
-              if (!gotMeta) {
-                try {
-                  meta = JSON.parse(all.slice(0, nl)) as AskMeta;
-                } catch {
-                  meta = null;
-                }
-                gotMeta = true;
-              }
+              const ours = replyMeta<AskMeta>(all);
+              if (!ours) return;
+              const meta = gotMeta ? undefined : ours;
+              gotMeta = true;
               answered = all.slice(nl + 1).replace(ERROR_MARK, "").replace(PAUSE_MARK, "");
               // A "paused" notice says the free results above still work: keep them on screen under it.
-              patch(id, { ...(meta !== undefined ? { meta } : {}), ...(isPausedReply(all) ? { kind: "search" as const } : {}), status: "streaming", answer: answered });
+              patch(id, { ...(meta ? { meta } : {}), ...(isPausedReply(all) ? { kind: "search" as const } : {}), status: "streaming", answer: answered });
             },
             ac.signal,
           );
           if (ac.signal.aborted) return;
-          failed = full.includes(ERROR_MARK);
+          failed = isFailedReply(full);
         } catch (e) {
           if (ac.signal.aborted || (e as Error).name === "AbortError") return;
           failed = true;

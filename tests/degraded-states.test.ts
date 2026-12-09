@@ -5,7 +5,7 @@ import { resetSpend } from "@/lib/spend";
 import { coolDown, resetSurge } from "@/lib/surge";
 import { noteAiError, resetHealth } from "@/lib/health";
 import { resetAnswerStore } from "@/lib/answer-cache";
-import { isPausedReply, PAUSE_MARK } from "@/components/stream";
+import { isFailedReply, isPausedReply, PAUSE_MARK } from "@/components/stream";
 import type { Locale } from "@/lib/i18n";
 import { fakeUpstash } from "./fake-upstash";
 
@@ -117,5 +117,17 @@ describe("degraded states of the written answer", () => {
     const res = await POST(req());
     expect(res.status).toBe(429);
     expect(Number(res.headers.get("retry-after"))).toBeGreaterThan(0);
+  });
+});
+
+describe("a reply with nothing to show", () => {
+  const meta = '{"type":"meta","answerLang":"en","sources":[]}';
+  it.each([["empty", ""], ["only the first line", `${meta}\n`], ["a network sign-in page", "<!DOCTYPE html>\n<html></html>"], ["an error mark", `${meta}\nPart\n\n\u0000ERROR`]])("%s is a failure", (_, full) => {
+    expect(isFailedReply(full)).toBe(true);
+  });
+  it("an answer, a paused notice and a question with choices are not", () => {
+    expect(isFailedReply(`${meta}\nBring your old passport.`)).toBe(false);
+    expect(isFailedReply(`${meta}\n\u0000PAUSEDWritten answers are paused.`)).toBe(false);
+    expect(isFailedReply('{"type":"meta","chips":["Lyon"]}\n')).toBe(false);
   });
 });
