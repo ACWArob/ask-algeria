@@ -43,6 +43,7 @@ export function ContactForm({ dict, locale }: { dict: Dict; locale: Locale }) {
           rows={5}
           maxLength={2000}
           dir="auto"
+          placeholder=" "
           required
           aria-describedby="contact-note"
           className="field"

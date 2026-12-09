@@ -306,6 +306,7 @@ export function PrepareClient({ dict, locale, procedures, letters, formLabels, i
                     name={f}
                     type={k.type}
                     dir={k.dir}
+                    placeholder={k.dir === "auto" ? " " : undefined}
                     autoComplete={k.autoComplete}
                     inputMode={f === "nin" || f === "consularNo" ? "numeric" : undefined}
                     value={details[f]}

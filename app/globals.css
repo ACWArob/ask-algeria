@@ -108,6 +108,12 @@ html[dir="rtl"] body {
     @apply w-full rounded-2xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-muted focus:border-brand focus:outline-none focus-visible:outline-none focus:ring-4 focus:ring-brand/20;
   }
 
+  /* An empty dir="auto" box counts as left-to-right; until something is typed, Arabic pages keep it right-to-left.
+     Boxes without a visible placeholder take placeholder=" " so this can match them. */
+  [dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown {
+    direction: rtl;
+  }
+
   .link {
     @apply text-brand underline decoration-brand/40 underline-offset-[3px] hover:decoration-brand;
   }
