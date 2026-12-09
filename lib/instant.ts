@@ -1,8 +1,8 @@
 import "server-only";
 import type { Locale } from "@/lib/i18n";
 import { BIRTH_REGISTRATION, glossaryQueries, questionTopics } from "@/lib/detect";
-import { detectMultiPostCountry, detectPost, LOCATION_FIRST, postFromGeo, readGeo, WILAYAS, type PostHint } from "@/lib/posts";
-import { allMissionHosts, isMissionContactQuestion, missionPostFromText, missionHosts, nationalityCountry, locationDependent, matchMissions, MISSIONS, otherMissionHosts } from "@/lib/missions";
+import { detectMultiPostCountry, detectPost, LOCATION_FIRST, postFromGeo, readGeo, residenceText, WILAYAS, type PostHint } from "@/lib/posts";
+import { allMissionHosts, isMissionContactQuestion, missionPostFromText, missionHosts, nationalityCountry, locationDependent, matchMissions, MISSIONS, otherMissionHosts, mentionsMission } from "@/lib/missions";
 import { coversOwnWords, coversTopic, guideAnswer, pageOnTopic, quickAnswer, type QuickPage } from "@/lib/quick-answer";
 import { searchChunks } from "@/lib/search";
 import { expandQuery } from "@/lib/synonyms";
@@ -123,11 +123,13 @@ export function instantSearch(
   const searchText = subject ? `${question} ${subject}` : question;
   const topics = questionTopics(`${context} ${searchText}`);
   // A place named in the question wins over the saved "where do you live?", which wins over the connection.
-  const askedCountry = detectMultiPostCountry(question);
+  // A trip destination or a relative's town isn't where they live (kept when they ask about a consulate there).
+  const here = mentionsMission(question) ? question : residenceText(question);
+  const askedCountry = detectMultiPostCountry(here);
   // Naming their own country ("I'm in France") keeps the saved city; naming another country replaces it.
   const saved = askedCountry && askedCountry !== whereCountry(where) ? null : where;
-  const stated = detectPost(question) ?? missionPostFromText(question) ?? detectPost(context, true) ?? detectPost(previous, true) ?? resolveWhere(saved) ?? detectPost(context) ?? (askedCountry ? null : detectPost(subject));
-  const namedCountry = askedCountry ?? detectMultiPostCountry(context) ?? whereCountry(saved) ?? detectMultiPostCountry(subject);
+  const stated = detectPost(here) ?? missionPostFromText(here) ?? detectPost(context, true) ?? detectPost(previous, true) ?? resolveWhere(saved) ?? detectPost(context) ?? (askedCountry ? null : detectPost(subject));
+  const namedCountry = askedCountry ?? detectMultiPostCountry(residenceText(context)) ?? whereCountry(saved) ?? detectMultiPostCountry(residenceText(subject));
   const geo = stated || namedCountry || !headers || !locationDependent(topics, question) ? null : postFromGeo(readGeo(headers));
   const post: PostHint | null = stated ?? geo;
   const country = post ? null : namedCountry;

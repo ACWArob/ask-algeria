@@ -55,6 +55,7 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 
 ## Lessons
 
+- 2026-12-09 — A destination ("passport to travel to France") replaced the saved place and asked an Oran resident for a French city — read residence from `residenceText(question)`, never the raw question.
 - 2026-12-09 — a refused question was copied into the next search and blocked an in-scope request — omit refused searches from conversation context.
 - 2026-12-09 — demande12s.interieur.gov.dz (abroad-only 12S portal) appeared in sources for DZ/Oran users; LLM recommended it despite WHERE instruction — mark abroad-only portals in sources.json and exclude them from in-Algeria source sets.
 

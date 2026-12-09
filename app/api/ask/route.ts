@@ -16,7 +16,7 @@ import type { AskMeta } from "@/lib/types";
 import { freshness } from "@/lib/freshness";
 import { checkedDate, verificationNotes } from "@/lib/verification";
 import { corpusById } from "@/lib/corpus";
-import { detectPost, detectMultiPostCountry, LOCATION_FIRST, postFromGeo, readGeo, type PostHint } from "@/lib/posts";
+import { detectPost, detectMultiPostCountry, LOCATION_FIRST, postFromGeo, readGeo, residenceText, type PostHint } from "@/lib/posts";
 import { askCity, askCountry, OTHER_PLACE, type Clarify } from "@/lib/clarify";
 import { makeScrubber } from "@/lib/scrub";
 import { parseWhere, resolveWhere, whereCountry } from "@/lib/where";
@@ -183,6 +183,8 @@ export async function POST(req: Request) {
   // isn't in the place tables; it also beats the connection's location.
   // For any topic (a fee question names "the embassy in Washington" too), but only when the mission's city is written
   // in the question: a country alone ("consulate in France") doesn't say which office.
+  // A trip destination or a relative's town isn't where they live (kept when they ask about a consulate there).
+  const here = mentionsMission(question) ? question : residenceText(question);
   const missionGuess = !detectPost(question) && mentionsMission(question) ? matchMissions(question, [], 1)[0] : undefined;
   const namedMission =
     missionGuess && (isMissionContactQuestion(question) || cityNamed(question, missionGuess.city)) ? missionGuess : undefined;
@@ -193,12 +195,12 @@ export async function POST(req: Request) {
   // A country named in the question ("passport for France") still beats the saved place.
   // Naming their own country ("fi fransa") keeps the saved city; naming another country replaces it.
   const savedWhere = parseWhere(body.where);
-  const askedCountryNow = detectMultiPostCountry(question);
+  const askedCountryNow = detectMultiPostCountry(here);
   const where = askedCountryNow && askedCountryNow !== whereCountry(savedWhere) ? null : savedWhere;
-  const statedPost = detectPost(question) ?? missionPost ?? missionPostFromText(question) ?? detectPost(context, true) ?? resolveWhere(where) ?? detectPost(context);
+  const statedPost = detectPost(here) ?? missionPost ?? missionPostFromText(here) ?? detectPost(context, true) ?? resolveWhere(where) ?? detectPost(context);
   // Fall back to the approximate location of the connection (e.g. Netlify geo), but say so in the answer.
   // Never when they named a country ("France"): then we ask which city instead of using where the connection is.
-  const namedCountry = detectMultiPostCountry(`${context} ${question}`) ?? whereCountry(where);
+  const namedCountry = detectMultiPostCountry(`${residenceText(context)} ${here}`) ?? whereCountry(where);
   const topics = questionTopics(`${context} ${question}`);
   // Only for procedures that depend on the office (a stolen SIM or a divorce question isn't "for Boulder, Colorado").
   const geoPost = statedPost || namedCountry || !locationDependent(topics, question) ? null : postFromGeo(readGeo(req.headers));
@@ -210,7 +212,7 @@ export async function POST(req: Request) {
   // Location-dependent procedure but we don't know where they are: ask first (no mixed answer from random consulates).
   // Ask at most once per question type: if an earlier turn was already location-dependent, we already asked;
   // when the person carries on without answering, answer in general terms instead of asking again.
-  const countryNow = detectMultiPostCountry(question);
+  const countryNow = detectMultiPostCountry(here);
   const alreadyAsked = Boolean(context) && questionTopics(context).some((t) => LOCATION_FIRST.includes(t));
   const shouldAsk = countryNow ? !detectMultiPostCountry(context) : !alreadyAsked;
   // "Where is the consulate / what's its phone?" with no place named anywhere: ask instead of guessing an office.

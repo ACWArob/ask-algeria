@@ -280,6 +280,22 @@ const VISIT_BEFORE = /(?<![\p{L}])(?:visit(?:ing)?|visiter|visite (?:à|a|de)|vo
 const RELATIVE_LIVES =
   /(?<![\p{L}])(?:mother|mom|mum|father|dad|parents?|brother|sister|wife|husband|son|daughter|family|grand(?:mother|father|parents)|mère|père|frère|s(?:oe|œ)ur|femme|mari|fils|fille|famille|أمي|امي|أبي|ابي|والدي|والدتي|أخي|اخي|أختي|اختي|زوجتي|زوجي|عائلتي|يما|بابا|خويا|ختي)(?![\p{L}])[^.?!؟]{0,20}?(?<![\p{L}])(?:lives?|living|is|habite|vit|réside|est|يسكن|تسكن|ساكن|ساكنة|راهو|راهي)\s+(?:in|à|a|en|في|ف|ب)?\s*$/iu;
 
+// Wording that names a place as a destination, or as where a relative is, not as where the person lives.
+const TRIP_SRC =
+  "(?<![\\p{L}])(?:travel(?:l?ing)? to|go(?:ing)? to|fly(?:ing)? to|trip to|to visit|before visiting|visa (?:for|to|pour)|aller (?:à|a|en|au|aux)|voyager? (?:à|a|en|au|aux|vers)|partir (?:à|a|en|au|aux|pour)|me rendre (?:à|a|en|au|aux)|visiter|(?<!جواز )(?:للسفر|للذهاب|سأسافر|السفر|سفر|أسافر|اسافر|نسافر|الذهاب|أذهب|اذهب|نروحو?|زيارة|أزور|نزور|تأشيرة|فيزا)(?: (?:إلى|الى|ل))?|(?:nroh|nrouh|nsafer|nsafar)(?: (?:l|el|f))?)";
+const RELATIVE_SRC =
+  "(?<![\\p{L}])(?:mother|mom|mum|father|dad|parents?|brother|sister|wife|husband|son|daughter|family|friend|mère|père|frère|s(?:oe|œ)ur|femme|mari|fils|fille|famille|ami|amie|أمي|امي|أبي|ابي|والدي|والدتي|أخي|اخي|أختي|اختي|زوجتي|زوجي|عائلتي|صديقي|يما|بابا|خويا|ختي)(?![\\p{L}])(?:(?!(?<![\\p{L}])(?:I|we|je|moi|nous|أنا|انا)(?![\\p{L}]))[^.?!؟,]){0,20}?(?<![\\p{L}])(?:lives?|living|is|habite|vit|réside|est|يسكن|تسكن|يعيش|تعيش|ساكن|ساكنة|راهو|راهي)(?: (?:in|à|a|en|au|aux|في|ف|ب))?";
+const ELSEWHERE = new RegExp(`(?:${TRIP_SRC}|${RELATIVE_SRC})\\s+(?:(?:the|la|le|les)\\s+|l')?[\\p{L}'-]+`, "giu");
+const LOST = /(?<![\p{L}])(?:lost|stolen|perdue?|volée?)(?![\p{L}])|ضاع|ضيعت|فقدت|سرق|تسرق/iu;
+
+/**
+ * The question without the places that don't say where the person lives ("to travel to France", "my brother lives
+ * in Lyon"), so those don't replace their saved place. Someone who lost a document keeps every place: they are there.
+ */
+export function residenceText(text: string): string {
+  return LOST.test(text) ? text : text.replace(ELSEWHERE, " ");
+}
+
 export function detectPost(text: string, residenceOnly = false): PostHint | null {
   const t = text.replace(/[’']/g, "'");
   // 1. Named cities/countries (longest names first so "new york city" beats "york").
