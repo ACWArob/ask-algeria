@@ -21,7 +21,7 @@ import { askCity, askCountry, OTHER_PLACE, type Clarify } from "@/lib/clarify";
 import { makeScrubber } from "@/lib/scrub";
 import { parseWhere, resolveWhere, whereCountry } from "@/lib/where";
 import sourcesJson from "@/data/sources.json";
-import { followUps, placeReplySubject } from "@/lib/followups";
+import { followUps, placeReplySubject, previousSearchSubject } from "@/lib/followups";
 import { answerCacheKey, answerStore, corpusVersion, isCacheable, normalizeQuestion } from "@/lib/answer-cache";
 import { answerMember, disputedMembers, faqMember, issueRef } from "@/lib/reports";
 import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
@@ -326,7 +326,10 @@ export async function POST(req: Request) {
   if (expansion.via === "primary") count("expand_primary");
   const answerLang = chooseAnswerLang(selected, placeSubject ? detectLanguage(placeSubject) : expansion.lang, langText, keepLang);
 
-  const base = [...new Set([...expansion.queries, ...glossaryQueries(`${context} ${question}`)])];
+  // What this turn is really about: "Lyon" or "Which documents do I need?" are about the question before them.
+  const subject = placeSubject || previousSearchSubject(question, context);
+  const asked = !subject ? question : placeSubject ? `${subject} ${question}` : `${question} ${subject}`;
+  const base = [...new Set([...(subject ? [asked] : []), ...expansion.queries, ...glossaryQueries(`${context} ${question}`)])];
   const queries = post && !post.inAlgeria ? [...base, ...base.slice(0, 3).map((q) => `${q} ${post.place}`)] : base;
   const abroad = post ? !post.inAlgeria : Boolean(multiPostCountry);
   const excludeDomains = [
@@ -343,10 +346,10 @@ export async function POST(req: Request) {
   // Same off-topic filter as free search: a page that only uses the subject word in passing (the Startup label is a
   // "passeport") is not a source. Kept when it would leave nothing, so a follow-up still gets its pages.
   const corpusMap = corpusById();
-  const onTopic = found.filter((h) => coversTopic(question, h.title, corpusMap.get(h.docId)?.text ?? h.text));
+  const onTopic = found.filter((h) => coversTopic(asked, h.title, corpusMap.get(h.docId)?.text ?? h.text));
   // A first question with no service in it ("best pizza in Lyon"): pages that only match the place are noise, not sources.
   const placeText = [post?.place, namedCountry, where && (where.in === "abroad" ? `${where.country} ${where.city ?? ""}` : where.wilaya)].filter(Boolean).join(" ");
-  const ownWords = context ? onTopic : onTopic.filter((h) => coversOwnWords(question, placeText, h.title, `${h.text} ${corpusMap.get(h.docId)?.text ?? ""}`));
+  const ownWords = context ? onTopic : onTopic.filter((h) => coversOwnWords(asked, placeText, h.title, `${h.text} ${corpusMap.get(h.docId)?.text ?? ""}`));
   const topical = onTopic.length ? ownWords : found;
   // Their own office has pages here: another consulate's pages (same country) would only mix offices up.
   const ownHosts = new Set((post && !post.inAlgeria ? post.domains : []).map((d) => d.replace(/^www\./, "").toLowerCase()));

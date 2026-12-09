@@ -46,11 +46,14 @@ async function ask(body: Record<string, unknown>): Promise<Meta> {
 
 const ORAN = { in: "dz", wilaya: "Oran" };
 const LYON = { in: "abroad", country: "France", city: "Lyon" };
-const PROCEDURES: Record<string, { q: string; about: RegExp }> = {
+const PROCEDURES: Record<string, { q: string; about: RegExp; core?: RegExp }> = {
   passport: { q: "How do I renew my passport?", about: /passeport|passport|جواز/i },
   cni: { q: "How do I get a national ID card?", about: /identit|التعريف/i },
   casier: { q: "How do I get my criminal record certificate?", about: /casier|criminal|السوابق|bulletin|extraire des documents|استخراج|tribunaux|cours/i },
-  nationality: { q: "How do I get a certificate of nationality?", about: /nationalit|الجنسية|extraire des documents|استخراج|postes diplomatiques|الدبلوماسية/i },
+  nationality: { q: "How do I get a certificate of nationality?", 
+    // The ID card and civil-status pages ask for the certificate, so they may come along; a nationality page must.
+    about: /nationalit|الجنسية|extraire des documents|استخراج|postes diplomatiques|الدبلوماسية|identit|civil status/i,
+    core: /nationalit|الجنسية|extraire des documents|postes diplomatiques|الدبلوماسية/i },
   consular: { q: "How do I get a consular card?", about: /immatricul|consular|consulaire|قنصلي|change of residence/i },
   service: { q: "How do I deal with national service deferment?", about: /national service|service national|الخدمة|ottawa/i },
 };
@@ -64,6 +67,29 @@ describe("a resident of one wilaya never gets another wilaya's pages", () => {
       const other = m.sources.filter((s) => s.domain.replace(/^www\./, "") !== own && WILAYA_PORTALS.includes(s.domain.replace(/^www\./, "")));
       expect(other.map((s) => s.url), `${name} ${wilaya}`).toEqual([]);
     }
+  });
+});
+
+describe("tapping a place after 'where do you live?' still searches for the procedure", () => {
+  it.each(Object.entries(PROCEDURES))("%s", async (_name, { q, about, core = about }) => {
+    for (const chip of ["Lyon", "I live in Algeria"]) {
+      const m = await ask({ question: chip, context: q, prevAnswer: "Where do you live?" });
+      expect(m.chips, chip).toBeUndefined();
+      expect(m.sources.length, chip).toBeGreaterThan(0);
+      const off = m.sources.filter((s) => !about.test(s.title));
+      expect(off.map((s) => s.title), chip).toEqual([]);
+      expect(m.sources.some((s) => core.test(s.title)), chip).toBe(true);
+    }
+  });
+});
+
+describe("a follow-up that names no service stays on the procedure", () => {
+  it.each(["nationality", "consular", "casier"])("%s, Lyon", async (name) => {
+    const { q, about, core = about } = PROCEDURES[name];
+    const m = await ask({ question: "Which documents do I need?", context: q, where: LYON });
+    expect(m.sources.length).toBeGreaterThan(0);
+    expect(m.sources.filter((s) => !about.test(s.title)).map((s) => s.title)).toEqual([]);
+    expect(m.sources.some((s) => core.test(s.title))).toBe(true);
   });
 });
 
