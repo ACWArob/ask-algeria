@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type Ref, type SelectHTMLAttributes } from "react";
 import { fmt, LANGUAGE_NAMES } from "@/lib/i18n/core";
 import type { Dict, Locale } from "@/lib/i18n";
 import { redact } from "@/lib/redact";
@@ -995,6 +995,33 @@ function Results({
   );
 }
 
+/**
+ * A list that saves as soon as one is tapped or clicked. Typing a name (or the arrow keys on some systems) changes
+ * a closed list key by key, so a keyboard choice is saved on Enter or Tab: "F" must not save Finland.
+ */
+function PlaceSelect({ onPick, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { onPick: (value: string) => void; ref?: Ref<HTMLSelectElement> }) {
+  const keyAt = useRef(-1000);
+  const pending = useRef(false);
+  return (
+    <select
+      {...props}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" && e.key !== "Tab") keyAt.current = e.timeStamp;
+        else if (pending.current && !e.shiftKey) {
+          if (e.key === "Enter") e.preventDefault();
+          pending.current = false;
+          onPick(e.currentTarget.value);
+        }
+      }}
+      onChange={(e) => {
+        props.onChange?.(e);
+        pending.current = e.timeStamp - keyAt.current < 100;
+        if (!pending.current) onPick(e.target.value);
+      }}
+    />
+  );
+}
+
 /** "Where do you live?" asked first: in Algeria → wilaya, outside → country (and consulate city when there are several). */
 function WherePicker({
   where, onChange, places, dict, below = false,
@@ -1008,6 +1035,8 @@ function WherePicker({
   // Keep keyboard focus on the picker when its content swaps (the focused control unmounts).
   const setStep = (s: "idle" | "pick" | "dz" | "abroad") => {
     setStepState(s);
+    // Start the country list on its placeholder: a country already selected can't be chosen again.
+    setCountry("");
     requestAnimationFrame(() => (s === "idle" ? (changeRef.current ?? firstRef.current) : s === "pick" ? firstRef.current : selectRef.current)?.focus());
   };
   const countryOpt = places.countries.find((c) => c.value === country);
@@ -1050,59 +1079,58 @@ function WherePicker({
       {step === "dz" && (
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
           <label className="sr-only" htmlFor="where-wilaya">{t.whereWilaya}</label>
-          <select
+          <PlaceSelect
             id="where-wilaya"
             ref={selectRef}
             className={select}
             defaultValue=""
-            onChange={(e) => {
-              if (!e.target.value) return;
-              onChange({ in: "dz", wilaya: e.target.value });
+            onPick={(wilaya) => {
+              onChange({ in: "dz", wilaya });
               setStep("idle");
             }}
           >
             <option value="" disabled>{t.whereWilaya}…</option>
             {places.wilayas.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
-          </select>
+          </PlaceSelect>
           <button type="button" className="link min-h-[40px] min-w-[40px] text-sm" onClick={() => setStep("pick")}>{t.whereBack}</button>
         </div>
       )}
       {step === "abroad" && (
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
           <label className="sr-only" htmlFor="where-country">{t.whereCountry}</label>
-          <select
+          <PlaceSelect
             id="where-country"
             ref={selectRef}
             className={select}
             value={country}
-            onChange={(e) => {
-              const c = places.countries.find((x) => x.value === e.target.value);
-              setCountry(e.target.value);
-              if (c && !c.cities.length) {
-                onChange({ in: "abroad", country: c.value });
-                setStep("idle");
-              }
+            onChange={(e) => setCountry(e.target.value)}
+            onPick={(value) => {
+              const c = places.countries.find((x) => x.value === value);
+              // A country with several consulates is saved once the consulate is chosen.
+              if (!c || c.cities.length) return;
+              onChange({ in: "abroad", country: c.value });
+              setStep("idle");
             }}
           >
             <option value="" disabled>{t.whereCountry}…</option>
             {places.countries.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-          </select>
+          </PlaceSelect>
           {countryOpt && countryOpt.cities.length > 0 && (
             <>
               <label className="sr-only" htmlFor="where-city">{t.whereCity}</label>
-              <select
+              <PlaceSelect
+                key={countryOpt.value}
                 id="where-city"
                 className={select}
                 defaultValue=""
-                onChange={(e) => {
-                  if (!e.target.value) return;
-                  onChange({ in: "abroad", country: countryOpt.value, city: e.target.value });
+                onPick={(city) => {
+                  onChange({ in: "abroad", country: countryOpt.value, city });
                   setStep("idle");
                 }}
               >
                 <option value="" disabled>{t.whereCity}…</option>
                 {countryOpt.cities.map((c) => <option key={c} value={c}>{countryOpt.cityLabels[c] ?? c}</option>)}
-              </select>
+              </PlaceSelect>
             </>
           )}
           <button type="button" className="link min-h-[40px] min-w-[40px] text-sm" onClick={() => setStep("pick")}>{t.whereBack}</button>
