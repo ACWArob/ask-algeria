@@ -11,6 +11,7 @@ import { allMissionHosts } from "@/lib/missions";
 import { detectMultiPostCountry, detectPost } from "@/lib/posts";
 import { corpusById } from "@/lib/corpus";
 import { sourceMeta } from "@/lib/source-meta";
+import { recordsByLink } from "@/lib/dead-links";
 import { topicGate } from "@/lib/topic-gate";
 import type { Locale } from "@/lib/i18n";
 
@@ -245,6 +246,17 @@ describe("dead official links are replaced by the saved copy", () => {
       const all = [...urls(r), ...r.pages.map((x) => x.url)];
       expect(all.filter((u) => /^https?:\/\/(?:www\.)?casnos\.com\.dz|^https:\/\/sidjilcom\.cnrc\.dz\/fr\/tarifs/.test(u)), p).toEqual([]);
       expect(all.some((u) => u.startsWith("https://web.archive.org/") && /casnos|sidjilcom/.test(u)), p).toBe(true);
+    }
+  });
+});
+
+describe("written answers still receive a page whose link was replaced", () => {
+  it("every quick-answer source resolves back to its corpus record", () => {
+    const byUrl = recordsByLink();
+    for (const q of ["Comment s'affilier à la CASNOS ?", "Quels sont les tarifs du registre de commerce ?"]) {
+      const sources = ask(q, "fr", "oran").quick?.sources ?? [];
+      expect(sources.length, q).toBeGreaterThan(0);
+      expect(sources.filter((s) => !byUrl.has(s.url.replace(/\/$/, ""))).map((s) => s.url), q).toEqual([]);
     }
   });
 });

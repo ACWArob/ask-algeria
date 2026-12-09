@@ -11,3 +11,9 @@ export function liveUrl(url: string): string {
   const id = [...corpusById().values()].find((r) => r.url === url)?.id;
   return (id && sourceMeta(id)?.archivedUrl) || url;
 }
+
+/** Corpus records by every link we may show for them (no trailing slash): the original and its replacement. */
+export function recordsByLink() {
+  const norm = (u: string) => u.replace(/\/$/, "");
+  return new Map([...corpusById().values()].flatMap((r) => [[norm(r.url), r] as const, [norm(liveUrl(r.url)), r] as const]));
+}

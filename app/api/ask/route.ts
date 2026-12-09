@@ -34,6 +34,7 @@ import { refusalText, topicGate } from "@/lib/topic-gate";
 import { hostOf, isMissionHost, mentionsMission, missionPostFromText, nationalityCountry, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
 import { isOfficialUrl } from "@/lib/official-hosts";
 import { coversOwnWords, coversTopic } from "@/lib/quick-answer";
+import { recordsByLink } from "@/lib/dead-links";
 import { instantSearch } from "@/lib/instant";
 import { checkAnswer, wrongScript } from "@/lib/answer-check";
 import { callPrimary, overflowAt, primaryCoolingDown, primaryFor, PrimaryError } from "@/lib/primary";
@@ -389,7 +390,7 @@ export async function POST(req: Request) {
   const faqHits = faqEnabled() && !context ? matchFaq(queries, { topics, place: post?.place ?? null, exclude: faqExclude }) : [];
   if (faqHits.length) {
     const norm = (u: string) => u.replace(/\/$/, "");
-    const byUrl = new Map([...corpusMap.values()].map((r) => [norm(r.url), r]));
+    const byUrl = recordsByLink();
     const excluded = new Set(excludeDomains.map((d) => d.replace(/^www\./, "").toLowerCase()));
     const cap = promptSources.length + 4;
     for (const e of faqHits) {
@@ -407,7 +408,7 @@ export async function POST(req: Request) {
   // so a written answer can't miss or contradict them. Same office rules; they replace the weakest hits.
   {
     const norm = (u: string) => u.replace(/\/$/, "");
-    const byUrl = new Map([...corpusMap.values()].map((r) => [norm(r.url), r]));
+    const byUrl = recordsByLink();
     const excluded = new Set(excludeDomains.map((d) => d.replace(/^www\./, "").toLowerCase()));
     const pinned = new Map<string, PromptSource>();
     for (const src of instantSearch(asked, answerLang, req.headers, context, savedWhere).quick?.sources ?? []) {
