@@ -31,10 +31,10 @@
       "dz": "أوقات استقبال الناس: من الثنين للجمعة من 09:00 حتى 16:00; إيداع وسحب طلبات الفيزا; الثنين - الثلاثا - الأربعا من 09:00 حتى 14:00",
       "en": "Opening hours for the public: Monday to Friday, 09:00 to 16:00; visa applications (submission and collection): Monday, Tuesday, Wednesday, 09:00 to 14:00"
     },
-    "Embassy: Sunday-Thursday 09:00-17:00. Consular service: Saturday-Wednesday 09:00-17:00. Visas: lodging Saturday-Wednesday 09:00-12:00; collection 13:00-16:00.": {
-      "fr": "Ambassade : dimanche-jeudi 09:00-17:00. Service consulaire : samedi-mercredi 09:00-17:00. Visas : dépôt samedi-mercredi 09:00-12:00; retrait 13:00-16:00.",
-      "ar": "السفارة: الأحد-الخميس 09:00-17:00. الخدمة القنصلية: السبت-الأربعاء 09:00-17:00. التأشيرات: الإيداع السبت-الأربعاء 09:00-12:00; السحب 13:00-16:00.",
-      "dz": "السفارة: من الحد للخميس 09:00-17:00. الخدمة القنصلية: من السبت للأربعا 09:00-17:00. الفيزا: الإيداع من السبت للأربعا 09:00-12:00; السحب 13:00-16:00."
+    "Embassy: Sunday-Thursday 09:00-17:00. Consular service: Saturday-Wednesday 09:00-16:00. Visas: lodging Saturday-Wednesday 09:00-13:00; collection 15:00-17:00.": {
+      "fr": "Ambassade : dimanche-jeudi 09:00-17:00. Service consulaire : samedi-mercredi 09:00-16:00. Visas : dépôt samedi-mercredi 09:00-13:00; retrait 15:00-17:00.",
+      "ar": "السفارة: الأحد-الخميس 09:00-17:00. الخدمة القنصلية: السبت-الأربعاء 09:00-16:00. التأشيرات: الإيداع السبت-الأربعاء 09:00-13:00; السحب 15:00-17:00.",
+      "dz": "السفارة: من الحد للخميس 09:00-17:00. الخدمة القنصلية: من السبت للأربعا 09:00-16:00. الفيزا: الإيداع من السبت للأربعا 09:00-13:00; السحب 15:00-17:00."
     },
     "Du lundi au Vendredi: 8h30 -15h": {
       "fr": "Du lundi au Vendredi: 8h30 -15h",
@@ -103,11 +103,11 @@
       "ar": "من الاثنين إلى الجمعة من 08:00 إلى 13:00; من 14:00 إلى 16:00 باستثناء الأعياد الوطنية والدينية",
       "dz": "من الثنين للجمعة من 08:00 حتى 13:00; من 14:00 حتى 16:00، ما عدا الأعياد الوطنية والدينية"
     },
-    "Mardi au samedi 08:00 - 15:30; dimanche - lundi fermé": {
-      "fr": "Mardi au samedi 08:00 - 15:30; dimanche - lundi fermé",
-      "ar": "من الثلاثاء إلى السبت 08:00 - 15:30; الأحد - الاثنين مغلق",
-      "dz": "من الثلاثا للسبت 08:00 - 15:30; الحد - الثنين مسكّر",
-      "en": "Tuesday to Saturday 08:00 to 15:30; closed Sunday and Monday"
+    "Mardi au vendredi 08:30 - 15:30; samedi 08:00 - 15:30; dimanche - lundi fermé": {
+      "fr": "Mardi au vendredi 08:30 - 15:30; samedi 08:00 - 15:30; dimanche - lundi fermé",
+      "ar": "من الثلاثاء إلى الجمعة 08:30 - 15:30; السبت 08:00 - 15:30; الأحد - الاثنين مغلق",
+      "dz": "من الثلاثا للجمعة 08:30 - 15:30; السبت 08:00 - 15:30; الحد - الثنين مسكّر",
+      "en": "Tuesday to Friday 08:30 to 15:30; Saturday 08:00 to 15:30; closed Sunday and Monday"
     },
     "From Monday to Friday From 9 am to 4 pm except national and religious holidays": {
       "fr": "Du lundi au vendredi de 9 h à 16 h, sauf jours fériés nationaux et religieux",
@@ -235,10 +235,10 @@
       "ar": "من الاثنين إلى الجمعة من 09:00 إلى 17:00",
       "dz": "من الثنين للجمعة من 09:00 حتى 17:00"
     },
-    "Monday to Thursday : 09:30 - 15:30; Friday : 09:30 - 14:30": {
-      "fr": "Du lundi au jeudi : 09:30 - 15:30; vendredi : 09:30 - 14:30",
-      "ar": "من الاثنين إلى الخميس: 09:30 - 15:30; الجمعة: 09:30 - 14:30",
-      "dz": "من الثنين للخميس: 09:30 - 15:30; الجمعة: 09:30 - 14:30"
+    "Monday to Friday : 09:30 - 15:30": {
+      "fr": "Du lundi au vendredi : 09:30 - 15:30",
+      "ar": "من الاثنين إلى الجمعة: 09:30 - 15:30",
+      "dz": "من الثنين للجمعة: 09:30 - 15:30"
     },
     "Embassy: Monday to Friday 09.30 - 16.30 Consular services: Monday to Friday 10.00 - 13.00. except national and religious holidays": {
       "fr": "Ambassade : du lundi au vendredi 09:30 - 16:30. Services consulaires : du lundi au vendredi 10:00 - 13:00, sauf jours fériés nationaux et religieux",
@@ -423,10 +423,10 @@
       "ar": "مواعيد العمل: من الاثنين إلى الجمعة، من 09:30 صباحًا إلى 4:00 مساءً; مواعيد الخدمات القنصلية: من الاثنين إلى الجمعة، من 10:00 صباحًا إلى 1:00 مساءً باستثناء الأعياد الوطنية والدينية",
       "dz": "أوقات الفتح: من الثنين للجمعة، من 09:30 الصباح حتى 4:00 العشية; أوقات الخدمات القنصلية: من الثنين للجمعة، من 10:00 الصباح حتى 1:00 العشية، ما عدا الأعياد الوطنية والدينية"
     },
-    "Tuesday-Saturday 9:00-15:30; visa section 9:00-13:00; biometric documents 9:00-15:30 (algerian-consulate.org.uk). mfa.gov.dz page (2026-10-27): Tuesday-Saturday 09:00-15:00, visas Tuesday-Friday 09:30-13:00. Closed Sundays, Mondays and Algerian holidays.": {
-      "fr": "Mardi-samedi 9:00-15:30; section des visas 9:00-13:00; documents biométriques 9:00-15:30 (algerian-consulate.org.uk). Page mfa.gov.dz (2026-10-27) : mardi-samedi 09:00-15:00, visas mardi-vendredi 09:30-13:00. Fermé le dimanche, le lundi et les jours fériés algériens.",
-      "ar": "الثلاثاء-السبت 9:00-15:30; قسم التأشيرات 9:00-13:00; الوثائق البيومترية 9:00-15:30 (algerian-consulate.org.uk). صفحة mfa.gov.dz (2026-10-27): الثلاثاء-السبت 09:00-15:00، التأشيرات الثلاثاء-الجمعة 09:30-13:00. مغلق أيام الأحد والاثنين والعطل الجزائرية.",
-      "dz": "من الثلاثا للسبت 9:00-15:30; قسم الفيزا 9:00-13:00; الوثائق البيومترية 9:00-15:30 (algerian-consulate.org.uk). صفحة mfa.gov.dz (2026-10-27): من الثلاثا للسبت 09:00-15:00، الفيزا من الثلاثا للجمعة 09:30-13:00. مسكّر نهار الحد والثنين والعطل الجزائرية."
+    "Passports, civil status and other services: Tuesday-Saturday 09:00-15:00. Visas: Tuesday-Friday 09:00-13:00. Closed Sundays, Mondays and Algerian public holidays.": {
+      "fr": "Passeports, état civil et autres services : mardi-samedi 09:00-15:00. Visas : mardi-vendredi 09:00-13:00. Fermé le dimanche, le lundi et les jours fériés algériens.",
+      "ar": "جوازات السفر والحالة المدنية والخدمات الأخرى: الثلاثاء-السبت 09:00-15:00. التأشيرات: الثلاثاء-الجمعة 09:00-13:00. مغلق أيام الأحد والاثنين والعطل الرسمية الجزائرية.",
+      "dz": "الباسبور، الحالة المدنية وخدمات أخرى: من الثلاثا للسبت 09:00-15:00. الفيزا: من الثلاثا للجمعة 09:00-13:00. مسكّر نهار الحد والثنين والعطل الجزائرية."
     },
     "Monday to Friday 09:00 to 17:00 except for National, Religious, and United Nation Holidays": {
       "fr": "Du lundi au vendredi de 09:00 à 17:00, sauf jours fériés nationaux, religieux et des Nations unies",
