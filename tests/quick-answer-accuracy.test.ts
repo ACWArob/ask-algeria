@@ -1,11 +1,16 @@
 // Regression table for the free quick answers: real homepage / warm-up questions, asked from Oran and from Lyon,
 // checked against the guide page or the official page that actually answers them.
 import { describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
 
 vi.mock("server-only", () => ({}));
 
 import { instantSearch, type InstantResult } from "@/lib/instant";
-import { parseWhere } from "@/lib/where";
+import { parseWhere, resolveWhere } from "@/lib/where";
+import { allMissionHosts } from "@/lib/missions";
+import { detectMultiPostCountry, detectPost } from "@/lib/posts";
+import { corpusById } from "@/lib/corpus";
+import { topicGate } from "@/lib/topic-gate";
 import type { Locale } from "@/lib/i18n";
 
 const PLACES = {
@@ -184,4 +189,37 @@ describe("nationality certificate from abroad", () => {
     const text = (ask(q, lang, "lyon").quick?.sections ?? []).flatMap((s) => s.points.map((x) => x.text)).join(" ");
     expect(text).toMatch(where);
   });
+});
+
+describe("every homepage and warm-up question, from Oran and from Lyon", () => {
+  it("never quotes another residence's offices, and every cited page is one we hold", () => {
+    const read = <T>(file: string) => JSON.parse(readFileSync(file, "utf8")) as T;
+    const questions = read<{ q: string; lang: Locale }[]>("qa/warmup-questions.json");
+    for (const lang of ["en", "fr", "ar", "dz"] as const) {
+      const { ask: a } = read<{ ask: { exampleList: string[]; exampleMixed: string[] } }>(`lib/i18n/${lang}.json`);
+      questions.push(...[...a.exampleList, ...a.exampleMixed].map((q) => ({ q, lang })));
+    }
+    const unique = [...new Map(questions.map((x) => [`${x.lang} ${x.q}`, x])).values()];
+    const host = (d: string) => d.replace(/^www\./, "").toLowerCase();
+    const wilayas = new Set(read<{ domain: string; category?: string }[]>("data/sources.json").filter((s) => s.category === "wilayas").map((s) => host(s.domain)));
+    const missions = new Set([...allMissionHosts()].map(host));
+    const lyonOwn = new Set(resolveWhere(PLACES.lyon)!.domains.map(host));
+    const held = new Set([...corpusById().values()].map((r) => r.url));
+    const bad: string[] = [];
+    for (const { q, lang } of unique) {
+      if (!topicGate(q, "").ok) continue;
+      for (const p of BOTH) {
+        // A question that names its own place ("au Portugal", "à Grenoble") is answered for that place.
+        if (detectPost(q) || detectMultiPostCountry(q)) continue;
+        for (const s of ask(q, lang, p).quick?.sources ?? []) {
+          const d = host(s.domain);
+          const wrong = p === "oran" ? missions.has(d) : wilayas.has(d) || (missions.has(d) && !lyonOwn.has(d));
+          // The guide's point may cite several consulates for a rule that is theirs and ours alike.
+          if (wrong && ask(q, lang, p).quick?.from === "pages") bad.push(`${p} ${q} → ${d}`);
+          if (!held.has(s.url)) bad.push(`${p} ${q} → not in corpus: ${s.url}`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  }, 240_000);
 });
