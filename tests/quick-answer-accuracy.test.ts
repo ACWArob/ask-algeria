@@ -223,3 +223,12 @@ describe("every homepage and warm-up question, from Oran and from Lyon", () => {
     expect(bad).toEqual([]);
   }, 240_000);
 });
+
+describe("a CASNOS question is answered with the CASNOS steps", () => {
+  it.each<[Locale, string]>([
+    ["fr", "Comment s'affilier à la CASNOS ?"],
+    ["en", "How do I register with CASNOS as self-employed?"],
+  ])("%s: %s", (lang, q) => {
+    for (const p of BOTH) expect(ask(q, lang, p).quick?.sections[0].title, p).toMatch(/CASNOS/);
+  });
+});

@@ -130,6 +130,7 @@ export const GUIDE = {
     },
     {
       id: "casnos",
+      leadsIf: /casnos|كازنوس|non[- ]?salari|self[- ]?employed|غير الأجراء/i,
       title: { en: "Self-employed (CASNOS)", fr: "Non-salariés (CASNOS)", ar: "غير الأجراء (كاسنوس)", dz: "غير الأجراء (كاسنوس)" },
       points: [
         { cites: [CA], text: {
