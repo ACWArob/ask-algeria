@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/dates";
 import { fmt } from "@/lib/i18n/core";
 import type { Dict, Locale } from "@/lib/i18n";
 import { ExternalIcon } from "./Icon";
+import { searchMatches } from "@/lib/fold";
 import { findOffice, type OfficeIndex } from "@/lib/office-finder";
 
 export interface MissionView {
@@ -35,18 +36,6 @@ export interface CountryGroup {
   missions: MissionView[];
 }
 
-function fold(s: string) {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[ً-ٰٟـ]/g, "")
-    .replace(/[إأآٱ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .replace(/^ال(?=\S{3,})/, "");
-}
-
 const TYPE_STYLE: Record<string, string> = {
   Embassy: "bg-brand text-brand-ink",
   "Consulate General": "bg-brand-soft text-brand",
@@ -73,11 +62,10 @@ export function EmbassiesClient({
   const [highlight, setHighlight] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
-    const n = fold(q.trim());
     return groups
       .map((g) => ({
         ...g,
-        missions: g.missions.filter((m) => (type === "all" || m.type === type) && (!n || m.haystack.includes(n) || fold(g.country).includes(n))),
+        missions: g.missions.filter((m) => (type === "all" || m.type === type) && searchMatches(`${m.haystack} ${g.country}`, q)),
       }))
       .filter((g) => g.missions.length > 0);
   }, [q, type, groups]);

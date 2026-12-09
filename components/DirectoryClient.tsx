@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { fmt } from "@/lib/i18n/core";
 import type { Dict, Locale } from "@/lib/i18n";
 import { formatDate } from "@/lib/dates";
+import { searchMatches } from "@/lib/fold";
 
 export interface DirEntry {
   name: string;
@@ -24,18 +25,12 @@ export interface DirGroup {
   entries: DirEntry[];
 }
 
-function norm(s: string) {
-  return s.toLowerCase().normalize("NFD").replace(/[̀-ًͯ-ٟ]/g, "");
-}
-
 export function DirectoryClient({ dict, groups, locale }: { dict: Dict; groups: DirGroup[]; locale: Locale }) {
   const t = dict.directory;
   const [q, setQ] = useState("");
   const filtered = useMemo(() => {
-    const n = norm(q.trim());
-    if (!n) return groups;
     return groups
-      .map((g) => ({ ...g, entries: g.entries.filter((e) => norm(`${e.name} ${e.altName} ${e.domain} ${g.label}`).includes(n)) }))
+      .map((g) => ({ ...g, entries: g.entries.filter((e) => searchMatches(`${e.name} ${e.altName} ${e.domain} ${g.label}`, q)) }))
       .filter((g) => g.entries.length > 0);
   }, [q, groups]);
   const total = filtered.reduce((a, g) => a + g.entries.length, 0);
