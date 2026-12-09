@@ -55,6 +55,8 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 
 ## Lessons
 
+- 2026-12-09 — source cards ran off 360px phones: a `grid` with only `sm:grid-cols-2` has an auto-width column on phones, which `truncate` text stretches — give grids `grid-cols-1`, and run `node qa/mobile-a11y.e2e.mjs` after layout changes.
+
 - 2026-12-09 — after a "Lyon" chip a nationality question was written from Lyon's passport pages, and a passport-fee answer had no fee page — a chip or short follow-up searches and filters on the question before it, and the written answer always gets the free quick answer's pages (tests/written-context.test.ts).
 
 - 2026-12-09 — translations lost "[illegible]", "[removed]" and bracketed names because they went through the answer renderer's citation clean-up, and MOCK output has no such text — render visitor documents with `<Markdown document>`, and test /translate with realistic replies (qa/understand-doc.browser.mjs).
