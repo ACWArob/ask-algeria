@@ -22,7 +22,10 @@ export async function proxy(req: NextRequest) {
     return pass(req);
   }
 
-  if (!PUBLIC_PATHS.has(pathname)) {
+  // The Notion sync and the report scripts have a token, not the site cookie. The endpoint checks the token itself.
+  const ownAuth = pathname === "/api/admin/reports" && (req.headers.get("authorization") ?? "").startsWith("Bearer ");
+
+  if (!PUBLIC_PATHS.has(pathname) && !ownAuth) {
     const ok = await verifyToken(
       { AUTH_SECRET: process.env.AUTH_SECRET, SITE_PASSWORD: process.env.SITE_PASSWORD },
       req.cookies.get(COOKIE.session)?.value,

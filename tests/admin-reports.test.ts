@@ -140,3 +140,24 @@ describe("the export token for the kotrai server (REPORTS_TOKEN)", () => {
     expect((await call("GET", { auth: "reports", ip: "9.5.1.3" })).status).toBe(401); // locked out for this address, even with the right token
   });
 });
+
+describe("the password-protected site and the reports token", () => {
+  const through = async (path: string, headers: Record<string, string> = {}) => {
+    const { NextRequest } = await import("next/server");
+    const { proxy } = await import("@/proxy");
+    return proxy(new NextRequest(`https://www.algeriagov.online${path}`, { headers }));
+  };
+
+  it("lets a bearer request reach the reports endpoint, which checks the token itself", async () => {
+    vi.stubEnv("SITE_PASSWORD", "site-pass");
+    expect((await through("/api/admin/reports?status=all", { authorization: `Bearer ${RTOKEN}` })).status).toBe(200);
+  });
+
+  it("keeps everything else behind the password, bearer header or not", async () => {
+    vi.stubEnv("SITE_PASSWORD", "site-pass");
+    expect((await through("/api/admin/reports")).status).toBe(401);
+    expect((await through("/api/ask", { authorization: `Bearer ${RTOKEN}` })).status).toBe(401);
+    expect((await through("/api/admin/reports/x", { authorization: `Bearer ${RTOKEN}` })).status).toBe(401);
+    expect((await through("/admin", { authorization: `Bearer ${RTOKEN}` })).status).toBe(307);
+  });
+});
