@@ -271,7 +271,8 @@ html[dir="rtl"] body {
   html:has([data-composer]):not(:has([data-composer]:focus-within)) { scroll-padding-bottom: 16rem; }
 }
 
-@media (pointer: coarse) {
+/* Screen only, so a page printed from a phone keeps its layout. */
+@media screen and (pointer: coarse) {
   /* iOS Safari zooms the whole page when a focused field's text is under 16px. */
   input, select, textarea { font-size: max(1rem, 1em) !important; }
   /* Small text links and buttons get a finger-sized target (desktop spacing is unchanged). */
