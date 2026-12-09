@@ -22,6 +22,8 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState("");
   const [truncated, setTruncated] = useState(false);
+  /** The language the shown result was asked in; the "Translate into" box may have changed since. */
+  const [outLang, setOutLang] = useState<Locale>(locale);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -77,6 +79,7 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
     setStatus("working");
     setResult("");
     setTruncated(false);
+    setOutLang(target);
     try {
       const res = await fetch("/api/translate", { method: "POST", body: fd, signal: ac.signal });
       if (res.status === 401) {
@@ -116,7 +119,7 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
   }
 
   const busy = status === "working";
-  const outDir = target === "ar" || target === "dz" ? "rtl" : "ltr";
+  const outDir = outLang === "ar" || outLang === "dz" ? "rtl" : "ltr";
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -236,7 +239,7 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
           {status === "idle" && <p className="text-muted">{t.sub}</p>}
           {busy && !result && <p className="animate-pulse text-muted">{t.working}</p>}
           {result && (
-            <div dir={outDir} lang={target === "dz" ? "arq" : target} className={busy ? "caret" : ""}>
+            <div dir={outDir} lang={outLang === "dz" ? "arq" : outLang} className={busy ? "caret" : ""}>
               <Markdown text={result} document />
             </div>
           )}
