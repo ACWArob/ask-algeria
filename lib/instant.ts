@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/i18n";
 import { BIRTH_REGISTRATION, glossaryQueries, questionTopics } from "@/lib/detect";
 import { detectMultiPostCountry, detectPost, LOCATION_FIRST, postFromGeo, readGeo, residenceText, WILAYAS, type PostHint } from "@/lib/posts";
 import { allMissionHosts, isMissionContactQuestion, missionPostFromText, missionHosts, nationalityCountry, locationDependent, matchMissions, MISSIONS, otherMissionHosts, mentionsMission, missionName } from "@/lib/missions";
-import { coversOwnWords, coversTopic, guideAnswer, pageOnTopic, quickAnswer, type QuickPage } from "@/lib/quick-answer";
+import { coversOwnWords, coversTopic, guideAnswer, pageOnTopic, quickAnswer, titleNamesQuestion, type QuickPage } from "@/lib/quick-answer";
 import { searchChunks } from "@/lib/search";
 import { expandQuery } from "@/lib/synonyms";
 import { corpusById } from "@/lib/corpus";
@@ -201,7 +201,7 @@ export function instantSearch(
   // With any guide, a national page is not "their office" for a resident in Algeria (a rural-housing decree for an
   // AADL file): only their own wilaya's portal goes before the guide.
   const nationalOnly = (domain: string) => Boolean(post?.inAlgeria && gslug0) && !(domain === ownDomains[0] && WILAYA_PORTALS.includes(domain));
-  const officePages = guideForAlgeria ? [] : quickPages.filter((p) => p.office && !nationalOnly(p.domain) && pageOnTopic(searchText, p));
+  const officePages = guideForAlgeria ? [] : quickPages.filter((p) => p.office && !nationalOnly(p.domain) && pageOnTopic(searchText, p) && titleNamesQuestion(searchText, p.title));
   // The office's own facts in another language than the reader's: kept in case the guide has nothing for them.
   let officeFallback: InstantQuick | undefined;
   if (officePages.length) {
@@ -261,7 +261,7 @@ export function instantSearch(
     // A justice page can mention consular cards as ID. It is not a registration procedure.
     const subjectPages = registration
       ? fallbackPages.filter((p) => questionTopics(p.title).includes("consular_registration"))
-      : fallbackPages;
+      : fallbackPages.filter((p) => titleNamesQuestion(searchText, p.title));
     const qa = quickAnswer(searchText, subjectPages);
     if (qa) quick = { from: "pages", sections: [{ points: qa.facts.map((f) => ({ text: f.text, sources: [f.source] })) }], sources: qa.sources };
   }

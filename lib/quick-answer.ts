@@ -99,6 +99,24 @@ export function coversOwnWords(question: string, placeText: string, title: strin
   return own.some((g) => coversGroup(toks, set, g));
 }
 
+/** Qualifiers that say who or what happened: a page titled with one is about the person's case ("sortie des mineurs"). */
+const SITUATION = new Set(["minors", "lost"]);
+/** Words in too many titles to say what a page is about. */
+const WEAK = new Set(searchTokens("online ligne check status new work get take become formalités démarches demande service services carte card document certificat certificate permit authorization autorisation agency agence شهادة طلب خدمة بطاقة وثيقة رخصة ترخيص وكالة الوكالة"));
+
+/**
+ * With no known service in the question, a page's lines are quoted only when its title says one of the question's
+ * own words; sharing a word somewhere in the text gave CNAS family allowances for "does paypal work".
+ */
+export function titleNamesQuestion(question: string, title: string): boolean {
+  const exp = expandQuery(question);
+  if (exp.concepts.some((c) => !GENERIC.has(c))) return true;
+  const own = exp.groups.filter((g, i) => (i < exp.conceptCount ? SITUATION.has(exp.concepts[i]) : !g.every((seq) => seq.every((t) => WEAK.has(t)))));
+  const toks = searchTokens(title);
+  const set = new Set(toks);
+  return own.some((g) => coversGroup(toks, set, g));
+}
+
 export function quickAnswer(question: string, pages: QuickPage[], maxFacts = 5): QuickAnswer | null {
   const exp = expandQuery(question);
   const groups = exp.groups;

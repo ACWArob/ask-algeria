@@ -111,3 +111,26 @@ describe("a resident in Algeria is not sent to the abroad-only civil-status step
     expect(abroadTitle(ask("How do I register my marriage at the Algerian consulate?", "en", "oran"))).toBe(true);
   });
 });
+
+describe("a question with no known service never quotes an unrelated page", () => {
+  // Warm-up questions that were answered with another subject's page.
+  it.each<[Locale, string, RegExp]>([
+    ["en", "does paypal work in Algeria?", /cnas\.dz/],
+    ["en", "How do I check the status of my court case online?", /creg\.gov\.dz|poste\.dz/],
+    ["en", "how do i become a resident/permanent resident of algeria", /dual-mesrs|energy\.gov|cglyon/],
+    ["en", "How much does a fredha cost?", /creg\.gov\.dz|sntf\.dz/],
+    ["en", "How do I check if a company name is already taken?", /startup\.dz|asf\.dz/],
+    ["en", "Can I check online if my new biometric license is ready?", /anae\.dz/],
+    ["fr", "Quelles sont les formalités pour se marier en Algérie ?", /permis|mfdgi|passeport/],
+    ["ar", "كيف أقدم شكوى لدى سلطة الضبط ضد متعامل هاتف خصم مني اشتراكات لم أطلبها ورفضت الوكالة إرجاعها؟", /cosob\.dz/],
+    ["fr", "Faut il une autorisation pour qu'un mineur sorte d'Algérie avec sa mère ?", /cnrc/],
+    ["ar", "ما هي الوثائق المطلوبة لاستخراج رخصة دفن مغترب في الجزائر؟", /%D8%B1%D8%AE%D8%B5|permis-de-conduire/i],
+    ["ar", "كيف أقدم شكوى لدى سلطة الضبط ضد متعامل هاتف خصم مني اشتراكات لم أطلبها ورفضت الوكالة إرجاعها؟", /anpp\.dz/],
+  ])("%s: %s", (lang, q, unrelated) => {
+    for (const p of BOTH) expect(urls(ask(q, lang, p)).filter((u) => unrelated.test(u)), p).toEqual([]);
+  });
+
+  it("a page titled for the question is still quoted", () => {
+    expect(urls(ask("Faut il une autorisation pour qu'un mineur sorte d'Algérie avec sa mère ?", "fr", "oran")).join()).toContain("wilayaoran.dz");
+  });
+});
