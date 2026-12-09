@@ -24,7 +24,7 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --paper: 14 22 18;        /* #0E1612 */
     --surface: 23 34 28;      /* #17221C */
@@ -187,7 +187,7 @@ html[dir="rtl"] body {
   --scene-skyline: 0.13;
   --scene-sand: 0.20;
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root { --sand: 120 104 70; --scene-tile: 0.05; --scene-skyline: 0.17; --scene-sand: 0.09; }
 }
 
