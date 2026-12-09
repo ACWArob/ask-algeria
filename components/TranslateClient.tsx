@@ -210,7 +210,7 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
           {busy && !result && <p className="animate-pulse text-muted">{t.working}</p>}
           {result && (
             <div dir={outDir} lang={target === "dz" ? "arq" : target} className={busy ? "caret" : ""}>
-              <Markdown text={result} />
+              <Markdown text={result} document />
             </div>
           )}
           {status === "done" && <p className="mt-6 border-s-4 border-brand ps-3 text-sm font-semibold">{t.disclaimer}</p>}

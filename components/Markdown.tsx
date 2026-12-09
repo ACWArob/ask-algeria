@@ -37,7 +37,8 @@ const host = (u: string) => {
 };
 const sameHost = (a: string, b: string) => Boolean(host(a)) && host(a) === host(b);
 
-export function Markdown({ text, cites = [] }: { text: string; cites?: CiteTarget[] }) {
+/** `document`: a translation of the visitor's own paper, shown as is (no citations, no tag clean-up). */
+export function Markdown({ text, cites = [], document = false }: { text: string; cites?: CiteTarget[]; document?: boolean }) {
   const byN = new Map(cites.map((c) => [c.n, c]));
   return (
     <div className="answer">
@@ -72,7 +73,7 @@ export function Markdown({ text, cites = [] }: { text: string; cites?: CiteTarge
           img: () => null,
         }}
       >
-        {linkCitations(text)}
+        {document ? text : linkCitations(text)}
       </ReactMarkdown>
     </div>
   );
