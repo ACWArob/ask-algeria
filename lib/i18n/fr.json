@@ -187,10 +187,10 @@
     "searchPlaceholder": "Nom ou domaine, par ex. CNAS",
     "pages": "{n} pages indexées",
     "empty": "Aucun site ne correspond à « {q} ».",
-    "count": "{n} sites",
+    "count": "Sites : {n}",
     "unverified": "Non vérifié",
     "unverifiedHint": "Nous n'avons pas pu ouvrir ce site automatiquement depuis l'étranger, nous ne l'avons donc pas vérifié nous-mêmes. Il figure ici parce que des sources officielles y renvoient.",
-    "domainPages": "{n} pages dans notre index",
+    "domainPages": "Pages dans notre index : {n}",
     "lastChecked": "Dernière vérification le {date}"
   },
   "categories": {

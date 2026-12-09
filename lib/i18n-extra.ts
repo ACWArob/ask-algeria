@@ -12,7 +12,7 @@ const en = {
     lead: "Common Algerian administrative documents and terms, with their names in French, Arabic and English and the name people use every day.",
     search: "Filter the glossary",
     placeholder: "e.g. 12S, casier, دفتر, Chifa",
-    count: "{n} terms",
+    count: "Terms: {n}",
     none: "No term matches. Try another spelling or language.",
     fr: "French",
     ar: "Arabic",
@@ -37,7 +37,7 @@ const en = {
   },
   freshness: {
     checked: "Sources last checked: {range}",
-    archived: "{n} of {total} sources are archived copies of the official page (Internet Archive).",
+    archived: "Sources that are archived copies of the official page (Internet Archive): {n} of {total}.",
     archivedTag: "archived copy",
   },
   prepareExtras: {
@@ -63,7 +63,7 @@ const fr: Extra = {
     lead: "Les documents et termes administratifs algériens courants, avec leur nom en français, en arabe et en anglais, et le nom qu'on utilise au quotidien.",
     search: "Filtrer le glossaire",
     placeholder: "ex. 12S, casier, دفتر, Chifa",
-    count: "{n} termes",
+    count: "Termes : {n}",
     none: "Aucun terme ne correspond. Essayez une autre orthographe ou une autre langue.",
     fr: "Français",
     ar: "Arabe",
@@ -88,7 +88,7 @@ const fr: Extra = {
   },
   freshness: {
     checked: "Sources vérifiées pour la dernière fois : {range}",
-    archived: "{n} sources sur {total} sont des copies archivées de la page officielle (Internet Archive).",
+    archived: "Sources en copie archivée de la page officielle (Internet Archive) : {n} sur {total}.",
     archivedTag: "copie archivée",
   },
   prepareExtras: {
@@ -137,7 +137,7 @@ const ar: Extra = {
   },
   freshness: {
     checked: "آخر تحقق من المصادر: {range}",
-    archived: "{n} من أصل {total} مصادر نسخ مؤرشفة من الصفحة الرسمية (أرشيف الإنترنت).",
+    archived: "المصادر المأخوذة من نسخ مؤرشفة للصفحة الرسمية (أرشيف الإنترنت): {n} من {total}.",
     archivedTag: "نسخة مؤرشفة",
   },
   prepareExtras: {
@@ -186,7 +186,7 @@ const dz: Extra = {
   },
   freshness: {
     checked: "آخر مرة شفنا المصادر: {range}",
-    archived: "{n} من {total} مصادر هوما نسخ مأرشفة تاع الصفحة الرسمية (أرشيف الأنترنت).",
+    archived: "المصادر لي هي نسخ مأرشفة تاع الصفحة الرسمية (أرشيف الأنترنت): {n} من {total}.",
     archivedTag: "نسخة مأرشفة",
   },
   prepareExtras: {

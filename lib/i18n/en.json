@@ -187,10 +187,10 @@
     "searchPlaceholder": "Name or domain, e.g. CNAS",
     "pages": "{n} pages indexed",
     "empty": "No site matches “{q}”.",
-    "count": "{n} sites",
+    "count": "Sites: {n}",
     "unverified": "Not verified",
     "unverifiedHint": "We couldn't open this site automatically from outside Algeria, so we haven't checked it ourselves. It is listed because official sources link to it.",
-    "domainPages": "{n} pages in our index",
+    "domainPages": "Pages in our index: {n}",
     "lastChecked": "Last checked {date}"
   },
   "categories": {
