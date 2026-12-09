@@ -307,7 +307,7 @@ export function detectPost(text: string, residenceOnly = false): PostHint | null
   const found: { at: number; pos: number; len: number; hint: PostHint }[] = [];
   for (const [name, place, office] of entries) {
     if (LOCATIVE_ONLY.has(name) && !new RegExp(`(?:^|\\s)(?:in|à|a|de|from|near|f|fi|في|ف|ب)\\s*${name}(?![\\p{L}])`, "iu").test(t)) continue;
-    if (name === "nice" && !/(?:^|\s)(in|à|de|from|depuis|near|près de|pres de|f|fi)\s+nice(?![\p{L}])/iu.test(t) && !/(?:^|\s)a\s+Nice(?![\p{L}])/u.test(t)) continue;
+    if (name === "nice" && !/^\s*Nice\s*$/u.test(t) && !/(?:^|\s)(in|à|de|from|depuis|near|près de|pres de|f|fi)\s+nice(?![\p{L}])/iu.test(t) && !/(?:^|\s)a\s+Nice(?![\p{L}])/u.test(t)) continue;
     if (has(t, name)) {
       const at = t.toLowerCase().search(new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu"));
       const before = at > 0 ? t.slice(Math.max(0, at - 28), at) : "";

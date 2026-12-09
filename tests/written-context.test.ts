@@ -56,6 +56,13 @@ const PROCEDURES: Record<string, { q: string; about: RegExp }> = {
 };
 const WILAYA_PORTALS = (sources as { domain: string; category?: string }[]).filter((s) => s.category === "wilayas").map((s) => s.domain.replace(/^www\./, ""));
 
+describe("every city chip resolves to that city's office", () => {
+  it("Nice", async () => {
+    const m = await ask({ question: "Nice", context: "How do I renew my passport? | France" });
+    expect(m.place).toBe("Nice");
+  });
+});
+
 describe("'where do you live?' is asked for relatives' documents too", () => {
   it.each(["How do I renew my mother's passport?", "How can I get my brother's birth certificate?"])("%s", async (question) => {
     expect((await ask({ question })).chips).toContain("I live in Algeria");
