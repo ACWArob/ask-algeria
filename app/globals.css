@@ -270,3 +270,8 @@ html[dir="rtl"] body {
 @media (min-height: 500px) {
   html:has([data-composer]):not(:has([data-composer]:focus-within)) { scroll-padding-bottom: 16rem; }
 }
+
+@media (pointer: coarse) {
+  /* iOS Safari zooms the whole page when a focused field's text is under 16px. */
+  input, select, textarea { font-size: max(1rem, 1em) !important; }
+}
