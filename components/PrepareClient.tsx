@@ -368,7 +368,8 @@ export function PrepareClient({ dict, locale, procedures, letters, formLabels, i
       {packet && ready && (
         <div id="prepare-packet" role="region" className="mt-8 space-y-8 print:mt-0 print:space-y-0" aria-label={packet.title}>
           {packet.docs.map((doc) => (
-            <DocView key={doc.kind} doc={doc} packet={packet} opensNew={dict.services.opensNew} />
+            // Keyed by situation: a tick must never carry over to another list.
+            <DocView key={`${situation.id}:${doc.kind}`} doc={doc} packet={packet} opensNew={dict.services.opensNew} />
           ))}
         </div>
       )}
@@ -409,8 +410,9 @@ function DocBody({ doc, opensNew }: { doc: PacketDoc; opensNew: string }) {
             <section key={gi} className="mt-6">
               <h3 className="text-lg font-semibold">{g.title}</h3>
               <ul className="mt-2 divide-y divide-line">
-                {g.items.map((it, i) => (
-                  <li key={i}>
+                {g.items.map((it) => (
+                  // Keyed by text: typing an office reorders the list, and the tick has to move with its item.
+                  <li key={it.text}>
                     <label className="flex cursor-pointer items-start gap-3 py-2.5">
                       <input type="checkbox" className="mt-1.5 h-4 w-4 shrink-0 accent-brand" />
                       <span>
@@ -431,8 +433,8 @@ function DocBody({ doc, opensNew }: { doc: PacketDoc; opensNew: string }) {
               <h3 className="text-lg font-semibold">{doc.others.title}</h3>
               <p className="mt-1 text-sm text-muted">{doc.others.note}</p>
               <ul className="mt-2 divide-y divide-line">
-                {doc.others.items.map((it, i) => (
-                  <li key={i}>
+                {doc.others.items.map((it) => (
+                  <li key={it.text}>
                     <label className="flex cursor-pointer items-start gap-3 py-2.5">
                       <input type="checkbox" className="mt-1.5 h-4 w-4 shrink-0 accent-brand" />
                       <span>
