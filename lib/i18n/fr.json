@@ -310,7 +310,7 @@
     "note": "Remarque",
     "usTitle": "Quel consulat me couvre ?",
     "usLabel": "Où habitez-vous ?",
-    "usChoose": "Ville, État ou pays, ex. Lyon, Toronto, Texas",
+    "usChoose": "ex. Lyon, Toronto, Texas",
     "usResult": "{state} relève du poste suivant : {post}.",
     "show": "Afficher",
     "homeName": "Ambassades et consulats",
