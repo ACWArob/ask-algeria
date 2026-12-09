@@ -1,19 +1,19 @@
 /**
  * Phone layout and accessibility checks in a headless browser: sideways overflow, tap targets (40 px), the ask
- * box on short screens, iOS focus zoom, keyboard focus and axe-core. Playwright is not a project dependency.
+ * box on short screens, iOS focus zoom, keyboard focus and axe-core.
  *
  *   MOCK_LLM=1 ANTHROPIC_API_KEY=dummy BOTID=off PUBLIC_SITE=1 PORT=3105 npm run dev
- *   PLAYWRIGHT_FROM=/some/folder/with/playwright/package.json BASE=http://localhost:3105 node qa/mobile-a11y.e2e.mjs
+ *   BASE=http://localhost:3105 node qa/mobile-a11y.e2e.mjs
  *
- * Local server only: it asks questions and presses "Get a written answer".
+ * Local server only: it asks questions and presses "Get a written answer" (restart the server if it hits the hourly limit).
  */
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { chromium } from "@playwright/test";
 
 const BASE = process.env.BASE ?? "http://localhost:3105";
 if (!/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(`${BASE}/`)) throw new Error("local server only");
 const require = createRequire(import.meta.url);
-const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ?? import.meta.url)("playwright");
 const AXE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
 const SMALL = { width: 360, height: 640 };
