@@ -37,7 +37,8 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
     setPreparing(false);
     if (!f0) return;
     // Phone photos are often 4–10 MB: shrink to a sharp 2000 px JPEG so they fit the upload limit.
-    const shrink = f0.type.startsWith("image/") && f0.size > 1_500_000;
+    // Other photo formats (HEIC, BMP) are converted too, where the browser can read them.
+    const shrink = f0.type.startsWith("image/") && (f0.size > 1_500_000 || !ACCEPT.includes(f0.type));
     if (shrink) setPreparing(true);
     const f = shrink ? await shrinkImage(f0) : f0;
     if (pick !== pickId.current) return; // a newer file was chosen while this one was shrinking
@@ -287,7 +288,13 @@ async function shrinkImage(f: File): Promise<File> {
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(w * scale);
     canvas.height = Math.round(h * scale);
-    canvas.getContext("2d")?.drawImage(src, 0, 0, canvas.width, canvas.height);
+    const g = canvas.getContext("2d");
+    if (g) {
+      // JPEG has no transparency: without a white sheet, black text on a transparent screenshot turns invisible.
+      g.fillStyle = "#fff";
+      g.fillRect(0, 0, canvas.width, canvas.height);
+      g.drawImage(src, 0, 0, canvas.width, canvas.height);
+    }
     release();
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.85));
     canvas.width = canvas.height = 0;

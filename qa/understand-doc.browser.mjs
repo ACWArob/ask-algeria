@@ -124,6 +124,20 @@ await check("a transparent screenshot is not turned black when it is shrunk", as
   assert.ok(pixel[0] > 240, `transparent area became rgb(${pixel.slice(0, 3)})`);
 });
 
+await check("a small photo in another format (BMP, as with HEIC) is converted, not refused", async (page) => {
+  const bmp = Buffer.alloc(58);
+  bmp.write("BM");
+  bmp.writeUInt32LE(58, 2);
+  bmp.writeUInt32LE(54, 10);
+  bmp.writeUInt32LE(40, 14);
+  bmp.writeInt32LE(1, 18);
+  bmp.writeInt32LE(1, 22);
+  bmp.writeUInt16LE(1, 26);
+  bmp.writeUInt16LE(24, 28);
+  await page.setInputFiles('input[capture="environment"]', { name: "photo.bmp", mimeType: "image/bmp", buffer: bmp });
+  await page.locator("form").getByText("photo.jpg").waitFor({ timeout: 3000 });
+});
+
 await check("pasted text over the limit says it is too long", async (page) => {
   await paste(page, "mot ".repeat(5100));
   await send(page);
