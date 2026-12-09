@@ -216,21 +216,19 @@ export async function setReportStatus(id: string, status: ReportStatus, note?: s
   const all = await loadAll(kv);
   // A report older than the newest 1000 is no longer in the list but is still stored: it must stay closable.
   let report = all.find((r) => r.id === id) ?? null;
-  if (!report && kv) {
-    const got = await kv.get(repKey(id));
-    report = got.ok ? parse(got.value) : null;
-  }
+  if (!report && kv) report = parse((await read(kv, [["GET", repKey(id)]]))[0]);
   if (!report) return null;
   report.status = status;
   report.note = note ? clean(note, 500) || undefined : status === "open" ? undefined : report.note;
   report.closedAt = status === "open" ? undefined : new Date().toISOString();
   const member = report.member;
-  const stillOpen = member ? all.some((r) => r.status === "open" && r.member === member) : false;
+  const stillOpen = member ? status === "open" || all.some((r) => r.status === "open" && r.member === member && r.id !== id) : false;
   if (kv) {
-    await kv.pipeline([
-      ["SET", repKey(id), JSON.stringify(report), "EX", REPORT_TTL_S],
-      ...(member ? [[stillOpen ? "SADD" : "SREM", DISPUTED_KEY, member]] : []),
-    ]);
+    const written = await kv.pipeline(
+      [["SET", repKey(id), JSON.stringify(report), "EX", REPORT_TTL_S], ...(member ? [[stillOpen ? "SADD" : "SREM", DISPUTED_KEY, member]] : [])],
+      { critical: true },
+    );
+    if (!written) throw new Error("Shared store did not confirm the status change");
   } else {
     mem().reports.set(id, report);
   }

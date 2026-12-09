@@ -97,3 +97,19 @@ describe("reading the reports from the shared store", () => {
   });
 });
 
+describe("closing a report", () => {
+  it("is an error when the store does not confirm the change", async () => {
+    const s = store();
+    const r = await fileReport(draft());
+    s.failWrites = true;
+    await expect(setReportStatus(r.id, "fixed", "n")).rejects.toThrow(/store/i);
+    const res = await api("POST", { updates: [{ id: r.id, status: "fixed" }] });
+    expect(res.status).toBe(503);
+    const form = await api("POST", { id: r.id, status: "fixed" }, true);
+    expect(form.headers.get("location")).toContain("/admin?error=store");
+    expect(await adminPage({ error: "store" })).toContain("report store didn");
+    s.failWrites = false;
+    expect((await listReports())[0].status).toBe("open");
+  });
+});
+

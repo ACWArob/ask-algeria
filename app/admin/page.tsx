@@ -81,6 +81,7 @@ export default async function AdminPage(props: { searchParams: Promise<{ error?:
         </tbody>
       </table>
       <h2 className="mt-10 font-semibold">&ldquo;Is this wrong?&rdquo; reports</h2>
+      {error === "store" && listed && <p role="alert" className="mt-2 font-semibold text-alert">{ERRORS.store}</p>}
       <nav className="mt-2 flex gap-3 text-sm" aria-label="Report status">
         {[...STATUSES, "all"].map((st) => (
           <a key={st} href={`/admin?status=${st}`} aria-current={(show ?? "all") === st ? "page" : undefined} className={(show ?? "all") === st ? "font-semibold underline" : "text-muted underline"}>

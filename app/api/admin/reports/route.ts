@@ -61,10 +61,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "bad_request" }, { status: 400, headers: NO_STORE });
   }
   const updated: string[] = [];
-  for (const u of updates) {
-    if (typeof u?.id !== "string" || !isStatus(u.status)) continue;
-    const r = await setReportStatus(u.id, u.status, typeof u.note === "string" ? u.note : undefined);
-    if (r) updated.push(r.id);
+  try {
+    for (const u of updates) {
+      if (typeof u?.id !== "string" || !isStatus(u.status)) continue;
+      const r = await setReportStatus(u.id, u.status, typeof u.note === "string" ? u.note : undefined);
+      if (r) updated.push(r.id);
+    }
+  } catch {
+    if (isForm) return NextResponse.redirect(new URL("/admin?error=store", req.url), 303);
+    return NextResponse.json({ error: "store_unavailable", updated }, { status: 503, headers: NO_STORE });
   }
   if (isForm) return NextResponse.redirect(new URL("/admin", req.url), 303);
   return NextResponse.json({ updated }, { headers: NO_STORE });
