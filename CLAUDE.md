@@ -55,6 +55,7 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 
 ## Lessons
 
+- 2026-12-09 — on Arabic pages every empty dir="auto" box was left-to-right, and the screen-reader "You:" inside a dir="auto" bubble decided the direction of the question — an empty auto box needs the :placeholder-shown rule in globals.css (give it placeholder=" "), and helper text inside a dir="auto" element gets its own dir; check with qa/rtl-check.mjs.
 - 2026-12-09 — source cards ran off 360px phones: a `grid` with only `sm:grid-cols-2` has an auto-width column on phones, which `truncate` text stretches — give grids `grid-cols-1`, and run `node qa/mobile-a11y.e2e.mjs` after layout changes.
 
 - 2026-12-09 — after a "Lyon" chip a nationality question was written from Lyon's passport pages, and a passport-fee answer had no fee page — a chip or short follow-up searches and filters on the question before it, and the written answer always gets the free quick answer's pages (tests/written-context.test.ts).
