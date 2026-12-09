@@ -4,6 +4,7 @@ import { GUIDES } from "@/lib/guides";
 import { getDict, LOCALES } from "@/lib/i18n";
 import { EXTRA } from "@/lib/i18n-extra";
 import { isOfficialUrl } from "@/lib/official-hosts";
+import { packetFiles } from "@/lib/packet-html";
 import { buildPacket, emptyDetails, LETTER_LANGS, PROCEDURES, type LetterLang, type Packet, type PrepareProcedure, type PrepareSituation } from "@/lib/prepare";
 const { prepareProcedures } = await import("@/lib/prepare-data");
 const { corpusById } = await import("@/lib/corpus");
@@ -148,5 +149,19 @@ describe("someone living in Algeria has no consular registration number in the p
           }
           expect(JSON.stringify(withNo.docs), `${locale} ${s.id}`).not.toContain("PAR-2019-004521");
         }
+  });
+});
+
+describe("the ZIP checklist file", () => {
+  it("numbers its sources like its citations, even when some sources are left out (online record, living in Algeria)", () => {
+    const proc = prepareProcedures("en").find((p) => p.slug === "criminal-record")!;
+    const s = proc.situations.find((x) => x.id === "record-online")!;
+    const pk = packetFor("en", proc, { ...s, place: "algeria" });
+    const cl = pk.docs[0];
+    if (cl.kind !== "checklist") throw new Error("no checklist");
+    expect(cl.sources.length).toBeLessThan(s.sources.length); // the case under test: gaps in the numbering
+    const html = String(packetFiles(pk)[0].data);
+    const printed = [...html.matchAll(/<li value="(\d+)"><a /g)].map((m) => Number(m[1]));
+    expect(printed).toEqual(cl.sources.map((x) => x.n));
   });
 });

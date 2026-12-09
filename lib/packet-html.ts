@@ -79,7 +79,7 @@ export function docBody(doc: PacketDoc): string {
       }${
         doc.sources.length
           ? `<h2>${esc(doc.sourcesTitle)}</h2><ol class="src">${doc.sources
-              .map((s) => `<li><a href="${esc(safeUrl(s.url))}">${esc(s.title)}</a><span class="url">${esc(s.url)}</span></li>`)
+              .map((s) => `<li value="${s.n}"><a href="${esc(safeUrl(s.url))}">${esc(s.title)}</a><span class="url">${esc(s.url)}</span></li>`)
               .join("")}</ol>`
           : ""
       }`;
