@@ -94,6 +94,7 @@ const CREATIVE: RegExp[] = [
 /** Not about government services at all: recipes, sport, weather, markets, trivia. Refused even next to a real question. */
 const OFFTOPIC_HARD: RegExp[] = [
   /\b(?:recipes?|cook(?:ing)?|bake|baking|ingredients?|cuisiner)\b|\brecettes?\b(?!\s+(?:des?|d')\s*(?:impots?|contributions?|fiscale))/,
+  /\b(?:faire|preparer|cuisiner)\s+(?:(?:un|le|des|les)\s+)?gateaux?\b/,
   /وصفة(?!\s+طبية)|وصفات|طبخ|(?:اصنع|اعد|احضر|اخبز)\s+(?:ال)?(?:كعكة|كيكة|كيك)(?![\u0621-\u064A])/,
   /\b(?:football|soccer|basketball|world cup|premier league|champions league|nba|fifa|ballon d'or|netflix|movies?|celebrity|horoscope|zodiac|lottery|jackpot|foot|coupe du monde|ligue 1|film|films)\b/,
   /كرة القدم|كاس العالم|نتيجة\s+مباراة|مباراة\s+(?:كرة|اليوم)|مسلسل|فيلم|الابراج/,
