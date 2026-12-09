@@ -1188,12 +1188,12 @@
     "hours": "Mardi au vendredi 08:30 - 15:30; samedi 08:00 - 15:30; dimanche - lundi fermé",
     "jurisdiction": "Quebec (except the Outaouais region) and the provinces of Eastern Canada",
     "appointment_url": "",
-    "source_url": "https://www.embassyalgeria.ca/visas",
+    "source_url": "https://www.consulatalgeriemontreal.com/v1.0/contact.php",
     "checked": "2026-12-09",
     "status": "verified",
     "alt_websites": ["https://cgmontreal.mfa.gov.dz/"],
     "extra_sources": [
-      "https://www.consulatalgeriemontreal.com/v1.0/contact.php"
+      "https://www.embassyalgeria.ca/visas"
     ],
     "note": "Website link taken from the Embassy in Ottawa site; consulate site itself could not be fetched (robots)."
   },

@@ -28,4 +28,8 @@ describe("consulate opening hours", () => {
   it("never show our research notes to visitors", () => {
     expect(MISSIONS.filter((m) => /https?:|www\.|\.org|\.gov|\(20\d\d-/.test(m.hours)).map((m) => m.id)).toEqual([]);
   });
+
+  it("Montreal cites the page that lists its hours", () => {
+    expect(MISSIONS.find((m) => m.id === "cgmontreal")!.source_url).toBe("https://www.consulatalgeriemontreal.com/v1.0/contact.php");
+  });
 });
