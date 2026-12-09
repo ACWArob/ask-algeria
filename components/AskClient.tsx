@@ -881,8 +881,8 @@ function Results({
           <h3 className="font-semibold">{m.name}</h3>
           <dl className="mt-2 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[max-content_1fr]">
             {m.address && (<><dt className="text-muted">{t.address}</dt><dd dir="auto">{m.address}</dd></>)}
-            {m.phones.length > 0 && (<><dt className="text-muted">{t.phone}</dt><dd dir="ltr" className="text-start">{m.phones.join(" · ")}</dd></>)}
-            {m.emails.length > 0 && (<><dt className="text-muted">{t.email}</dt><dd dir="ltr" className="text-start">{m.emails.join(" · ")}</dd></>)}
+            {m.phones.length > 0 && (<><dt className="text-muted">{t.phone}</dt><dd dir="ltr" className="text-start rtl:text-right">{m.phones.join(" · ")}</dd></>)}
+            {m.emails.length > 0 && (<><dt className="text-muted">{t.email}</dt><dd dir="ltr" className="text-start rtl:text-right">{m.emails.join(" · ")}</dd></>)}
             {m.hours && (<><dt className="text-muted">{t.hours}</dt><dd dir="auto">{m.hours}</dd></>)}
             {m.appointments && (<><dt className="text-muted">{t.appointments}</dt><dd><a href={m.appointments} target="_blank" rel="noopener noreferrer" className="link break-all">{m.appointments}</a></dd></>)}
             {m.website && (<><dt className="text-muted">{t.website}</dt><dd><a href={m.website} target="_blank" rel="noopener noreferrer" className="link break-all">{m.website}</a></dd></>)}

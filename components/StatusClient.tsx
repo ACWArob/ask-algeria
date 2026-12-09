@@ -174,7 +174,7 @@ export function StatusClient({
                 <span className="sr-only">({t.opensNew})</span>
               </a>
             </h3>
-            <p className="mt-0.5 truncate text-xs text-muted" dir="ltr">{p.host}</p>
+            <p className="mt-0.5 truncate text-xs text-muted rtl:text-right" dir="ltr">{p.host}</p>
             <p className="mt-2 text-[0.9375rem] text-muted">{p.purpose}</p>
 
             <dl className="mt-3 divide-y divide-line/70">

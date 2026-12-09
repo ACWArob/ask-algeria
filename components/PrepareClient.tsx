@@ -475,7 +475,7 @@ function DocBody({ doc, opensNew }: { doc: PacketDoc; opensNew: string }) {
                         {s.title}
                         <span className="sr-only"> ({opensNew})</span>
                       </a>
-                      <span className="block break-all text-xs text-muted" dir="ltr">{s.url}</span>
+                      <span className="block break-all text-xs text-muted rtl:text-right" dir="ltr">{s.url}</span>
                     </div>
                   </li>
                 ))}

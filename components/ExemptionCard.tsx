@@ -53,7 +53,7 @@ export function ExemptionCard({ locale }: { locale: Locale }) {
                   <a href={meta!.archivedUrl} target="_blank" rel="noopener noreferrer" className="link">{t.archived}</a>
                 </>
               )}
-              <span className="hidden break-all text-xs print:block" dir="ltr">{safeDecode(meta!.url)}</span>
+              <span className="hidden break-all text-xs rtl:text-right print:block" dir="ltr">{safeDecode(meta!.url)}</span>
             </p>
           </li>
         ))}
