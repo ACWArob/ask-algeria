@@ -7,6 +7,7 @@ import { coversOwnWords, coversTopic, guideAnswer, pageOnTopic, quickAnswer, tit
 import { searchChunks } from "@/lib/search";
 import { expandQuery } from "@/lib/synonyms";
 import { corpusById } from "@/lib/corpus";
+import { liveUrl } from "@/lib/dead-links";
 import { GUIDES } from "@/lib/guides";
 import sourcesJson from "@/data/sources.json";
 import { resolveWhere, whereCountry, type Where } from "@/lib/where";
@@ -312,11 +313,11 @@ export function instantSearch(
   if (needsContactPlace || askPlace && !country) quick = undefined;
 
   return {
-    ...(quick ? { quick } : {}),
+    ...(quick ? { quick: { ...quick, sources: quick.sources.map((x) => ({ ...x, url: liveUrl(x.url) })) } } : {}),
     guides,
     ...(askPlace ? { askPlace } : {}),
     ...(post ? { office: { place: localPlace(post, locale), name: officeName(post.post, locale), site: post.site, inAlgeria: Boolean(post.inAlgeria), fromConnection: !stated } } : {}),
     ...(mission ? { mission } : {}),
-    pages: needsContactPlace ? [] : pages,
+    pages: needsContactPlace ? [] : pages.map((x) => ({ ...x, url: liveUrl(x.url) })),
   };
 }

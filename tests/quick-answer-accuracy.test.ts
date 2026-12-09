@@ -10,6 +10,7 @@ import { parseWhere, resolveWhere } from "@/lib/where";
 import { allMissionHosts } from "@/lib/missions";
 import { detectMultiPostCountry, detectPost } from "@/lib/posts";
 import { corpusById } from "@/lib/corpus";
+import { sourceMeta } from "@/lib/source-meta";
 import { topicGate } from "@/lib/topic-gate";
 import type { Locale } from "@/lib/i18n";
 
@@ -204,7 +205,7 @@ describe("every homepage and warm-up question, from Oran and from Lyon", () => {
     const wilayas = new Set(read<{ domain: string; category?: string }[]>("data/sources.json").filter((s) => s.category === "wilayas").map((s) => host(s.domain)));
     const missions = new Set([...allMissionHosts()].map(host));
     const lyonOwn = new Set(resolveWhere(PLACES.lyon)!.domains.map(host));
-    const held = new Set([...corpusById().values()].map((r) => r.url));
+    const held = new Set([...corpusById().values()].flatMap((r) => [r.url, sourceMeta(r.id)?.archivedUrl]));
     const bad: string[] = [];
     for (const { q, lang } of unique) {
       if (!topicGate(q, "").ok) continue;
@@ -230,5 +231,20 @@ describe("a CASNOS question is answered with the CASNOS steps", () => {
     ["en", "How do I register with CASNOS as self-employed?"],
   ])("%s: %s", (lang, q) => {
     for (const p of BOTH) expect(ask(q, lang, p).quick?.sections[0].title, p).toMatch(/CASNOS/);
+  });
+});
+
+describe("dead official links are replaced by the saved copy", () => {
+  // Checked 2026-12-09: casnos.com.dz no longer resolves and the CNRC tariff page returns 404.
+  it.each<[Locale, string]>([
+    ["fr", "Comment s'affilier à la CASNOS ?"],
+    ["fr", "Quels sont les tarifs du registre de commerce ?"],
+  ])("%s: %s", (lang, q) => {
+    for (const p of BOTH) {
+      const r = ask(q, lang, p);
+      const all = [...urls(r), ...r.pages.map((x) => x.url)];
+      expect(all.filter((u) => /^https?:\/\/(?:www\.)?casnos\.com\.dz|^https:\/\/sidjilcom\.cnrc\.dz\/fr\/tarifs/.test(u)), p).toEqual([]);
+      expect(all.some((u) => u.startsWith("https://web.archive.org/") && /casnos|sidjilcom/.test(u)), p).toBe(true);
+    }
   });
 });
