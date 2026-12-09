@@ -205,6 +205,14 @@ await check("on a phone the result is brought into view, and a wide table does n
   assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, "page scrolls sideways");
 });
 
+await check("a reply that breaks off is marked as failed next to the partial text", async (page) => {
+  await reply(page, 200, "Half a sentence\n\n\u0000ERROR");
+  await paste(page);
+  await send(page);
+  await result(page).getByText(en.error).waitFor({ timeout: 3000 });
+  await result(page).getByText("Half a sentence").waitFor();
+});
+
 // Mocked server end to end: every UI language, and the output in that language and direction.
 for (const lang of ["en", "fr", "ar", "dz"]) {
   const t = dict(lang);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fmt, LOCALES } from "@/lib/i18n/core";
 import type { Dict, Locale } from "@/lib/i18n";
 import { LIMITS } from "@/lib/config";
@@ -30,6 +30,16 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
   const cameraRef = useRef<HTMLInputElement>(null);
   const pickId = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
+  const resultRef = useRef<HTMLElement>(null);
+  const hasResult = result !== "";
+
+  // On a phone the result sits under the whole form: bring it into view when its first words arrive.
+  useEffect(() => {
+    const el = resultRef.current;
+    if (!hasResult || !el) return;
+    const top = el.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight / 2) el.scrollIntoView({ block: "start" });
+  }, [hasResult]);
 
   async function pickFile(f0: File | null) {
     setError(null);
@@ -233,7 +243,7 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
         </button>
       </form>
 
-      <section aria-labelledby="result-h" aria-live="polite" aria-busy={busy} className="min-w-0">
+      <section ref={resultRef} aria-labelledby="result-h" aria-live="polite" aria-busy={busy} className="min-w-0 scroll-mt-20">
         <h2 id="result-h" className="display text-2xl font-semibold">{t.result}</h2>
         <div className="mt-4 min-h-[12rem] rounded-3xl border border-line bg-surface p-5 sm:p-7">
           {status === "idle" && <p className="text-muted">{t.sub}</p>}
@@ -243,6 +253,8 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
               <Markdown text={result} document />
             </div>
           )}
+          {/* A reply that broke off: say so under the part shown, as the form's message is now off screen on a phone. */}
+          {status === "error" && result && <p className="mt-6 text-sm font-semibold text-alert">{t.error}</p>}
           {status === "done" && truncated && <p role="alert" className="mt-6 text-sm font-semibold text-alert">{t.truncated}</p>}
           {status === "done" && <p className="mt-6 border-s-4 border-brand ps-3 text-sm font-semibold">{t.disclaimer}</p>}
         </div>
