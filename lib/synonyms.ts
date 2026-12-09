@@ -37,7 +37,7 @@ export const CONCEPTS: Record<string, string[]> = {
   residence_permit: ["residence permit", "carte de séjour", "titre de séjour", "séjour", "بطاقة الإقامة", "permis de séjour"],
   licence_capacity: ["certificat de capacité", "certificat de capacite", "certificate of capacity", "capacity certificate", "exchange my driving licence", "exchange my algerian driving licence", "exchange my driving license", "exchange my algerian driving license", "exchange driving licence", "driving licence exchange", "licence exchange", "échange de permis", "échange du permis", "شهادة الكفاءة", "شهادة القدرة", "استبدال رخصة السياقة", "تبديل رخصة السياقة"],
   driving: ["driving licence", "driving license", "driver's license", "permis de conduire", "رخصة السياقة", "permis", "lpermis"],
-  vehicle: ["carte grise", "vehicle registration", "immatriculation du véhicule", "véhicule", "vehicle", "car", "voiture", "طوموبيل", "السيارة", "سيارة", "tomobil"],
+  vehicle: ["carte grise", "vehicle registration", "immatriculation du véhicule", "plaque d'immatriculation", "plaques d'immatriculation", "véhicule", "vehicle", "car", "voiture", "طوموبيل", "السيارة", "سيارة", "tomobil"],
   customs: ["customs", "douane", "douanes", "dédouanement", "import", "importation", "الجمارك", "جمارك", "ديوانة", "duties", "droits de douane"],
   currency_declaration: ["currency declaration", "declare cash", "declare currency", "déclaration de devises", "déclarer des devises", "التصريح بالعملة", "التصريح بالعملات"],
   housing: ["aadl", "عدل", "logement", "housing", "سكن", "lpp", "lpl", "social housing", "logement social", "location-vente"],
