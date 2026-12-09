@@ -265,3 +265,8 @@ html[dir="rtl"] body {
 @media (prefers-reduced-motion: reduce) {
   .bg-zellige, .far-dunes, .skyline-track, .wave, .amazigh { animation: none !important; }
 }
+
+/* Tabbing never leaves the focused item behind the stuck ask box (not while typing in it). */
+@media (min-height: 500px) {
+  html:has([data-composer]):not(:has([data-composer]:focus-within)) { scroll-padding-bottom: 16rem; }
+}

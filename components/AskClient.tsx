@@ -502,7 +502,8 @@ export const AskClient = forwardRef<
           />
         ))}
       </ol>
-      <div className="sticky bottom-0 z-10 -mx-4 mt-auto bg-gradient-to-t from-paper via-paper to-paper/0 px-4 pb-4 pt-6">
+      {/* Stuck to the bottom only on screens tall enough: sideways on a phone it would cover most of the answer. */}
+      <div data-composer className="bottom-0 z-10 -mx-4 mt-auto bg-gradient-to-t from-paper via-paper to-paper/0 px-4 pb-4 pt-6 [@media(min-height:500px)]:sticky">
         {form}
         {where && <WherePicker where={where} onChange={setWhere} places={places} dict={dict} below />}
         <div className="mt-1 flex justify-center">
