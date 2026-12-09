@@ -17,4 +17,13 @@ describe("translated document rendering", () => {
     expect(answer).not.toContain("social-protection");
     expect(answer).toContain("<sup");
   });
+
+  // In right-to-left text "6 000" is shown as "000 6" unless the group is kept together left to right.
+  it("keeps space-grouped amounts and phone numbers in reading order", () => {
+    const out = renderToStaticMarkup(createElement(Markdown, { text: "الرسم 6 000 دج، الهاتف +213 21 71 53 14، المرسوم 14-04.", document: true }));
+    expect(out).toContain("\u20666 000\u2069");
+    expect(out).toContain("\u2066+213 21 71 53 14\u2069");
+    expect(out).toContain("14-04");
+    expect(out).not.toContain("\u206614");
+  });
 });

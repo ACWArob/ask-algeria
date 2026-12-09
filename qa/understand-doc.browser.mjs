@@ -213,6 +213,26 @@ await check("a reply that breaks off is marked as failed next to the partial tex
   await result(page).getByText("Half a sentence").waitFor();
 });
 
+// Real files through the mocked server: a 10-page PDF and a photo get a result, 11 pages are refused.
+const printed = async (pages) => {
+  const p = await context.newPage();
+  await p.setContent(Array.from({ length: pages }, (_, i) => `<div style="break-after:page">Page ${i + 1}</div>`).join(""));
+  const buffer = await p.pdf({ format: "A4" });
+  await p.close();
+  return { name: `${pages}-pages.pdf`, mimeType: "application/pdf", buffer };
+};
+for (const [name, file, expected] of [
+  ["a 10-page PDF is accepted", () => printed(10), en.disclaimer],
+  ["an 11-page PDF is refused as too long", () => printed(11), en.tooManyPages],
+  ["a small image is accepted", () => png, en.disclaimer],
+]) {
+  await check(name, async (page) => {
+    await page.setInputFiles("#doc-file", await file());
+    await send(page);
+    await page.getByText(expected).waitFor({ timeout: 8000 });
+  });
+}
+
 // Mocked server end to end: every UI language, and the output in that language and direction.
 for (const lang of ["en", "fr", "ar", "dz"]) {
   const t = dict(lang);

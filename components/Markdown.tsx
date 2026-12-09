@@ -28,6 +28,9 @@ export function linkCitations(md: string): string {
   );
 }
 
+/** "6 000" or "+213 21 71 53 14" inside right-to-left text shows its groups backwards: isolate each as left to right. */
+const keepNumberOrder = (md: string) => md.replace(/\+?\p{Nd}+(?:[ \u00a0\u202f]\p{Nd}+)+/gu, "\u2066$&\u2069");
+
 const host = (u: string) => {
   try {
     return new URL(u).hostname.toLowerCase().replace(/^www\./, "");
@@ -73,7 +76,7 @@ export function Markdown({ text, cites = [], document = false }: { text: string;
           img: () => null,
         }}
       >
-        {document ? text : linkCitations(text)}
+        {document ? keepNumberOrder(text) : linkCitations(text)}
       </ReactMarkdown>
     </div>
   );
