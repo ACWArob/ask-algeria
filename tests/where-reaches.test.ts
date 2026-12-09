@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { Where } from "@/lib/where";
+import { resolveWhere, whereOptions, type Where } from "@/lib/where";
+import { officeSentence } from "@/lib/prompts";
 
 vi.mock("server-only", () => ({}));
 const { instantSearch } = await import("@/lib/instant");
@@ -87,5 +88,40 @@ describe("a country or city they travel to, or where a relative lives, does not 
     expect(instantSearch("passport renewal in France", "en", undefined, "", oran).askPlace?.chips).toContain("Lyon");
     expect(instantSearch("my family and I live in Lyon, how do I renew my passport?", "en", undefined, "", oran).office?.name).toMatch(/Lyon/);
     expect(instantSearch("what is the phone number of the consulate in Lyon? I'm going to Lyon", "en", undefined, "", oran).office?.name).toMatch(/Lyon/);
+  });
+});
+
+describe("the office sentence names the chosen place, in the reader's language", () => {
+  it("says the consulate city, not the whole country (live: 'Italy is covered by the Consulate General in Milan')", () => {
+    expect(resolveWhere(at("Italy", "Milan"))?.place).toBe("Milan");
+    expect(resolveWhere(at("Spain", "Madrid"))?.place).toBe("Madrid");
+    expect(resolveWhere(at("Spain", "Barcelona"))?.place).toBe("Barcelona");
+    expect(resolveWhere(at("United Arab Emirates", "Abu Dhabi"))?.place).toBe("Abu Dhabi");
+    expect(resolveWhere({ in: "abroad", country: "Japan" })?.place).toBe("Japan");
+  });
+
+  const choices = whereOptions("en").countries.flatMap((c) => (c.cities.length ? c.cities : [undefined]).map((city) => ({ in: "abroad", country: c.value, ...(city ? { city } : {}) }) as Where));
+
+  it("has no English words left in the Arabic or Darija sentence for any choice", () => {
+    const bad = choices.flatMap((w) => (["ar", "dz"] as const).map((lang) => {
+      const p = resolveWhere(w)!;
+      return officeSentence(lang, p.place, p.post);
+    })).filter((s) => /[A-Za-z]/.test(s));
+    expect(bad).toEqual([]);
+  });
+
+  it("uses French names for French readers, in the answer, 'Your office' and the picker", () => {
+    const say = (country: string, city?: string) => {
+      const p = resolveWhere({ in: "abroad", country, ...(city ? { city } : {}) })!;
+      return officeSentence("fr", p.place, p.post);
+    };
+    expect(say("Canada", "Montreal")).toBe("Pour Montréal, le poste compétent est : Consulat général d'Algérie à Montréal.");
+    expect(say("Canada", "Ottawa")).toBe("Pour Ottawa, le poste compétent est : Ambassade d'Algérie à Ottawa.");
+    expect(say("Spain", "Barcelona")).toBe("Pour Barcelone, le poste compétent est : Consulat général d'Algérie à Barcelone.");
+    expect(say("United Kingdom")).toBe("Pays de résidence : Royaume-Uni. Le poste compétent est : Consulat général d'Algérie à Londres.");
+    const fr = whereOptions("fr").countries;
+    expect(fr.find((c) => c.value === "Canada")?.cityLabels.Montreal).toBe("Montréal");
+    expect(fr.find((c) => c.value === "Tunisia")?.cityLabels["El Kef"]).toBe("Le Kef");
+    expect(instantSearch("renouveler mon passeport", "fr", undefined, "", at("Spain", "Barcelona")).office?.name).toBe("Consulat général d'Algérie à Barcelone");
   });
 });

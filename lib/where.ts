@@ -5,6 +5,7 @@
 import type { Locale } from "@/lib/i18n";
 import { detectPost, WILAYAS, type PostHint } from "@/lib/posts";
 import { localCity } from "@/lib/mission-i18n";
+import { frenchCity } from "@/lib/prompts";
 import { MISSIONS, missionHosts } from "@/lib/missions";
 
 export type Where = { in: "dz"; wilaya: string } | { in: "abroad"; country: string; city?: string };
@@ -33,7 +34,7 @@ export function whereOptions(locale: Locale): WhereOptions {
     countries: [...byCountry.entries()]
       .map(([value, e]) => {
         const cities = e.cities.size > 1 ? [...e.cities] : [];
-        const cityLabels = Object.fromEntries(cities.map((c) => [c, localCity(c, locale)]));
+        const cityLabels = Object.fromEntries(cities.map((c) => [c, locale === "fr" ? frenchCity(c) : localCity(c, locale)]));
         return { value, label: e.label, cities: cities.sort((a, b) => coll.compare(cityLabels[a], cityLabels[b])), cityLabels };
       })
       .sort((a, b) => coll.compare(a.label, b.label)),
@@ -64,7 +65,7 @@ export function resolveWhere(w: Where | null): PostHint | null {
   const RANK: Record<string, number> = { "Consulate General": 0, Consulate: 1, Embassy: 2 };
   const own = w.city ? inCountry.filter((x) => x.city === w.city).sort((a, b) => (RANK[a.type] ?? 9) - (RANK[b.type] ?? 9))[0] : undefined;
   const known = w.city ? detectPost(`I live in ${w.city}`) : null;
-  if (known && !known.inAlgeria && (!own || own.name_en === known.post || known.domains.some((d) => missionHosts(own).includes(d)))) return known;
+  if (known && !known.inAlgeria && (!own || own.name_en === known.post || known.domains.some((d) => missionHosts(own).includes(d)))) return { ...known, place: w.city! };
   // Several offices and no city: don't guess one (whereCountry still narrows to the country).
   if (!w.city && new Set(inCountry.map((x) => x.city)).size > 1) return null;
   const m =
@@ -73,7 +74,8 @@ export function resolveWhere(w: Where | null): PostHint | null {
     inCountry.find((x) => x.type === "Embassy") ??
     inCountry[0];
   if (!m) return null;
-  return { place: w.city ? `${w.city}, ${w.country}` : w.country, post: m.name_en, site: m.website || undefined, domains: missionHosts(m) };
+  // The place is what they chose: the consulate city, or the country when it has one office.
+  return { place: w.city ?? w.country, post: m.name_en, site: m.website || undefined, domains: missionHosts(m) };
 }
 
 /** Country name as the multi-post helpers spell it, for country-level narrowing when no office is known. */

@@ -83,6 +83,8 @@ const NO_HEDGE: Record<Locale, string> = {
 /** A place or city in Arabic script for ar/dz ("London, United Kingdom" → "لندن، المملكة المتحدة"); else as it is. */
 function arabicPlace(place: string, lang: Locale): string {
   if (lang !== "ar" && lang !== "dz") return place;
+  // "Washington, D.C." is one city, not a city and a country.
+  if (localCity(place, "ar") !== place) return localCity(place, "ar");
   return place
     .split(/,\s*/)
     .map((part) => localCity(part, "ar") !== part ? localCity(part, "ar") : COUNTRY_AR[part] ?? part)
@@ -92,9 +94,26 @@ const COUNTRY_AR: Record<string, string> = Object.fromEntries(
   (missionsJson as { country: string; country_ar?: string }[]).filter((m) => m.country_ar).map((m) => [m.country, m.country_ar!]),
 );
 
+type Row = { city: string; country: string; country_fr?: string; name_en: string; name_fr: string };
+const ROWS = missionsJson as Row[];
+const COUNTRY_FR: Record<string, string> = Object.fromEntries(ROWS.map((m) => [m.country, m.country_fr || m.country]));
+
+/** A mission's city as the French office names spell it ("Montreal" → "Montréal", "El Kef" → "Le Kef"). */
+export function frenchCity(city: string): string {
+  for (const m of ROWS) {
+    const named = m.city === city ? /^(?:Ambassade|Consulat(?: général)?) d'Algérie (à|au) (.+)$/.exec(m.name_fr) : null;
+    if (named) return named[1] === "au" ? `Le ${named[2]}` : named[2];
+  }
+  return city;
+}
+
 export function officeName(post: string, lang: Locale): string {
-  const m = post.match(/^(Consulate General|Consulate|Embassy) of Algeria in (.+)$/);
-  if (!m || lang === "en") return post;
+  if (lang === "en") return post;
+  const bare = post.replace(/ \(consular section\)$/, "");
+  const french = lang === "fr" ? ROWS.find((r) => r.name_en === bare)?.name_fr : undefined;
+  if (french) return french;
+  const m = bare.match(/^(Consulate General|Consulate|Embassy) of Algeria in (.+)$/);
+  if (!m) return post;
   const kind = m[1];
   const city = arabicPlace(m[2], lang);
   if (lang === "fr") return `${kind === "Embassy" ? "Ambassade" : kind === "Consulate General" ? "Consulat général" : "Consulat"} d'Algérie à ${city}`;
@@ -107,7 +126,10 @@ export function officeSentence(lang: Locale, rawPlace: string, post: string): st
   const place = arabicPlace(rawPlace, lang);
   switch (lang) {
     case "fr":
-      return `Pour ${place}, le poste compétent est : ${office}.`;
+      // A country takes an article in French ("pour le Japon"), so it is named without a preposition.
+      return COUNTRY_FR[place]
+        ? `Pays de résidence : ${COUNTRY_FR[place]}. Le poste compétent est : ${office}.`
+        : `Pour ${frenchCity(place)}, le poste compétent est : ${office}.`;
     case "ar":
     case "dz":
       // "لـ" + "القنصلية" is written "للقنصلية" (the alif of the article drops); without the article it stays "لـسفارة".
