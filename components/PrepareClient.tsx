@@ -14,6 +14,7 @@ import {
   DETAIL_FIELDS,
   emptyDetails,
   initialPlace,
+  isInAppBrowser,
   LETTER_LANGS,
   OPTIONAL_FIELDS,
   type DetailField,
@@ -119,10 +120,12 @@ export function PrepareClient({ dict, locale, procedures, letters, formLabels, i
   const [today, setToday] = useState<Date | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [savedCity, setSavedCity] = useState("");
+  const [inApp, setInApp] = useState(false);
 
   // Read back saved details (only if the person chose "remember"). Runs once, in the browser.
   useEffect(() => {
     setToday(new Date());
+    setInApp(isInAppBrowser(navigator.userAgent));
     try {
       setPlaceState(initialPlace(localStorage.getItem(PLACE_KEY), localStorage.getItem(PLACE_WHEN_KEY), localStorage.getItem(WHERE_KEY)));
     } catch {
@@ -246,6 +249,10 @@ export function PrepareClient({ dict, locale, procedures, letters, formLabels, i
       <style dangerouslySetInnerHTML={{ __html: PRINT_CSS }} />
 
       <div className="space-y-10 print:hidden">
+        {inApp && (
+          // Said before the form: what's typed here doesn't follow to the other browser.
+          <p id="prep-inapp" role="status" className="max-w-prose rounded-2xl border border-line border-s-4 border-s-alert bg-surface px-4 py-3 text-[0.9375rem]">{t.inApp}</p>
+        )}
         <p className="flex max-w-prose gap-3 rounded-2xl border border-line border-s-4 border-s-brand bg-surface px-4 py-3 text-[0.9375rem]">
           <LockIcon />
           <span>

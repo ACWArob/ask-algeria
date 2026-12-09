@@ -269,6 +269,11 @@ function isoToDate(s: string): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+/** Facebook, Instagram, LinkedIn… open links inside the app, where printing and downloads often do nothing. */
+export function isInAppBrowser(ua: string): boolean {
+  return /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|musical_ly|TikTok|;\s?wv\)/.test(ua);
+}
+
 /** A birth date we can put on a form: empty, or between 1900 and today. */
 export function birthDateOk(value: string, today: Date): boolean {
   if (!value) return true;

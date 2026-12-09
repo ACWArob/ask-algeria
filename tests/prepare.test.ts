@@ -18,6 +18,7 @@ import {
   cleanDetails,
   emptyDetails,
   initialPlace,
+  isInAppBrowser,
   mentionsOffice,
   officeWords,
   PROCEDURES,
@@ -323,5 +324,21 @@ describe("birth date", () => {
   it("is refused in the future or before 1900", () => {
     for (const ok of ["", "1900-01-01", "1991-05-04", "2026-12-09"]) expect(birthDateOk(ok, today), ok).toBe(true);
     for (const bad of ["2026-12-10", "2031-05-04", "0085-05-04", "1899-12-31"]) expect(birthDateOk(bad, today), bad).toBe(false);
+  });
+});
+
+describe("in-app browsers", () => {
+  it("are told apart from normal ones", () => {
+    for (const ua of [
+      "Mozilla/5.0 (Linux; Android 14; SM-A145F; wv) AppleWebKit/537.36 Version/4.0 Chrome/126.0 Mobile Safari/537.36",
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 [FBAN/FBIOS;FBAV/470.0]",
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 340.0",
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 [LinkedInApp]/9.30",
+    ]) expect(isInAppBrowser(ua), ua).toBe(true);
+    for (const ua of [
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+      "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/126.0 Mobile Safari/537.36",
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0",
+    ]) expect(isInAppBrowser(ua), ua).toBe(false);
   });
 });

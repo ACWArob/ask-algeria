@@ -355,6 +355,7 @@
     },
     "unavailableHere": "« {procedure} » n'est préparé ici que pour les personnes vivant à l'étranger. Choisissez « À l'étranger » ci-dessus, ou une autre démarche ci-dessous.",
     "birthDateInvalid": "Vérifiez cette date : elle ne peut pas être dans le futur ni avant 1900. Elle reste vide dans vos documents.",
+    "inApp": "Vous avez ouvert cette page dans une application, où l'impression et le téléchargement ne fonctionnent souvent pas. Ouvrez-la dans le navigateur du téléphone (Chrome ou Safari) avant de saisir vos informations.",
     "officeHint": {
       "consulate": "Pour cette situation : le consulat ou l'ambassade où vous êtes immatriculé(e).",
       "apc": "Pour cette situation : votre commune (APC).",
