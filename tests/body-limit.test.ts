@@ -6,6 +6,13 @@ const big = (n: number) => JSON.stringify({ question: "renew passport", lang: "e
 const req = (url: string, body: string) => new Request(url, { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": `10.3.${Math.floor(Math.random() * 250)}.1` }, body });
 
 describe("request body size", () => {
+  it("counts UTF-8 bytes when the request omits its length", async () => {
+    const { readText, BodyTooLarge } = await import("@/lib/body");
+    const body = () => new Request("http://localhost", { method: "POST", body: "é" });
+    await expect(readText(body(), 1)).rejects.toBeInstanceOf(BodyTooLarge);
+    await expect(readText(body(), 2)).resolves.toBe("é");
+  });
+
   it("search and written answers refuse oversized bodies before parsing them", async () => {
     vi.stubEnv("MOCK_LLM", "1");
     const search = await import("@/app/api/search/route");

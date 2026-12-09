@@ -7,9 +7,25 @@ export class BodyTooLarge extends Error {}
 export async function readText(req: Request, max: number): Promise<string> {
   const declared = Number(req.headers.get("content-length") ?? 0);
   if (declared > max) throw new BodyTooLarge();
-  const text = await req.text();
-  if (text.length > max) throw new BodyTooLarge();
-  return text;
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let text = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return text + decoder.decode();
+      bytes += value.byteLength;
+      if (bytes > max) {
+        void reader.cancel().catch(() => {});
+        throw new BodyTooLarge();
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
 }
 export async function readJson<T = unknown>(req: Request, max: number): Promise<T> {
   const v: unknown = JSON.parse(await readText(req, max));
