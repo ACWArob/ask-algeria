@@ -113,3 +113,12 @@ describe("closing a report", () => {
   });
 });
 
+describe("filing a report", () => {
+  it("waits for a slow store instead of refusing the visitor's report", async () => {
+    const s = store();
+    s.delayMs = 80;
+    await fileReport(draft({ question: "slow" }));
+    s.delayMs = 0;
+    expect((await listReports())[0].question).toBe("slow");
+  });
+});

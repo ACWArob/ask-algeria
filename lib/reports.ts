@@ -196,7 +196,7 @@ export async function fileReport(draft: ReportDraft, now = Date.now(), env: Env 
     ["LPUSH", INDEX_KEY, report.id],
     ["LTRIM", INDEX_KEY, 0, MAX_LIST - 1],
     ...(member ? [["SADD", DISPUTED_KEY, member]] : []),
-  ]);
+  ], { critical: true }); // a slow store must not lose a report
   if (!written) throw new Error("Shared store did not confirm the report write");
   if (member) mem().disputed.add(member);
   mem().cache = null;
