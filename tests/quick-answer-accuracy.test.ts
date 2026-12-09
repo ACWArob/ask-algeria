@@ -274,3 +274,12 @@ describe("an entry-visa question is not answered with the visa-extension file", 
     expect(urls(ask("Comment prolonger mon visa en Algérie ?", "fr", "oran")).join()).toMatch(/prolongation/);
   });
 });
+
+describe("an internet-offers question is not answered with online court services", () => {
+  it("fr: offres de connexion Internet", () => {
+    for (const p of BOTH) {
+      const r = ask("Quelles sont les différentes offres de connexion Internet disponibles en Algérie?", "fr", p);
+      expect(urls(r).filter((u) => /mjustice/.test(u)), p).toEqual([]);
+    }
+  });
+});

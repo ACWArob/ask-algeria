@@ -51,6 +51,8 @@ const GENERIC = new Set(["renewal", "fees", "documents", "lost", "appointment", 
 const VARIANT = new Set(["laissez_passer", "emergency"]);
 /** Subjects that share a word with another ("immatriculation" consulaire / du véhicule): a page titled with one the person didn't ask about is off topic. */
 const UNASKED_SUBJECT = new Set(["vehicle", "micro_import", "visa_extension"]);
+/** Words every site uses in passing ("by internet"): only a page titled for them is about them. */
+const TITLE_ONLY = new Set(["internet"]);
 
 export function pageOnTopic(question: string, page: QuickPage): boolean {
   const exp = expandQuery(question);
@@ -80,6 +82,7 @@ export function coversTopic(question: string, title: string, text: string): bool
     return main.some((i) => coversGroup(toks, set, exp.groups[i]));
   };
   if (hit(title)) return true;
+  if (main.every((i) => TITLE_ONLY.has(exp.concepts[i]))) return false;
   let lines = 0;
   for (const line of text.slice(0, 8000).split(/\n+|(?<=[.!?؟])\s+/)) if (line.length > 3 && hit(line) && ++lines >= 2) return true;
   return false;
