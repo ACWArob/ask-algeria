@@ -354,6 +354,7 @@
       "consularNo": "Consular registration number"
     },
     "unavailableHere": "“{procedure}” is prepared here only for people living outside Algeria. Choose “Outside Algeria” above, or pick another procedure below.",
+    "birthDateInvalid": "Check this date: it can't be in the future or before 1900. It is left blank in your documents.",
     "officeHint": {
       "consulate": "For this situation: the consulate or embassy where you are registered.",
       "apc": "For this situation: your commune (APC).",

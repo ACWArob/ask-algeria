@@ -8,6 +8,7 @@ import type { Dict, Locale } from "@/lib/i18n";
 import { EXTRA } from "@/lib/i18n-extra";
 import { packetFiles } from "@/lib/packet-html";
 import {
+  birthDateOk,
   buildPacket,
   cleanDetails,
   DETAIL_FIELDS,
@@ -237,6 +238,7 @@ export function PrepareClient({ dict, locale, procedures, letters, formLabels, i
   }
 
   const set = (f: DetailField, value: string) => setDetails((d) => ({ ...d, [f]: value }));
+  const badBirthDate = Boolean(today) && !birthDateOk(details.birthDate, today!);
   const ready = Boolean(proc && situation);
 
   return (
@@ -324,10 +326,13 @@ export function PrepareClient({ dict, locale, procedures, letters, formLabels, i
                     inputMode={f === "nin" || f === "consularNo" ? "numeric" : undefined}
                     value={details[f]}
                     onChange={(e) => set(f, e.target.value)}
-                    aria-describedby={f === "office" ? "prep-office-hint" : undefined}
+                    aria-describedby={f === "office" ? "prep-office-hint" : f === "birthDate" && badBirthDate ? "prep-birthDate-error" : undefined}
+                    aria-invalid={f === "birthDate" && badBirthDate ? true : undefined}
+                    min={f === "birthDate" ? "1900-01-01" : undefined}
                     className={`field ${k.dir === "ltr" && rtl ? "text-end" : ""}`}
                     maxLength={300}
                   />
+                  {f === "birthDate" && badBirthDate && <p id="prep-birthDate-error" role="alert" className="mt-1.5 text-sm font-semibold text-alert">{t.birthDateInvalid}</p>}
                   {f === "office" && <p id="prep-office-hint" className="mt-1.5 text-sm text-muted">{t.officeHint[situation.office]}</p>}
                 </div>
               );

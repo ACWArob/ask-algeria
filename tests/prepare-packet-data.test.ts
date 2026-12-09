@@ -181,3 +181,10 @@ describe("the packet and what the person already told us", () => {
     for (const i of typed) expect(i.text).not.toMatch(/London/);
   });
 });
+
+it("an impossible birth date is left blank in the letter and the details sheet", () => {
+  const proc = prepareProcedures("en").find((p) => p.slug === "passport")!;
+  const s = proc.situations.find((x) => x.id === "passport-renewal")!;
+  const pk = packetFor("en", proc, s, "fr", { details: { ...emptyDetails(), birthDate: "2031-05-04" } });
+  expect(JSON.stringify(pk)).not.toContain("2031");
+});

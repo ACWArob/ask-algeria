@@ -269,8 +269,17 @@ function isoToDate(s: string): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+/** A birth date we can put on a form: empty, or between 1900 and today. */
+export function birthDateOk(value: string, today: Date): boolean {
+  if (!value) return true;
+  const d = isoToDate(value);
+  return Boolean(d) && d! <= today && value >= "1900";
+}
+
 export function buildPacket(i: PacketInput): Packet {
-  const { details: d, text: t, letter: L, situation: s } = i;
+  const { text: t, letter: L, situation: s } = i;
+  // A date in the future or before 1900 is a typing mistake: leave the line blank to fill in by hand.
+  const d = birthDateOk(i.details.birthDate.trim(), i.today) ? i.details : { ...i.details, birthDate: "" };
   const v = (x: string) => x.trim();
   const ui: PacketMeta = { lang: i.uiLang, dir: i.uiDir };
   const prepared = fill(t.prepared, { date: i.formatDate(i.today, i.uiLang) });

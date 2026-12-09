@@ -13,6 +13,7 @@ import { EXTRA } from "@/lib/i18n-extra";
 import { LOCALES } from "@/lib/i18n";
 import { docHtml, packetFiles } from "@/lib/packet-html";
 import {
+  birthDateOk,
   buildPacket,
   cleanDetails,
   emptyDetails,
@@ -314,5 +315,13 @@ describe("where the person lives", () => {
     expect(initialPlace("abroad", "abroad", where("dz"))).toBe("algeria"); // home page changed since
     expect(initialPlace("abroad", "", where("dz"))).toBe("algeria"); // answered on the home page since
     expect(initialPlace("abroad", null, "not json")).toBe("abroad");
+  });
+});
+
+describe("birth date", () => {
+  const today = new Date(2026, 11, 9);
+  it("is refused in the future or before 1900", () => {
+    for (const ok of ["", "1900-01-01", "1991-05-04", "2026-12-09"]) expect(birthDateOk(ok, today), ok).toBe(true);
+    for (const bad of ["2026-12-10", "2031-05-04", "0085-05-04", "1899-12-31"]) expect(birthDateOk(bad, today), bad).toBe(false);
   });
 });
