@@ -55,6 +55,8 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 
 ## Lessons
 
+- 2026-12-09 — after a "Lyon" chip a nationality question was written from Lyon's passport pages, and a passport-fee answer had no fee page — a chip or short follow-up searches and filters on the question before it, and the written answer always gets the free quick answer's pages (tests/written-context.test.ts).
+
 - 2026-12-09 — translations lost "[illegible]", "[removed]" and bracketed names because they went through the answer renderer's citation clean-up, and MOCK output has no such text — render visitor documents with `<Markdown document>`, and test /translate with realistic replies (qa/understand-doc.browser.mjs).
 - 2026-12-09 — a phone in dark mode printed near-white text on white, and "New York" or "للجزائر" typed as the office claimed other consulates' rules — apply the dark theme to `screen` only, and drop generic words before matching an office name (qa/prepare-file.browser.mjs).
 
