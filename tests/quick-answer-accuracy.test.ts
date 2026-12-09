@@ -45,3 +45,9 @@ describe("Bac results questions lead with the results page", () => {
     for (const p of BOTH) expect(leadUrl(ask(q, lang, p)), p).toContain("bac.onec.dz");
   });
 });
+
+describe("auto-entrepreneur written in Arabic letters", () => {
+  it.each(BOTH)("dz homepage example (%s)", (p) => {
+    expect(leadUrl(ask("كيفاش نتسجّل أوطو أونتروبرونور؟", "dz", p))).toContain("anae.dz");
+  });
+});

@@ -51,7 +51,7 @@ export const CONCEPTS: Record<string, string[]> = {
   tax: ["tax", "taxes", "impôt", "impôts", "impot", "fiscal", "fiscale", "الضرائب", "ضريبة", "جباية", "jibayatic", "jibayat", "nif", "déclaration fiscale"],
   fiscal_stamp: ["fiscal stamp", "timbre fiscal", "timbres fiscaux", "droits de timbre", "tabioucom", "الطوابع الجبائية", "طابع جبائي", "stamp duty"],
   business: ["registre de commerce", "commercial register", "cnrc", "sidjilcom", "السجل التجاري", "création d'entreprise", "company registration", "entreprise", "business"],
-  auto_entrepreneur: ["auto-entrepreneur", "auto entrepreneur", "anae", "مقاول ذاتي", "المقاول الذاتي"],
+  auto_entrepreneur: ["auto-entrepreneur", "auto entrepreneur", "anae", "مقاول ذاتي", "المقاول الذاتي", "أوطو أونتروبرونور", "اوطو انتربرونور", "أوطو انتربرونور", "oto entrepreneur"],
   startup: ["startup", "start-up", "label startup", "مؤسسة ناشئة", "incubateur"],
   bac: ["bac", "baccalauréat", "baccalaureat", "baccalaureate", "بكالوريا", "البكالوريا", "باك", "lbac"],
   results: ["result", "results", "résultat", "résultats", "resultat", "resultats", "نتائج", "نتيجة", "النتائج"],
