@@ -1,13 +1,10 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { getDict } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { notFoundMeta } from "@/lib/seo-page";
 
 /** Through metadata: a <title> in the body comes after the layout's "Ask Algeria" in <head>, so the tab ignored it. */
-export async function generateMetadata(): Promise<Metadata> {
-  const dict = getDict(await getLocale());
-  return { title: { absolute: `${dict.notFound.title} · ${dict.brand.name}` } };
-}
+export const generateMetadata = notFoundMeta;
 
 /** 404 inside the site layout (a guide or consulate that doesn't exist): the layout already has the strip and header. */
 export default async function SiteNotFound() {

@@ -11,7 +11,7 @@ import { MISSION_STRINGS, topicLabel } from "@/lib/i18n-mission";
 import { localCity, localHours, localNote, localJurisdiction, localPhone } from "@/lib/mission-i18n";
 import { findMission, groupByTopic, hasLaissezPasser, missionBadge, missionNotes, missionRecords, toPageLink } from "@/lib/mission-page";
 import { missionCountry, missionName, parsePhone, safeUrl } from "@/lib/missions";
-import { pageMeta } from "@/lib/seo-page";
+import { notFoundMeta, pageMeta } from "@/lib/seo-page";
 import { JsonLd } from "@/components/JsonLd";
 import { getUrlLang } from "@/lib/i18n/server";
 import { breadcrumbJsonLd } from "@/lib/seo";
@@ -30,7 +30,7 @@ const BADGE_STYLE: Record<string, string> = {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const m = findMission((await params).id);
-  if (!m) return {};
+  if (!m) return notFoundMeta();
   const locale = await getLocale();
   const name = missionName(m, locale);
   const city = localCity(m.city, locale);

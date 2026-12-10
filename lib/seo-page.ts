@@ -11,3 +11,9 @@ export async function pageMeta(
   const locale = await getLocale();
   return pageMetadata({ path, locale, urlLang: await getUrlLang(), ...text(locale, getDict(locale)) });
 }
+
+/** The tab title of a 404. A page that calls notFound() returns this from its own generateMetadata. */
+export async function notFoundMeta(): Promise<Metadata> {
+  const dict = getDict(await getLocale());
+  return { title: { absolute: `${dict.notFound.title} · ${dict.brand.name}` } };
+}

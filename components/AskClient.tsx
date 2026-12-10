@@ -5,7 +5,7 @@ import { fmt, LANGUAGE_NAMES } from "@/lib/i18n/core";
 import type { Dict, Locale } from "@/lib/i18n";
 import { redact } from "@/lib/redact";
 import type { AskMeta } from "@/lib/types";
-import { CHAT_KEY, loadChat, saveChat, settleFailed, type SavedTurn } from "@/lib/ask-session";
+import { CHAT_KEY, loadChat, saveChat, settleFailed, settleInterrupted, type SavedTurn } from "@/lib/ask-session";
 import type { InstantResult } from "@/lib/instant";
 import type { Where, WhereOptions } from "@/lib/where";
 import dynamic from "next/dynamic";
@@ -142,15 +142,7 @@ export const AskClient = forwardRef<
    */
   const abortCurrent = useCallback((keep?: number) => {
     abortRef.current?.abort();
-    setTurns((ts) =>
-      ts.map((x) =>
-        x.id === keep || (x.status !== "loading" && x.status !== "streaming")
-          ? x
-          : x.answer || x.results
-            ? { ...x, status: "done" as const }
-            : { ...x, status: "error" as const, error: t.error },
-      ),
-    );
+    setTurns((ts) => ts.map((x) => (x.id === keep || (x.status !== "loading" && x.status !== "streaming") ? x : settleInterrupted(x, t.error))));
     const ac = new AbortController();
     abortRef.current = ac;
     return ac;
@@ -389,7 +381,11 @@ export const AskClient = forwardRef<
       },
     });
   }
+  /** When the last question left the box, so a second press of Enter isn't answered with "type a question". */
+  const sentAt = useRef(0);
   function send() {
+    if (!q.trim() && Date.now() - sentAt.current < 1500) return;
+    if (q.trim()) sentAt.current = Date.now();
     stopVoice.current?.();
     void ask(q);
   }

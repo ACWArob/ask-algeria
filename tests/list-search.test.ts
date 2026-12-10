@@ -23,6 +23,13 @@ describe("list search", () => {
     }
   });
 
+  it("keeps Germany in Arabic apart from Romania", () => {
+    for (const typed of ["ألمانيا", "المانيا"]) {
+      expect(missions(typed)).toContain("embberlin");
+      expect(missions(typed)).not.toContain("embbucharest");
+    }
+  });
+
   it("matches everything for an empty box and nothing for nonsense", () => {
     expect(missions("  ")).toHaveLength(MISSIONS.length);
     expect(missions("narnia")).toEqual([]);

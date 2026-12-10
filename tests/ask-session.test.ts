@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadChat, saveChat, settleFailed, type SavedTurn } from "@/lib/ask-session";
+import { loadChat, saveChat, settleFailed, settleInterrupted, type SavedTurn } from "@/lib/ask-session";
 
 const done: SavedTurn = {
   id: 3, kind: "ai", lang: "fr", question: "et pour mon fils ?", place: "Lyon",
@@ -48,5 +48,15 @@ describe("ask again in the new page language", () => {
     const q = "Comment renouveler mon passeport à Lyon ?";
     expect(chooseAnswerLang("en", "fr", q)).toBe("fr");
     expect(chooseAnswerLang("en", "fr", q, true)).toBe("en");
+  });
+});
+
+describe("a follow-up sent while a written answer is loading", () => {
+  it("brings back the free results it was asked from, never a blank turn", () => {
+    expect(settleInterrupted({ ...done, status: "loading", answer: "" }, "x")).toMatchObject({ kind: "search", status: "done" });
+  });
+  it("keeps text already on screen, and says so when there is nothing", () => {
+    expect(settleInterrupted({ ...done, status: "streaming" }, "x")).toMatchObject({ kind: "ai", status: "done", answer: done.answer });
+    expect(settleInterrupted({ ...done, status: "loading", answer: "", results: null }, "x")).toMatchObject({ status: "error", error: "x" });
   });
 });
