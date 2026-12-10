@@ -54,11 +54,12 @@ export class Kv {
    * Returns each command's result, or null if anything failed.
    * `critical` is for the paid-answer gate, which fails closed (a failure there turns written answers off for that
    * visitor): it waits up to criticalTimeoutMs, retries once, and is not held back by an earlier failure's skip window.
+   * `once` drops the retry, for a command that must not run twice (settling a call's cost).
    */
-  async pipeline(cmds: Cmd[], opts: { critical?: boolean } = {}): Promise<unknown[] | null> {
+  async pipeline(cmds: Cmd[], opts: { critical?: boolean; once?: boolean } = {}): Promise<unknown[] | null> {
     if (cmds.length === 0) return [];
     if (!opts.critical && this.now() < this.downUntil) return null;
-    const tries = opts.critical ? 2 : 1;
+    const tries = opts.critical && !opts.once ? 2 : 1;
     for (let i = 0; i < tries; i++) {
       const r = await this.once(cmds, opts.critical ? this.criticalTimeoutMs : this.warm ? this.timeoutMs : this.firstTimeoutMs);
       if (r) return r;

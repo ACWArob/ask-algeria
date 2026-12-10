@@ -2,11 +2,10 @@ import { NextResponse } from "next/server";
 import { aiState, aiStatus, authErrorCounts, checkAiKey } from "@/lib/health";
 import { anthropic } from "@/lib/llm";
 import { isMock, MODELS } from "@/lib/config";
-import { sharedKv } from "@/lib/kv";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { searchChunks } from "@/lib/search";
 import { corpusById } from "@/lib/corpus";
-import { overBudget } from "@/lib/spend";
+import { budgetState } from "@/lib/spend";
 import { dailyMetrics } from "@/lib/metrics";
 import { coolingDown, surgeOn } from "@/lib/surge";
 import modelEval from "@/data/model-eval.json";
@@ -32,8 +31,7 @@ export async function GET(req: Request) {
   } catch (err) {
     console.error("[health] search failed:", err instanceof Error ? err.message : err);
   }
-  const kv = sharedKv();
-  const store = kv ? ((await kv.get("aa:health:ping")).ok ? "ok" : "down") : "none";
+  const { over, store } = await budgetState();
   // Free access check, cached 10 min: an expired or rejected API key shows up before a visitor hits it.
   // Token counting is free and goes through the same permission as answers (listing models doesn't).
   const access =
@@ -44,7 +42,7 @@ export async function GET(req: Request) {
       : null;
   const ai = await aiState().catch(() => null);
   const aiNow = ai ? aiStatus(ai) : "ok";
-  const paused = process.env.AI_DISABLED === "1" || process.env.AI_DISABLED === "true" ? "disabled" : overBudget() ? "daily_budget" : null;
+  const paused = process.env.AI_DISABLED === "1" || process.env.AI_DISABLED === "true" ? "disabled" : over ? "daily_budget" : null;
   // ?eval=1: the DeepSeek-vs-Claude results from a build that ran scripts/build-eval.mjs (no keys, no visitor data).
   if (new URL(req.url).searchParams.get("eval") === "1") {
     return NextResponse.json(modelEval, { headers: { "Cache-Control": "no-store" } });
