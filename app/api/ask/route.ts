@@ -31,7 +31,7 @@ import { isBotRequest } from "@/lib/botid";
 import { allowAi, budgetShare, registerPrice, reserveAiCall, textTokenBound, unbilledRejection, type Block, type Usage } from "@/lib/spend";
 import { localExpansion, localExpansionDecision } from "@/lib/expand-local";
 import { refusalText, topicGate } from "@/lib/topic-gate";
-import { hostOf, isMissionHost, mentionsMission, missionPostFromText, nationalityCountry, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
+import { hostOf, isMissionHost, mentionsMission, missionPostFromText, nationalityCountry, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, officeCountry, otherMissionHosts } from "@/lib/missions";
 import { isOfficialUrl } from "@/lib/official-hosts";
 import { coversOwnWords, coversTopic } from "@/lib/quick-answer";
 import { recordsByLink } from "@/lib/dead-links";
@@ -336,7 +336,7 @@ export async function POST(req: Request) {
   const abroad = post ? !post.inAlgeria : Boolean(multiPostCountry);
   const excludeDomains = [
     // Other countries' consulates, also when the person's own mission has no website (lib/missions otherMissionHosts).
-    ...otherMissionHosts(post?.domains ?? null, Boolean(post?.inAlgeria), multiPostCountry ?? namedCountry ?? (topics.includes("consular_visa") ? nationalityCountry(question) : null)),
+    ...otherMissionHosts(post?.domains ?? null, Boolean(post?.inAlgeria), multiPostCountry ?? namedCountry ?? officeCountry(post) ?? (topics.includes("consular_visa") ? nationalityCountry(question) : null)),
     // Someone living abroad goes through a consulate: a wilaya's local procedure would mislead them.
     ...(abroad ? WILAYA_PORTALS : []),
     // In Algeria: only their own wilaya's portal; another wilaya's local procedure isn't theirs.

@@ -40,7 +40,7 @@ export function chooseAnswerLang(selected: Locale, detected: Locale | null, ques
  */
 const GLOSSARY: [RegExp, string][] = [
   [/باسبور|جواز|passe?port|passpor/i, "passport passeport biometric جواز السفر"],
-  [/12\s?s|12\s?خ|s12|ميلاد|naissance|birth/i, "12S birth certificate extrait de naissance شهادة الميلاد"],
+  [/12\s?(?:s|خ|[اأإ]س(?![\u0621-\u064A]))|s12|ميلاد|naissance|birth/i, "12S birth certificate extrait de naissance شهادة الميلاد"],
   [/كازي|السوابق|casier|criminal|judiciaire/i, "criminal record casier judiciaire bulletin صحيفة السوابق العدلية"],
   [/جنسي|nationalit/i, "nationality certificate certificat de nationalité شهادة الجنسية"],
   [/لاكارط(?!\s*(?:ال)?(?:كونس|قنصل))|بطاقة التعريف|ديدونتيتي|identit|(?<![\p{L}\p{N}])id[ -]?cards?(?![\p{L}\p{N}])|\bcni\b/iu, "national identity card CNIBE carte d'identité بطاقة التعريف"],
@@ -65,20 +65,20 @@ export function glossaryQueries(text: string): string[] {
 /** Corpus topic slugs that the question is about (used to boost matching pages). */
 const TOPIC_RULES: [RegExp, string[]][] = [
   [/باسبور|جواز|pass?e?port|pass?por|passprt|laissez/i, ["passport"]],
-  [/لاكارط(?!\s*(?:ال)?(?:كونس|قنصل))|بطاقة التعريف|ديدونتيتي|identit|carte nationale|(?<![\p{L}\p{N}])id[ -]?cards?(?![\p{L}\p{N}])|\bcni/iu, ["cni"]],
-  [/12\s?s|12\s?خ|s12|ميلاد|(?<![a-z])milad(?![a-z])|naiss[ae]nce|birth/i, ["birth_certificate", "civil_status"]],
+  [/لاكارط(?!\s*(?:ال)?(?:كونس|قنصل))|بطاقة التعريف|ديدونتيتي|identit|carte nationale|(?<![\p{L}\p{N}])(?:id[ -]?cards?|my id)(?![\p{L}\p{N}'])|\bcni/iu, ["cni"]],
+  [/12\s?(?:s|خ|[اأإ]س(?![\u0621-\u064A]))|s12|ميلاد|(?<![a-z])milad(?![a-z])|naiss?[ae]nce|birth/i, ["birth_certificate", "civil_status"]],
   [/زواج|mariage|marriage|get(?:ting)? married|to marry|(?:se|me|nous) marier|طلاق|divorce|وفاة|توفي|توفى|جثمان|décès|deces|décéd|deced|rapatri|repatriat|death|died|passed away|livret|دفتر العائلة|état civil|etat civil|حالة مدنية/i, ["civil_status"]],
-  [/كازي|السوابق|casier|criminal|judiciaire/i, ["criminal_record", "justice"]],
+  [/كازي|السوابق|casier|crimin[ae]l|judiciaire/i, ["criminal_record", "justice"]],
   [/جنسي|nationalit|citizenship|citoyennet|مواطنة/i, ["nationality"]],
   [/تسجيل قنصلي|التسجيل القنصلي|بطاقة قنصلية|البطاقة القنصلية|(?:لا)?كارط\s*(?:ال)?(?:كونس[وي]لار|قنصلي)|(?:أسجل|اسجل|نسجل|نتسجل|تسجيل)\s*(?:نفسي|روحي)?\s*(?:في|ف|فى)\s*(?:ال)?قنصلي|immatricul|consular (?:card|registration)|carte consulaire|regist\w* (?:\w+ ){0,3}(?:at|with) (?:the )?(?:\w+ )?(?:consulate|embassy)|inscri\w* (?:\w+ ){0,2}(?:au |à l'|a l')(?:consulat|ambassade)|ns[ae]jj?el (?:rouhi |rohi )?(?:f |fel )?(?:l)?consulat|karta? consulaire|l?carte consulaire|(?:deregist|unregist)\w* (?:from|at) (?:the )?(?:\w+ )?(?:consulate|embassy)|désinscri\w* (?:\w+ ){0,2}(?:du|de la|de l'|au) ?(?:consulat|ambassade)|radiation consulaire|الشطب من (?:ال)?(?:قنصلية|سجل القنصلي)/i, ["consular_registration"]],
   [/توكيل|وكالة|procuration|power of attorney|légalis|legalis|apostil|تصديق|مصادقة|أصادق|اصادق|نصادق|authenticat|certif\w* conforme/i, ["legalization"]],
-  [/(?:ال)?خدمة (?:ال)?وطنية|(?:ال)?خدمة (?:ال)?عسكرية|service national|service militaire|national service|military|sarvis|سرفيس|سورسي|(?<![a-z])sursis(?![a-z])|khdma nationale/i, ["national_service"]],
+  [/(?:ال)?خدمة (?:ال)?وطنية|(?:ال)?خدمة (?:ال)?عسكرية|service national|service militaire|national service|milit[ae]ry|sarvis|سرفيس|سورسي|(?<![a-z])sursis(?![a-z])|khdma nationale/i, ["national_service"]],
   [/فيزا|visa|تأشيرة/i, ["consular_visa"]],
   [/permis|رخصة|بيرمي|(?<![a-z])l?bermi(?![a-z])|kart gri[sz]|driving|carte grise|كارط غريز|immatriculation (de|du) v|véhicule|vehicle|car\b|طوموبيل/i, ["driving_vehicle"]],
   [/ضراي?ب|ضرائب|impôt|impot|tax|جبايت|jibayat|nif\b/i, ["tax"]],
   // Retirement is the CNR's (pension) and a life certificate is a consulate paper: neither is the CNAS card guide.
   [/كناس|cnas|casnos|كازنوس|ضمان|شفاء|chifa|allocation(?!s? touristique)|منحة عائلية/i, ["social_security"]],
-  [/retraite|retire|pension|تقاعد|cnr\b|certificat de vie|life certificate|شهادة الحياة|شهادة حياة/i, ["pension"]],
+  [/retraite|retire|pension|تقاعد|معاش(?![\u0621-\u0647\u0649])|cnr\b|certificat de vie|life certificate|شهادة الحياة|شهادة حياة/i, ["pension"]],
   [/allocation touristique|droit de change|change (?:pour|de) voyage|devises?|منحة السفر|المنحة السياحية|حق الصرف|euros? (?:pour|de) voyage/i, ["banking"]],
   [/chômage|chomage|unemploy|بطالة|anem|minha|منحة البطالة|emploi|job|خدمة/i, ["employment"]],
   [/(?<!\p{L})[وبل]?عدل(?!\p{L})|aadl|سكن|logement|housing|lpp|lpl/iu, ["housing"]],

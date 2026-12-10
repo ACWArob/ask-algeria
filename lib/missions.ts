@@ -102,8 +102,14 @@ export function parsePhone(entry: string): { label: string | null; display: stri
   const m = /^\s*([^:+\d][^:]*):\s*(.+)$/.exec(entry);
   const label = m ? m[1].trim() : null;
   const display = (m ? m[2] : entry).trim();
-  // Only the first number is dialable: "+33 1 50 74/75/77" lists several endings, and "a / b" lists two numbers.
-  const first = display.split(/\s*(?:\/|;|,|\bor\b|\bou\b|أو)\s*/u)[0];
+  // Only the first number is dialable: "a - b", "a; b" and "a / b" list two numbers.
+  const parts = display.split(/\s*(?:;|,|\s[-–]\s|\bor\b|\bou\b|أو)\s*/u)[0].split("/");
+  // "+33 1 50 74/75/77" lists several endings, but the slash in "+32 2/537.82.41" is part of the number.
+  let first = parts.shift()!;
+  while (parts.length && first.replace(/\(0\)|\D/g, "").length < 7) first += parts.shift();
+  first = first.trim().replace(/^\(\s*\+/, "+");
+  // The trunk 0 in brackets ("+81 (0)3", "+61 (02)") is dropped when dialling from the country code. Italy keeps it.
+  if (first.startsWith("+") && !first.startsWith("+39")) first = first.replace(/\(\s*0(\d*)\s*\)/, "$1");
   const digits = first.replace(/(?!^\+)[^\d]/g, "");
   return { label, display, tel: digits.replace(/\D/g, "").length >= 6 ? digits : null };
 }
@@ -361,6 +367,11 @@ export function otherMissionHosts(postDomains: string[] | null, inAlgeria: boole
   const foreign = postDomains ? foreignMissionHosts(postDomains, inAlgeria) : [];
   if (foreign.length) return foreign;
   return country && !inAlgeria ? foreignMissionHostsForCountry(country) : [];
+}
+
+/** The office's country, from its mission record: a mission without a website can't be told by its hosts. */
+export function officeCountry(office: { post: string } | null): string | null {
+  return (office && MISSIONS.find((m) => m.name_en === office.post)?.country) || null;
 }
 
 let allHosts: Set<string> | null = null;
