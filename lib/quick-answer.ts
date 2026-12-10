@@ -179,7 +179,7 @@ type L4 = Record<"en" | "fr" | "ar" | "dz", string>;
 export interface GuideLike {
   /** `onlyIf`: a section shown only when the question matches it (leaving the register is not how to join it). */
   /** `abroadOnly`: not shown to a resident in Algeria unless the question is about abroad or a consulate. */
-  sections: { id: string; title: L4; points: { text: L4; cites: string[] }[]; onlyIf?: RegExp; abroadOnly?: boolean; dzOnly?: boolean; leadsIf?: RegExp }[];
+  sections: { id: string; title: L4; points: { text: L4; cites: string[] }[]; onlyIf?: RegExp; abroadOnly?: boolean; dzOnly?: boolean; leadsIf?: Pick<RegExp, "test"> }[];
   fees?: { inAlgeria?: true; office: L4; items: L4; payment: L4; cites: string[] }[];
 }
 export interface GuideAnswer {

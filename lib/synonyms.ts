@@ -12,7 +12,7 @@ const BABY_TERMS = ["nouveau-né", "newborn", "baby", "enfant né", "bébé"];
 
 export const CONCEPTS: Record<string, string[]> = {
   passport: ["passport", "passeport", "جواز السفر", "جواز", "باسبور", "الباسبور", "passpor", "pasport", "paspor"],
-  id_card: ["identity card", "id card", "carte d'identité", "carte nationale d'identité", "cni", "cnibe", "بطاقة التعريف", "لاكارط", "ديدونتيتي", "my id"],
+  id_card: ["identity card", "id card", "carte d'identité", "carte nationale d'identité", "cni", "cnibe", "بطاقة التعريف", "لاكارط", "ديدونتيتي"],
   birth_12s: ["12s", "12 s", "s12", "12 خ", "12خ", "12 اس", "12اس", "12 إس", "12إس", "acte de naissance spécial", "extrait de naissance", "birth certificate", "شهادة الميلاد", "شهادة ميلاد", "milad", "extrait de naisance", "extrai de naisance"],
   birth_registration: ["register birth", "birth registration", "déclaration de naissance", "transcription de naissance", "تسجيل المولود", "تسجيل الازدياد", "زيادة", ...BABY_TERMS, "inscrire mon enfant", "inscrire un enfant", "déclarer la naissance"],
   marriage: ["marriage", "mariage", "زواج", "عقد الزواج", "transcription de mariage", "acte de mariage", "zwaj", "get married", "getting married", "to marry", "se marier", "me marier", "nous marier"],

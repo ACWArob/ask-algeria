@@ -55,6 +55,7 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 
 ## Lessons
 
+- 2026-12-10 — widening the gate for missed questions let "my id on Discord" through, refused "a bakery to make bread" and sent "born in France, passport?" to birth registration — test the neighbouring question that must not change, not only the missed one.
 - 2026-12-10 — adding "son was born" synonyms emptied "register birth of my newborn" search: a concept's terms all join the query — to steer a guide use `leadsIf`, and run the full suite after any synonym change.
 - 2026-12-10 — a mission with no website (Casablanca) quoted London's rules again: the November fix covered a named country only — take the country from the office's mission record (lib/missions officeCountry).
 - 2026-12-10 — one slow store call left budget holds counted all day, and a budget refusal looked healthy — settle with `{ critical: true, once: true }`; /api/health reads the refusal flag, not just spend.

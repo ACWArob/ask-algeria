@@ -8,6 +8,7 @@ import { reserveAiCall, resetSpend } from "@/lib/spend";
 import { aiState, resetHealth } from "@/lib/health";
 import { count, dailyMetrics, flushMetrics, resetMetrics } from "@/lib/metrics";
 import { resetAnswerStore } from "@/lib/answer-cache";
+import { contentHash } from "@/lib/content-hash.mjs";
 import { fakeUpstash } from "./fake-upstash";
 
 const { create, stream } = vi.hoisted(() => ({ create: vi.fn(), stream: vi.fn() }));
@@ -63,6 +64,20 @@ describe("an exhausted daily budget", () => {
     expect((await reserveAiCall("claude-haiku-5-5", 700_000, 600)).ok).toBe(false);
     expect((await health()).ai.paused).toBe("daily_budget");
     expect((await reserveAiCall("claude-haiku-5-5", 700, 60)).ok).toBe(true);
+    expect((await health()).ai.paused).toBeNull();
+  });
+
+  it("clears when calls settle cheaply and leave room", async () => {
+    setSharedKv(fakeUpstash().kv);
+    env({ AI_DAILY_BUDGET_USD: "0.05" });
+    const held = [];
+    for (;;) {
+      const ticket = await reserveAiCall("claude-haiku-5-5", 7000, 600);
+      if (!ticket.ok) break;
+      held.push(ticket);
+    }
+    expect((await health()).ai.paused).toBe("daily_budget");
+    for (const ticket of held) await ticket.finish({ input_tokens: 100, output_tokens: 10 });
     expect((await health()).ai.paused).toBeNull();
   });
 
@@ -156,7 +171,7 @@ describe("warmed answers survive a redeploy of the same pages", () => {
   const versionFor = async (corpus: string, builtAt: string) => {
     const root = mkdtempSync(path.join(tmpdir(), "aa-version-"));
     mkdirSync(path.join(root, "data"));
-    writeFileSync(path.join(root, "data", "index.json"), JSON.stringify({ version: 2, corpus, builtAt, docs: 1 }));
+    writeFileSync(path.join(root, "data", "index.json"), JSON.stringify({ version: 2, content: corpus, builtAt, docs: 1 }));
     vi.spyOn(process, "cwd").mockReturnValue(root);
     vi.resetModules();
     return (await import("@/lib/answer-cache")).corpusVersion();
@@ -167,5 +182,17 @@ describe("warmed answers survive a redeploy of the same pages", () => {
     const first = await versionFor("aaaa", "2026-12-09T10:00:00.000Z");
     expect(await versionFor("aaaa", "2026-12-10T10:00:00.000Z")).toBe(first);
     expect(await versionFor("bbbb", "2026-12-10T10:00:00.000Z")).not.toBe(first);
+  });
+});
+
+describe("a corrected consulate record", () => {
+  it("starts a fresh answer cache, even with unchanged pages", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "aa-content-"));
+    writeFileSync(path.join(dir, "corpus.json"), "[]");
+    writeFileSync(path.join(dir, "missions.json"), '[{"phone":"+33 1"}]');
+    const before = contentHash(dir);
+    expect(contentHash(dir)).toBe(before);
+    writeFileSync(path.join(dir, "missions.json"), '[{"phone":"+33 2"}]');
+    expect(contentHash(dir)).not.toBe(before);
   });
 });

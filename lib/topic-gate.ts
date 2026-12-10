@@ -1,4 +1,4 @@
-import { detectLanguage, glossaryQueries, questionTopics } from "@/lib/detect";
+import { detectLanguage, glossaryQueries, questionTopics, MY_ID, PENSION_AR } from "@/lib/detect";
 import { detectPost } from "@/lib/posts";
 import { stripInvisible } from "@/lib/redact";
 import { expandQuery as synonymExpand } from "@/lib/synonyms";
@@ -94,7 +94,8 @@ const CREATIVE: RegExp[] = [
 /** Not about government services at all: recipes, sport, weather, markets, trivia. Refused even next to a real question. */
 const OFFTOPIC_HARD: RegExp[] = [
   /\b(?:recipes?|cook(?:ing)?|bake|baking|ingredients?|cuisiner)\b|\brecettes?\b(?!\s+(?:des?|d')\s*(?:impots?|contributions?|fiscale))/,
-  /\b(?:make|making)\s+(?:me\s+)?(?:(?:a|an|some|the)\s+)?(?:\w+\s+)?(?:cakes?|bread|cookies?|pancakes?|soup|salad|sauce|dessert)\b/,
+  // Only a question that is nothing but making a food: "a bakery to make bread" or "a cake business" is a trade.
+  /^\s*(?:(?:and|also|ok(?:ay)?|so|now|please|actually)\b[\s,]*)*(?:(?:how (?:do|can|should|would) (?:i|you|we)|how to|can you|could you)\s+)?(?:(?:tell|show|help|teach) me\s+(?:how\s+)?(?:to\s+)?)?(?:make|bake)\s+(?:me\s+)?(?:(?:a|an|some|the|my)\s+)?(?:\w+\s+)?(?:cakes?|bread|cookies?|pancakes?|soup|salad|sauce|dessert)(?:\s+(?:at home|for me|please))*\s*[?.!]*\s*$/,
   /\b(?:faire|preparer|cuisiner)\s+(?:(?:un|le|des|les)\s+)?gateaux?\b/,
   /وصفة(?!\s+طبية)|وصفات|طبخ|(?:اصنع|اعد|احضر|اخبز)\s+(?:ال)?(?:كعكة|كيكة|كيك)(?![\u0621-\u064A])/,
   /\b(?:football|soccer|basketball|world cup|premier league|champions league|nba|fifa|ballon d'or|netflix|movies?|celebrity|horoscope|zodiac|lottery|jackpot|foot|coupe du monde|ligue 1|film|films)\b/,
@@ -145,12 +146,13 @@ const STRONG_LATIN = [
   "passeports?", "consulats?", "ambassade", "etat civil", "acte de", "extrait", "naissance", "mariage", "deces", "certificat", "legalisation", "procuration", "residence", "nationalite", "carte (?:nationale|d'identite|consulaire|grise|chifa)", "permis de conduire", "casier", "livret de famille", "retraite", "securite sociale", "assurance", "impots?", "douane", "service national", "service militaire", "bac", "baccalaureat", "diplome", "chomage", "allocation", "logement", "mairie", "prefecture", "omra", "rapatri\\w*", "heritage", "succession", "immatricul\\w*", "carte sim", "registre du commerce", "justice", "jugement", "notaire", "fredha", "devises?", "carte militaire", "livret militaire", "dispense", "ordre d'appel", "sursis", "carte jaune", "autorisation", "scolarite", "college", "lycee", "ecole", "societe", "gerant", "importateur", "import\\w*", "herit\\w*", "expulsion", "loyer", "bail", "locataire", "terrain", "propriete", "cadastre", "permis de construire", "acte de vente", "marier", "ne en", "nee en", "voter", "electeur", "liste electorale", "mandataire", "mandat", "ramener", "etudes", "etudier", "maison", "appartement", "vendre", "local commercial", "licence", "master", "doctorat", "fonctionnaire", "concours", "recrutement", "emploi", "travail",
   "facture (?:d')?(?:eau|electricite|gaz)", "(?:eau|electricite|gaz)[^.\\n]{0,20}facture", "ade", "hopital", "urgences?", "protection civile", "maladie", "soins", "prise en charge", "plainte", "reclamation", "franchise", "exoneration", "subvention\\w*", "l'etat", "gouvernement", "ministere", "administration", "service public", "fonction publique", "entreprises?", "formalites?", "documents? a fournir", "pieces? a fournir", "justificatif", "fiche familiale", "fiche d'etat civil", "lettre d'invitation", "hebergement", "horaires", "rdv", "rendez-vous", "adresse", "inscription", "amende",
   // Common misspellings and short forms
-  "my id(?![' ])", "my id (?:card )?(?:is |has )?(?:expired|lost|stolen)", "crimin[ae]l record", "driving li[cs]en[cs]e?", "militery service", "extrai[t]? de nais+ance", "nais+ance",
+  MY_ID, "crimin[ae]l record", "driving li[cs]en[cs]e?", "militery service", "extrai[t]? de nais+ance", "nais+ance",
   // Darija / Arabizi
   "n?khal+[ae]s (?:l?fatoura (?:ta3 )?)?(?:l?|d)d(?:ow|aw|ou)", "papiers? (?:l|ta3)", "nkhrej", "n3awed", "nsajel", "n9ayed", "carta", "lbac", "9raya", "fridha", "wartha", "3aqd", "duplicata", "lcarte", "lcasier", "jaune", "tawfat", "mat f", "mat", "ard", "ta3 lard", "pasport", "passpor", "chifa", "casnos",
 ];
-const STRONG_ARABIC =
-  /بيرمي|شيفا|لاكسيت|دفتر\s+(?:ال)?عا[ئي]ل|جواز|باسبور|تاشيرة|فيزا|قنصل|سفار|الحالة المدنية|ميلاد|زواج|طلاق|وفاة|شهادة|وثيقة|وثائق|تصديق|توثيق|وكالة|اقامة|جنسية|بطاقة|هوية|رخصة|سياقة|تقاعد|ضمان|تامين|ضريب|جمرك|خدمة وطنية|خدمة عسكرية|باكالوريا|معادلة الشهادة|بطالة|بلدية|دفتر العائلة|سوابق|عمرة|جثمان|ارث|شريحة|لاكارط|الكارط|استخراج|بيامبيك|محكمة|حكم قضائي|عقوبة|رد الاعتبار|ورثة|تركة|ميراث|قسمة|عقار|ملكية|ايجار|سجل تجاري|سجل التجاري|مدرسة|جامعة|جمارك|عسكري|استدعاء|تسريح|اعفاء|مولود|ولد في|ولادة|وفاتها|وفاته|زوجي|زوجتي|وكيل|توكيل|منحة|توظيف|مسابقة|شقة|منزل|تصويت|اصوت|انتخاب|ناخب|فاتورة|كهرباء|مستشفى|مرض|علاج|شرطة|درك|حماية مدنية|اسعاف|شكوى|ذهبية|معدل|ترشح|الترشح|قبول|ماستر|ملف|غرامة|تريسيتي|لاسيرونس|الباطرون|وراق|الموزون|شركة|الشركة|مناصب|المبيت|الدراسة|معدات|السي سي ار|اللقب|تغيير الاسم|كفالة|تبني طفل|ارملة|معاق|اعاقة|حادث مرور|جمعية|الفساد|رشوة|راتب|مفتشية العمل|تبرع بالدم|(?:يسافر|تسافر|سيسافر|ستسافر)\s+(?:بدون|بلا|من دون)|معاش(?![\u0621-\u0647])|حساب\s+(?:ال)?بريدي(?!\s+(?:ال)?الكتروني)|مقاول\s+(?:ال)?ذاتي|تعريف\s+(?:ال)?جبائي|محل(?:ا)?\s+(?:ال)?تجاري|(?:نخلص|تخلص|يخلص|خلاص)\s+(?:فاتورة\s+)?(?:تاع\s+)?(?:ال)?ضو(?![\u0621-\u064A])/;
+const STRONG_ARABIC = new RegExp(
+  `${PENSION_AR}|${/بيرمي|شيفا|لاكسيت|دفتر\s+(?:ال)?عا[ئي]ل|جواز|باسبور|تاشيرة|فيزا|قنصل|سفار|الحالة المدنية|ميلاد|زواج|طلاق|وفاة|شهادة|وثيقة|وثائق|تصديق|توثيق|وكالة|اقامة|جنسية|بطاقة|هوية|رخصة|سياقة|تقاعد|ضمان|تامين|ضريب|جمرك|خدمة وطنية|خدمة عسكرية|باكالوريا|معادلة الشهادة|بطالة|بلدية|دفتر العائلة|سوابق|عمرة|جثمان|ارث|شريحة|لاكارط|الكارط|استخراج|بيامبيك|محكمة|حكم قضائي|عقوبة|رد الاعتبار|ورثة|تركة|ميراث|قسمة|عقار|ملكية|ايجار|سجل تجاري|سجل التجاري|مدرسة|جامعة|جمارك|عسكري|استدعاء|تسريح|اعفاء|مولود|ولد في|ولادة|وفاتها|وفاته|زوجي|زوجتي|وكيل|توكيل|منحة|توظيف|مسابقة|شقة|منزل|تصويت|اصوت|انتخاب|ناخب|فاتورة|كهرباء|مستشفى|مرض|علاج|شرطة|درك|حماية مدنية|اسعاف|شكوى|ذهبية|معدل|ترشح|الترشح|قبول|ماستر|ملف|غرامة|تريسيتي|لاسيرونس|الباطرون|وراق|الموزون|شركة|الشركة|مناصب|المبيت|الدراسة|معدات|السي سي ار|اللقب|تغيير الاسم|كفالة|تبني طفل|ارملة|معاق|اعاقة|حادث مرور|جمعية|الفساد|رشوة|راتب|مفتشية العمل|تبرع بالدم|(?:يسافر|تسافر|سيسافر|ستسافر)\s+(?:بدون|بلا|من دون)|حساب\s+(?:ال)?بريدي|مقاول\s+(?:ال)?ذاتي|تعريف\s+(?:ال)?جبائي|محل(?:ا)?\s+(?:ال)?تجاري|(?:نخلص|تخلص|يخلص|خلاص)\s+(?:فاتورة\s+)?(?:تاع\s+)?(?:ال)?ضو(?![\u0621-\u064A])/.source}`,
+);
 const STRONG_LATIN_RE = new RegExp(`(?<![a-z0-9])(?:${STRONG_LATIN.join("|")})(?![a-z0-9])`);
 const strong = (f: string) => STRONG_LATIN_RE.test(f) || STRONG_ARABIC.test(f);
 
@@ -183,10 +185,16 @@ const WEAK_TOPICS = new Set(["driving_vehicle", "education", "employment", "heal
 const WEAK_CONCEPTS = new Set([
   "minors", "fees", "documents", "renewal", "abroad", "foreigner", "lost", "appointment", "contact", "terms", "health", "university",
   "internet", "emergency", "travellers", "employment", "business", "startup", "post", "electricity_gas", "water", "student_housing", "first_payment",
+  // Search reads any "معاش" (pay) as a pension; the word lists and topics above decide whether it is one.
+  "pension",
 ]);
 
+/** A mailbox at Yahoo or Gmail is not an Algérie Poste account. */
+const EMAIL_ACCOUNT = /(?:ال)?حساب\s+(?:ال)?بريدي(?=[^.\n]{0,30}(?:الكتروني|ياهو|جيميل|هوتميل|قوقل|yahoo|gmail|hotmail|outlook))/g;
+
 /** Does this text read as an Algerian administrative question? */
-function onTopic(f: string, raw: string): boolean {
+function onTopic(text: string, raw: string): boolean {
+  const f = text.replace(EMAIL_ACCOUNT, " ");
   if (strong(f)) return true;
   let weakSignal = false;
   try {

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 // lib/instant is server-only.
 vi.mock("server-only", () => ({}));
 
+import { questionTopics } from "@/lib/detect";
 import { instantSearch } from "@/lib/instant";
 import { MISSIONS, missionHosts, parsePhone } from "@/lib/missions";
 import { topicGate } from "@/lib/topic-gate";
@@ -104,5 +105,56 @@ describe("answers that missed the question", () => {
   it("refuses a recipe asked as a follow-up to a passport question", () => {
     expect(topicGate("how do I make a cake", "How do I renew my passport?").ok).toBe(false);
     expect(topicGate("how do I make an appointment", "How do I renew my passport?").ok).toBe(true);
+  });
+});
+
+describe("a child born abroad who needs another service", () => {
+  const lyon = { in: "fr", city: "Lyon" } as never;
+  it.each([
+    ["My son was born in France, how do I get him a passport?", "passport"],
+    ["My son was born in France, how do I add him to my consular card?", "consular-registration"],
+    ["My child was born abroad, how does he get Algerian nationality?", "nationality"],
+  ])("%s", (q, slug) => {
+    const r = instantSearch(q, "en", undefined, "", lyon);
+    expect(r.guides[0]?.slug).toBe(slug);
+    expect(JSON.stringify(r.quick?.sections ?? [])).not.toContain("Registering a birth abroad");
+  });
+});
+
+describe("making food as a business is not a recipe request", () => {
+  it.each([
+    "What documents do I need to open a bakery to make bread in Algeria?",
+    "Can I register as auto-entrepreneur to make a cake business?",
+    "How do I get a permit for making cookies at home as auto-entrepreneur?",
+  ])("%s", (q) => {
+    expect(topicGate(q)).toEqual({ ok: true });
+  });
+
+  it("does not block the next question", () => {
+    expect(topicGate("How do I renew my passport?", "How do I register a business making bread?")).toEqual({ ok: true });
+  });
+
+  it.each(["How do I make a chocolate cake?", "ok, can you tell me how to make bread at home please", "make me a cake"])("still refuses: %s", (q) => {
+    expect(topicGate(q, "How do I renew my passport?").ok).toBe(false);
+  });
+});
+
+describe("another app's ID, salary or mailbox is not a government service", () => {
+  it.each([
+    "how do I find my id on discord",
+    "how to find my ID for mobile legends",
+    "قداش معاش رونالدو",
+    "نسيت كلمة السر تاع الحساب البريدي ياهو",
+  ])("%s", (q) => {
+    expect(topicGate(q).ok).toBe(false);
+  });
+
+  it.each(["I lost my id", "how do I renew my id?", "قداش المعاش تاع التقاعد؟", "كيف أطلب معاشي؟", "كيف أفتح حساب بريدي؟"])("still answers: %s", (q) => {
+    expect(topicGate(q)).toEqual({ ok: true });
+  });
+
+  it.each(["Where do I find my ID number for AADL?", "I forgot my ID for the tax portal Jibayatic"])("keeps the subject: %s", (q) => {
+    expect(instantSearch(q, "en").guides[0]?.slug).not.toBe("identity-card");
+    expect(questionTopics(q)).not.toContain("cni");
   });
 });

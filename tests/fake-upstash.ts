@@ -69,6 +69,7 @@ export function fakeUpstash() {
         data.set(settledKey, String(settled + Number(actualArg)));
         data.set(heldKey, String(held - cost));
         ttl.set(settledKey, Number(secondsArg));
+        if (Math.round((settled + Number(actualArg) + held) * 1e8) <= Number(limitArg)) data.delete(fullKey);
         return data.get(settledKey);
       }
       case "EXPIRE":

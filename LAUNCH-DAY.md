@@ -142,6 +142,8 @@ adds a project "Protection Bypass for Automation" secret to make the preview rea
   Then Deployments → latest → Redeploy (env vars apply only to new deployments). With
   `ANSWER_CACHE_ACROSS_DEPLOYS=1` the redeploy keeps the warmed cache. Check `/api/health`, which should show
   `"surge": true`.
+- **Correcting a wrong answer with the cache pinned:** changes to the official pages or consulate records start a
+  fresh cache. A fix in a guide or in code does not: bump `PROMPT_VERSION` in `lib/prompts.ts` with it.
 - **Off** (when traffic cools, after a few days): remove `SURGE_MODE` and redeploy. The normal limits and the $5
   budget come back.
 - **Emergency stop for paid calls:** `AI_DISABLED=1` and redeploy. Everything free keeps working.

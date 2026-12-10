@@ -80,8 +80,12 @@ local ttl = tonumber(ARGV[3])
 if ARGV[4] then
   local total = redis.call("INCRBYFLOAT", KEYS[1], ARGV[4])
   redis.call("EXPIRE", KEYS[1], ttl)
-  redis.call("INCRBYFLOAT", KEYS[2], -hold)
+  local left = tonumber(redis.call("INCRBYFLOAT", KEYS[2], -hold))
   redis.call("EXPIRE", KEYS[2], ttl)
+  -- A cheap call leaves room again, so an earlier refusal no longer describes the budget.
+  if math.floor((tonumber(total) + left + hold) * 1e8 + 0.5) <= tonumber(ARGV[2]) then
+    redis.call("DEL", KEYS[3])
+  end
   return total
 end
 local spent = tonumber(redis.call("GET", KEYS[1]) or "0")
@@ -318,9 +322,13 @@ export async function reserveAiCall(
         // earlier failure is skipping other store calls. One try: a repeat would count the spend twice.
         const result = await kv.pipeline([[...command, actual.toFixed(8)]], { critical: true, once: true });
         const all = Number(result?.[0]);
-        if (Number.isFinite(all) && date === day) shared = Math.max(shared, all);
+        if (Number.isFinite(all) && date === day) {
+          shared = Math.max(shared, all);
+          if (units(all + cost) <= units(budget)) full = false;
+        }
       } else if (date === day) {
         held -= cost;
+        if (units(spent + held + cost) <= units(budget)) full = false;
       }
     },
   };
