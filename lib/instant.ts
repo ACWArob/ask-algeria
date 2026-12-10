@@ -261,7 +261,8 @@ export function instantSearch(
     // quoted here ("the Bordeaux consulate invites residents of its district...", shown to someone in Marseille):
     // each consulate writes for its own district. National pages stay; other consulates still appear as links.
     // Same inside Algeria: another wilaya's portal (Oran's page for someone in Algiers) is not quoted.
-    const notMine = post ? (post.inAlgeria ? new Set(WILAYA_PORTALS) : allMissionHosts()) : null;
+    // The hajj office (ONPO) runs registration: with no office known, a consulate's list of its duties is not the steps.
+    const notMine = post ? (post.inAlgeria ? new Set(WILAYA_PORTALS) : allMissionHosts()) : topics.includes("hajj") ? allMissionHosts() : null;
     const fallbackPages = notMine ? quickPages.filter((p) => p.office || !notMine.has(p.domain)) : quickPages;
     // A justice page can mention consular cards as ID. It is not a registration procedure.
     const subjectPages = registration

@@ -25,6 +25,8 @@ const CS = "cni-cgsanfrancisco-identity-cards";
 // Ministry of the Interior: the 2025 passport page and the older biometric passport page (for people living in Algeria).
 const PN = "interieur-gov-dz-2025-03-17-passeport-national";
 const PB = "interieur-gov-dz-accueil-fr-passeport-biometrique";
+const LYR = "cglyon-mfa-gov-dz-fr-consular-services-passport-renewal";
+const LYL = "cglyon-passport-loss";
 
 export const PASSPORT_GUIDE = {
   title: {
@@ -141,6 +143,7 @@ export const PASSPORT_GUIDE = {
       id: "renewal",
       title: { en: "Renewal, loss or damage", fr: "Renouvellement, perte ou détérioration", ar: "التجديد أو الضياع أو التلف", dz: "التجديد، الضياع ولا التقطيع" },
       points: [
+        { cites: [LYL], text: { en: "Lost or stolen (Lyon): make a declaration to the French police, then go to the consulate in person with that declaration and an ID that proves your Algerian nationality.", fr: "Perte ou vol (Lyon) : faites une déclaration auprès de la police française, puis présentez-vous en personne au consulat avec cette déclaration et une pièce d'identité qui prouve votre nationalité algérienne.", ar: "الضياع أو السرقة (ليون): صرّح بذلك لدى الشرطة الفرنسية، ثم احضر شخصيًا إلى القنصلية مصحوبًا بهذا التصريح وبوثيقة هوية تثبت جنسيتك الجزائرية.", dz: "إذا ضاع ولا تسرق (ليون): دير تصريح عند البوليس الفرنسي، ومبعد روح بروحك للقنصلية بالتصريح وورقة هوية تثبت بلي راك دزايري." } },
         { cites: [W], text: { en: "Washington handles renewal through the same application; you need a passport that has expired or expires within six months.", fr: "Washington traite le renouvellement avec la même demande ; il faut un passeport expiré ou expirant dans les six mois.", ar: "تعالج سفارة واشنطن التجديد بالطلب نفسه، ويُشترط جواز منتهٍ أو ينتهي خلال ستة أشهر.", dz: "في واشنطن التجديد بنفس الطلب؛ لازم يكون الباسبور فايت ولا باقيلو أقل من ستة شهور." } },
         { cites: [LR], text: { en: "London lets you check availability online by entering the registration number from your deposit receipt.", fr: "Londres permet de vérifier la disponibilité en ligne avec le numéro d'enregistrement du récépissé de dépôt.", ar: "تتيح قنصلية لندن التحقق من جاهزية الجواز عبر الإنترنت برقم التسجيل المدوّن في وصل الإيداع.", dz: "في لندن تقدر تشوف إذا وجد الباسبور من الأنترنت بالنمرو لي في الوصل." } },
         { cites: [W, WD], text: { en: "Lost, stolen or damaged (Washington): add a notarised declaration explaining what happened and pay a $125 penalty by money order.", fr: "Perte, vol ou détérioration (Washington) : ajouter une déclaration notariée expliquant les circonstances et payer une pénalité de 125 $ par mandat.", ar: "الضياع أو السرقة أو التلف (واشنطن): إضافة تصريح موثّق يشرح الظروف ودفع غرامة 125 دولارًا بحوالة بريدية.", dz: "إذا ضاع، تسرق ولا تقطّع (واشنطن): زيد تصريح عند الموثق تشرح واش صرا وخلّص غرامة 125 دولار بمونداة." } },
@@ -285,6 +288,9 @@ export const PASSPORT_GUIDE = {
     { cites: [LF, LR], office: { en: "Consulate in London", fr: "Consulat à Londres", ar: "القنصلية في لندن", dz: "القنصلية في لندن" },
       items: { en: "28 pages: £55 adults, £27.50 minors · 48 pages: £110 adults, £55 minors · students and under-19s: £27.50 · replacement for loss or damage: £100 adults, £50 minors", fr: "28 pages : 55 £ adultes, 27,50 £ mineurs · 48 pages : 110 £ adultes, 55 £ mineurs · étudiants et moins de 19 ans : 27,50 £ · remplacement (perte ou détérioration) : 100 £ adultes, 50 £ mineurs", ar: "28 صفحة: 55 جنيهًا للبالغين، 27.50 للقُصّر · 48 صفحة: 110 للبالغين، 55 للقُصّر · الطلبة ومن هم دون 19: 27.50 · الاستبدال بسبب الضياع أو التلف: 100 للبالغين، 50 للقُصّر", dz: "28 صفحة: 55 جنيه للكبار، 27.50 للصغار · 48 صفحة: 110 للكبار، 55 للصغار · الطلبة ولي تحت 19: 27.50 · التبديل كي يضيع ولا يتقطع: 100 للكبار، 50 للصغار" },
       payment: { en: "Cash or postal order at submission (renewal page: cash only)", fr: "Espèces ou mandat au dépôt (page renouvellement : espèces uniquement)", ar: "نقدًا أو بحوالة بريدية عند الإيداع (صفحة التجديد: نقدًا فقط)", dz: "كاش ولا مونداة كي تديپوزي (صفحة التجديد: غير كاش)" } },
+    { cites: [LYR], office: { en: "Consulate General in Lyon", fr: "Consulat général à Lyon", ar: "القنصلية العامة في ليون", dz: "القنصلية العامة في ليون" },
+      items: { en: "Renewal: €60 adults · €30 minors, and students with a current university certificate", fr: "Renouvellement : 60 € adultes · 30 € enfants mineurs, et étudiants avec un certificat de scolarité universitaire en cours de validité", ar: "التجديد: 60 يورو للبالغين · 30 يورو للقُصّر وللطلبة بشهادة جامعية سارية", dz: "التجديد: 60 أورو للكبار · 30 أورو للصغار، وللطلبة بشهادة الجامعة صالحة" },
+      payment: { en: "Not stated", fr: "Non précisé", ar: "غير مذكور", dz: "ما كتبوش" } },
     { cites: [MI], office: { en: "Consulate in Milan", fr: "Consulat à Milan", ar: "القنصلية في ميلانو", dz: "القنصلية في ميلانو" },
       items: { en: "€60 standard · €30 students and minors", fr: "60 € tarif normal · 30 € étudiants et mineurs", ar: "60 يورو الرسم العادي · 30 يورو للطلبة والقُصّر", dz: "60 أورو العادي · 30 أورو للطلبة والصغار" },
       payment: { en: "Not stated", fr: "Non précisé", ar: "غير مذكور", dz: "ما كتبوش" } },

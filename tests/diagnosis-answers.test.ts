@@ -70,3 +70,39 @@ describe("consulate phone links", () => {
     expect(bad).toEqual([]);
   });
 });
+
+const lyon = { in: "abroad", country: "France", city: "Lyon" } as const;
+const said = (r: ReturnType<typeof instantSearch>) => (r.quick?.sections ?? []).flatMap((s) => s.points.map((p) => p.text)).join(" ");
+
+describe("answers that missed the question", () => {
+  it("gives the Lyon passport fee", () => {
+    const r = instantSearch("How much is a passport?", "en", undefined, "", lyon);
+    expect(r.quick?.fee?.items).toMatch(/€60/);
+    expect(r.quick?.fee?.items).toMatch(/€30/);
+  });
+
+  it("says what to do about a lost passport in Lyon, and only in Lyon", () => {
+    const ask = (city: string) => said(instantSearch("What if it was lost or stolen?", "en", undefined, "", { ...lyon, city }, "How do I renew my passport?"));
+    expect(ask("Lyon")).toMatch(/French police/);
+    expect(ask("Marseille")).not.toMatch(/Lyon/);
+  });
+
+  it("treats a child born abroad as a civil-status registration, not schooling", () => {
+    const r = instantSearch("My son was born in France, what do I do?", "en");
+    expect(r.guides[0]?.slug).toBe("civil-status");
+    expect(said(r)).not.toMatch(/associations|élèves/);
+    const inLyon = instantSearch("My son was born in France, what do I do?", "en", undefined, "", lyon);
+    expect(said(inLyon)).toMatch(/declare a birth to the Algerian embassy or consulate/);
+  });
+
+  it("does not answer a hajj registration with a consulate's list of duties", () => {
+    const r = instantSearch("How do I get hajj registration?", "en");
+    expect(said(r)).not.toMatch(/manages Hajj and Umrah files/);
+    expect(r.pages[0]?.url).toContain("onpo.dz");
+  });
+
+  it("refuses a recipe asked as a follow-up to a passport question", () => {
+    expect(topicGate("how do I make a cake", "How do I renew my passport?").ok).toBe(false);
+    expect(topicGate("how do I make an appointment", "How do I renew my passport?").ok).toBe(true);
+  });
+});

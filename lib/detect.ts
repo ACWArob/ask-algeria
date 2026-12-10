@@ -95,5 +95,7 @@ export const BIRTH_REGISTRATION =
 export function questionTopics(text: string): string[] {
   const out = new Set<string>();
   for (const [re, topics] of TOPIC_RULES) if (re.test(text)) topics.forEach((t) => out.add(t));
+  // "My son was born in France" asks for the birth to be recorded, though it names no document.
+  if (BIRTH_REGISTRATION.test(text)) out.add("civil_status");
   return [...out];
 }
