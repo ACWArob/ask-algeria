@@ -8,8 +8,9 @@
  * ANSWER_CACHE=memory forces memory only; ANSWER_CACHE=off disables caching.
  */
 import { createHash } from "node:crypto";
-import { closeSync, existsSync, openSync, readSync, statSync } from "node:fs";
+import { closeSync, openSync, readSync } from "node:fs";
 import path from "node:path";
+import { contentHash } from "@/lib/content-hash.mjs";
 import { INDEX_VERSION, normalizeTerm } from "@/lib/search-core.mjs";
 import type { Locale } from "@/lib/i18n";
 import type { AskMeta } from "@/lib/types";
@@ -136,32 +137,35 @@ export function answerCacheKey(p: KeyParts): string {
 }
 
 let version: string | undefined;
-/** Changes whenever the index is rebuilt (weekly refresh) or a new deploy ships (prompts/models may change). */
+/** Changes when the official pages or consulate records change, or a new deploy ships (prompts/models may change). */
 export function corpusVersion(): string {
   if (version) return version;
-  let built = "";
+  let content = "";
   const dir = path.join(process.cwd(), "data");
   try {
-    // Only the head of index.json: {"version":2,"builtAt":"…",…}
+    // Only the head of index.json: {"version":2,"content":"…",…}
     const fd = openSync(path.join(dir, "index.json"), "r");
     const buf = Buffer.alloc(256);
     readSync(fd, buf, 0, 256, 0);
     closeSync(fd);
-    built = /"builtAt":"([^"]+)"/.exec(buf.toString("utf8"))?.[1] ?? "";
+    content = /"content":"([^"]+)"/.exec(buf.toString("utf8"))?.[1] ?? "";
   } catch {
     /* no prebuilt index */
   }
-  if (!built) {
-    const c = path.join(dir, "corpus.json");
-    built = existsSync(c) ? `corpus@${statSync(c).mtimeMs}` : "seed";
+  if (!content) {
+    try {
+      content = contentHash(dir);
+    } catch {
+      content = "seed";
+    }
   }
-  // ANSWER_CACHE_ACROSS_DEPLOYS=1 (launch day, LAUNCH-DAY.md): a redeploy keeps the warmed cache. The index build
-  // and PROMPT_VERSION stay in the key, so new pages or a new prompt still start a fresh cache.
+  // ANSWER_CACHE_ACROSS_DEPLOYS=1 (launch day, LAUNCH-DAY.md): a redeploy keeps the warmed cache. The content
+  // hash and PROMPT_VERSION stay in the key, so new data or a new prompt still starts a fresh cache.
   const deploy =
     process.env.ANSWER_CACHE_ACROSS_DEPLOYS === "1"
       ? "pinned"
       : process.env.VERCEL_GIT_COMMIT_SHA || process.env.VERCEL_DEPLOYMENT_ID || process.env.COMMIT_REF || "dev";
-  version = `${INDEX_VERSION}:${built}:${deploy}`;
+  version = `${INDEX_VERSION}:${content}:${deploy}`;
   return version;
 }
 

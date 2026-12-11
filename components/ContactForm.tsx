@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Dict, Locale } from "@/lib/i18n";
+import { isEmail } from "@/lib/email";
 
 /** "Contact us" form (About page). Sends the message to /api/feedback; nothing is stored in the browser. */
 export function ContactForm({ dict, locale }: { dict: Dict; locale: Locale }) {
@@ -9,10 +10,17 @@ export function ContactForm({ dict, locale }: { dict: Dict; locale: Locale }) {
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [badEmail, setBadEmail] = useState(false);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
     if (message.trim().length < 3 || state === "sending") return;
+    // A reply they asked for would be lost: say so instead of sending without it.
+    if (email.trim() && !isEmail(email.trim())) {
+      setBadEmail(true);
+      document.getElementById("contact-email")?.focus();
+      return;
+    }
     setState("sending");
     try {
       const r = await fetch("/api/feedback", {
@@ -56,7 +64,11 @@ export function ContactForm({ dict, locale }: { dict: Dict; locale: Locale }) {
           id="contact-email"
           type="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            setBadEmail(false);
+          }}
+          aria-invalid={badEmail || undefined}
           autoComplete="email"
           dir="ltr"
           maxLength={254}
@@ -64,6 +76,7 @@ export function ContactForm({ dict, locale }: { dict: Dict; locale: Locale }) {
           className="field"
         />
         <p id="contact-email-hint" className="mt-1.5 text-sm text-muted">{c.emailHint}</p>
+        {badEmail && <p role="alert" className="mt-1.5 text-sm font-semibold text-alert">{c.emailInvalid}</p>}
       </div>
       <button type="submit" className="btn-primary" disabled={state === "sending" || message.trim().length < 3}>
         {state === "sending" ? c.sending : c.send}

@@ -260,6 +260,7 @@
       "message": "Votre message",
       "email": "Votre e-mail",
       "emailHint": "Seulement si vous souhaitez une réponse. Nous ne l'utilisons pour rien d'autre.",
+      "emailInvalid": "Cette adresse e-mail semble incomplète. Corrigez-la ou laissez la case vide.",
       "noPersonal": "Merci de ne pas indiquer de numéros d'identité ni de copies de documents personnels.",
       "send": "Envoyer",
       "sending": "Envoi…",

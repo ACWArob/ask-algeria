@@ -15,6 +15,10 @@ const searchKey = (s: string) => foldText(s).replace(/[.,'’]/g, "").replace(/[
 
 /** Does the text of a list row contain what was typed in its search box? */
 export function searchMatches(text: string, query: string): boolean {
-  const q = searchKey(query).replace(/^ال(?=\S{3,})/, "");
-  return !q || searchKey(text).includes(q);
+  const key = searchKey(query);
+  const q = key.replace(/^ال(?=\S{3,})/, "");
+  const hay = searchKey(text);
+  if (!q || hay.includes(key)) return true;
+  // Without the article it must start a word, or "المانيا" (Germany) also finds "رومانيا" (Romania).
+  return q !== key && ` ${hay}`.split(" ").some((_, i, words) => words.slice(i).join(" ").replace(/^(?:[وبفك]?ال|لل)/, "").startsWith(q));
 }

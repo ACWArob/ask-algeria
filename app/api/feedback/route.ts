@@ -1,6 +1,7 @@
 import { readJson } from "@/lib/body";
 import { NextResponse } from "next/server";
 import { redact, sheetSafe } from "@/lib/redact";
+import { isEmail } from "@/lib/email";
 import { count } from "@/lib/metrics";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { fileReport, reportAllowed, sanitizeReport } from "@/lib/reports";
@@ -69,8 +70,6 @@ async function forward(entry: Record<string, unknown>): Promise<boolean> {
   return Boolean(res?.ok) && (await res!.text().catch(() => "")).trim() === "ok";
 }
 
-const EMAIL = /^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[a-z]{2,}$/i;
-
 /**
  * "Contact us" (About page). The message is redacted like feedback (emails, phones, ID numbers removed); the reply
  * address is kept only when the person typed one in its own field, because they asked for a reply.
@@ -85,7 +84,7 @@ async function contact(j: Record<string, unknown>) {
     at: new Date().toISOString(),
     kind: "contact",
     message,
-    replyTo: EMAIL.test(reply) ? reply : undefined,
+    replyTo: isEmail(reply) ? reply : undefined,
     lang: ["en", "fr", "ar", "dz"].includes(String(j.lang)) ? String(j.lang) : undefined,
   };
   count("contact");

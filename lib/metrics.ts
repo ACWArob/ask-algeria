@@ -23,6 +23,9 @@ const key = (d: string, m: string) => `aa:m:${d}:${m}`;
 
 let buf = new Map<string, number>(); // "<day>|<metric>" → count
 let lastFlush = 0;
+/** The store's counts for the last 31 days, read at most once a minute: /api/health is public. */
+const CACHE_MS = 60_000;
+let cached: { at: number; day: string; values: Map<string, number> } | null = null;
 
 export function count(m: Metric, n = 1, now = Date.now()) {
   const k = `${day(now)}|${m}`;
@@ -64,21 +67,31 @@ export async function dailyMetrics(days = 7, now = Date.now()): Promise<{ day: s
       counts: Object.fromEntries(METRICS.map((m) => [m, buf.get(`${d}|${m}`) ?? 0]).filter(([, v]) => v)) as Partial<Record<Metric, number>>,
     }));
   }
-  const cmds = list.flatMap((d) => METRICS.map((m) => ["GET", key(d, m)]));
-  const r = await kv.pipeline(cmds);
-  return list.map((d, i) => {
-    const row = r ? r.slice(i * METRICS.length, (i + 1) * METRICS.length) : [];
+  const values = await storedCounts(now);
+  return list.map((d) => {
     const counts: Partial<Record<Metric, number>> = {};
-    METRICS.forEach((m, j) => {
-      const v = Number(row[j] ?? 0) + (buf.get(`${d}|${m}`) ?? 0);
+    METRICS.forEach((m) => {
+      const v = (values.get(key(d, m)) ?? 0) + (buf.get(`${d}|${m}`) ?? 0);
       if (v) counts[m] = v;
     });
     return { day: d, counts };
   });
 }
 
+/** One MGET for every day and counter, so a call costs one store command however many days are asked for. */
+async function storedCounts(now: number): Promise<Map<string, number>> {
+  if (cached && cached.day === day(now) && now - cached.at < CACHE_MS) return cached.values;
+  const keys = Array.from({ length: 31 }, (_, i) => day(now - i * 86_400_000)).flatMap((d) => METRICS.map((m) => key(d, m)));
+  const r = await sharedKv()!.pipeline([["MGET", ...keys]]);
+  if (!r) return new Map();
+  const values = new Map((r[0] as (string | null)[]).map((v, i) => [keys[i], Number(v ?? 0)]));
+  cached = { at: now, day: day(now), values };
+  return values;
+}
+
 /** For tests. */
 export function resetMetrics() {
   buf = new Map();
   lastFlush = 0;
+  cached = null;
 }

@@ -2,7 +2,7 @@ import "server-only";
 import type { Locale } from "@/lib/i18n";
 import { BIRTH_REGISTRATION, glossaryQueries, questionTopics } from "@/lib/detect";
 import { detectMultiPostCountry, detectPost, LOCATION_FIRST, postFromGeo, readGeo, residenceText, WILAYAS, type PostHint } from "@/lib/posts";
-import { allMissionHosts, isMissionContactQuestion, missionPostFromText, missionHosts, nationalityCountry, locationDependent, matchMissions, MISSIONS, otherMissionHosts, mentionsMission, missionName } from "@/lib/missions";
+import { allMissionHosts, isMissionContactQuestion, missionPostFromText, missionHosts, nationalityCountry, locationDependent, matchMissions, MISSIONS, otherMissionHosts, officeCountry, mentionsMission, missionName } from "@/lib/missions";
 import { coversOwnWords, coversTopic, guideAnswer, pageOnTopic, quickAnswer, titleNamesQuestion, type QuickPage } from "@/lib/quick-answer";
 import { searchChunks } from "@/lib/search";
 import { expandQuery } from "@/lib/synonyms";
@@ -140,7 +140,7 @@ export function instantSearch(
   // has no website of its own (Ethiopia): their rules are not this person's.
   // A visa question that says the visitor's nationality: that country's missions' visa rules, not Beijing's.
   const visaCountry = !post && !country && !namedCountry && topics.includes("consular_visa") ? nationalityCountry(searchText) : null;
-  const otherMissions = otherMissionHosts(post?.domains ?? null, Boolean(post?.inAlgeria), country ?? namedCountry ?? visaCountry);
+  const otherMissions = otherMissionHosts(post?.domains ?? null, Boolean(post?.inAlgeria), country ?? namedCountry ?? officeCountry(post) ?? visaCountry);
   const excludeDomains = [...otherMissions, ...(abroad ? WILAYA_PORTALS : []), ...(post?.inAlgeria ? ABROAD_PORTALS : [])];
   // Synonyms across en/fr/ar/Darija (lib/synonyms), so the page's language doesn't have to match the question's.
   const exp = expandQuery(searchText);
@@ -184,7 +184,7 @@ export function instantSearch(
   }
 
   // Registering a birth abroad is a civil-status transcription: that guide comes before the 12S copy guide.
-  const birthAbroad = BIRTH_REGISTRATION.test(searchText) && !/12\s?s|12\s?خ|s12/i.test(searchText);
+  const birthAbroad = BIRTH_REGISTRATION.test(searchText) && !/12\s?(?:s|خ|[اأإ]س)|s12/i.test(searchText);
   const guides: InstantGuide[] = Object.entries(GUIDE_TOPICS)
     .filter(([, ts]) => ts.some((t) => topics.includes(t)))
     .sort(([a], [b]) => (birthAbroad ? Number(b === "civil-status") - Number(a === "civil-status") : 0))
@@ -233,7 +233,11 @@ export function instantSearch(
       officeCities: [officeCity, post?.place].filter((x): x is string => Boolean(x)),
       // Abroad, a point about a wilaya's own office ("Oran's civil-status page…") is a local rule, not theirs.
       otherCities: abroad ? [...MISSION_CITIES, ...WILAYAS.map((w) => w.name)] : MISSION_CITIES,
-      skipSource: (id) => otherMissions.includes((corpus.get(id)?.domain ?? "").replace(/^www\./, "")),
+      // Residents of Algeria are not sent to an abroad-only portal either.
+      skipSource: (id) => {
+        const domain = (corpus.get(id)?.domain ?? "").replace(/^www\./, "");
+        return otherMissions.includes(domain) || Boolean(post?.inAlgeria) && ABROAD_PORTALS.includes(domain);
+      },
     });
     if (ga) {
       quick = {
@@ -257,7 +261,8 @@ export function instantSearch(
     // quoted here ("the Bordeaux consulate invites residents of its district...", shown to someone in Marseille):
     // each consulate writes for its own district. National pages stay; other consulates still appear as links.
     // Same inside Algeria: another wilaya's portal (Oran's page for someone in Algiers) is not quoted.
-    const notMine = post ? (post.inAlgeria ? new Set(WILAYA_PORTALS) : allMissionHosts()) : null;
+    // The hajj office (ONPO) runs registration: with no office known, a consulate's list of its duties is not the steps.
+    const notMine = post ? (post.inAlgeria ? new Set(WILAYA_PORTALS) : allMissionHosts()) : topics.includes("hajj") ? allMissionHosts() : null;
     const fallbackPages = notMine ? quickPages.filter((p) => p.office || !notMine.has(p.domain)) : quickPages;
     // A justice page can mention consular cards as ID. It is not a registration procedure.
     const subjectPages = registration

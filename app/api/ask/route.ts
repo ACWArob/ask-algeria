@@ -31,7 +31,7 @@ import { isBotRequest } from "@/lib/botid";
 import { allowAi, budgetShare, registerPrice, reserveAiCall, textTokenBound, unbilledRejection, type Block, type Usage } from "@/lib/spend";
 import { localExpansion, localExpansionDecision } from "@/lib/expand-local";
 import { refusalText, topicGate } from "@/lib/topic-gate";
-import { hostOf, isMissionHost, mentionsMission, missionPostFromText, nationalityCountry, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, otherMissionHosts } from "@/lib/missions";
+import { hostOf, isMissionHost, mentionsMission, missionPostFromText, nationalityCountry, missionHosts, isMissionContactQuestion, locationDependent, matchMissions, missionExcerpt, officeCountry, otherMissionHosts } from "@/lib/missions";
 import { isOfficialUrl } from "@/lib/official-hosts";
 import { coversOwnWords, coversTopic } from "@/lib/quick-answer";
 import { recordsByLink } from "@/lib/dead-links";
@@ -166,6 +166,7 @@ export async function POST(req: Request) {
     count("ask");
     const blocked = typeof extra.blocked === "string" ? (`ask_blocked_${extra.blocked}` as Metric) : null;
     if (cache === "hit") count("ask_cached");
+    else if (extra.left) return; // the visitor closed the page mid-answer: neither an answer nor a failure
     else if (blocked && (METRICS as readonly string[]).includes(blocked)) count(blocked);
     else if (extra.ok === false) count("ask_failed");
     else if (calls > 0 || extra.mock) count("ask_answered");
@@ -336,7 +337,7 @@ export async function POST(req: Request) {
   const abroad = post ? !post.inAlgeria : Boolean(multiPostCountry);
   const excludeDomains = [
     // Other countries' consulates, also when the person's own mission has no website (lib/missions otherMissionHosts).
-    ...otherMissionHosts(post?.domains ?? null, Boolean(post?.inAlgeria), multiPostCountry ?? namedCountry ?? (topics.includes("consular_visa") ? nationalityCountry(question) : null)),
+    ...otherMissionHosts(post?.domains ?? null, Boolean(post?.inAlgeria), multiPostCountry ?? namedCountry ?? officeCountry(post) ?? (topics.includes("consular_visa") ? nationalityCountry(question) : null)),
     // Someone living abroad goes through a consulate: a wilaya's local procedure would mislead them.
     ...(abroad ? WILAYA_PORTALS : []),
     // In Algeria: only their own wilaya's portal; another wilaya's local procedure isn't theirs.
@@ -553,16 +554,28 @@ export async function POST(req: Request) {
     dz: "\n\n_(قصّرنا الجواب باش يكون سريع. سقسي سؤال آخر باش تعرف كثر.)_",
   };
 
+  /** The visitor closed the connection before the answer ended. */
+  let left = false;
   const out = new ReadableStream<Uint8Array>({
+    cancel() {
+      left = true;
+    },
     async start(controller) {
       controller.enqueue(enc.encode(JSON.stringify(meta) + "\n"));
       // Everything sent after the meta line, for the cache; only set on the normal, complete path.
       let full = "";
       let finishedNormally = false;
       let calls = expandCalls;
+      /** Why the spending guard stopped this answer, for the counts. */
+      let stopped: Block | undefined;
       const emit = (t: string) => {
         full += t;
-        controller.enqueue(enc.encode(t));
+        try {
+          controller.enqueue(enc.encode(t));
+        } catch (err) {
+          left = true;
+          throw err;
+        }
       };
       let wrote = 0;
       const models = [MODELS.answer, MODELS.answer, MODELS.fallback];
@@ -580,6 +593,7 @@ export async function POST(req: Request) {
             registerPrice(primary.priceKey, primary.price);
             const ticket = await reserveAiCall(primary.priceKey, textTokenBound(system, userPrompt), LIMITS.answerMaxTokens);
             if (!ticket.ok) {
+              stopped = ticket.reason;
               emit("\u0000PAUSED" + PAUSED[ticket.reason][answerLang]);
               return;
             }
@@ -618,6 +632,7 @@ export async function POST(req: Request) {
           const model = models[attempt];
           const ticket = await reserveAiCall(model, textTokenBound(system, message), LIMITS.answerMaxTokens);
           if (!ticket.ok) {
+            stopped = ticket.reason;
             emit("\u0000PAUSED" + PAUSED[ticket.reason][answerLang]);
             return;
           }
@@ -679,6 +694,11 @@ export async function POST(req: Request) {
             return; // finished normally
           } catch (err) {
             clearTimeout(timer);
+            // The visitor closed the page: that is not the AI failing, and there is nobody left to retry for.
+            if (left) {
+              stream.abort();
+              return;
+            }
             if (err instanceof WrongLanguage) {
               stream.abort();
               langRetry = true;
@@ -721,8 +741,8 @@ export async function POST(req: Request) {
       } finally {
         const stored = store(full, finishedNormally);
         await settle();
-        controller.close();
-        logAsk(cache ? "miss" : "skip", expandMode, calls, { stored, ...(expansion.via ? { expandVia: expansion.via } : {}), ...(primaryOutcome ? { primary: primaryOutcome } : {}), ...(finishedNormally ? {} : { ok: false }) });
+        if (!left) controller.close();
+        logAsk(cache ? "miss" : "skip", expandMode, calls, { stored, ...(left ? { left } : {}), ...(stopped ? { blocked: stopped } : {}), ...(expansion.via ? { expandVia: expansion.via } : {}), ...(primaryOutcome ? { primary: primaryOutcome } : {}), ...(finishedNormally ? {} : { ok: false }) });
       }
     },
   });

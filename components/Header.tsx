@@ -25,12 +25,13 @@ export function Wordmark({ dict }: { dict: Dict }) {
 export function Header({ dict, locale, authed = true }: { dict: Dict; locale: Locale; authed?: boolean }) {
   return (
     <header className="border-b border-line bg-paper">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 lg:flex-nowrap">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
         <Link href="/" className="inline-flex min-h-[40px] shrink-0 items-center rounded-lg">
           <Wordmark dict={dict} />
         </Link>
+        {/* Its own row at every width: eight sections don't fit beside the name and the language buttons. */}
         {authed && (
-          <div className="order-last w-full min-w-0 lg:order-none lg:w-auto">
+          <div className="order-last w-full min-w-0">
             <NavLinks dict={dict} />
           </div>
         )}

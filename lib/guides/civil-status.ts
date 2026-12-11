@@ -1,3 +1,4 @@
+import { BIRTH_REGISTRATION } from "@/lib/detect";
 import type { Locale } from "@/lib/i18n";
 import type { GuidePoint, GuideSection, FeeRow } from "./passport";
 
@@ -64,8 +65,15 @@ export const GUIDE = {
     {
       id: "birth",
       abroadOnly: true,
+      leadsIf: BIRTH_REGISTRATION,
       title: { en: "Registering a birth abroad", fr: "Enregistrer une naissance à l'étranger", ar: "تسجيل ميلاد وقع في الخارج", dz: "تسجيل زيادة صرات في الغربة" },
       points: [
+        // The Ministry's rule for every Algerian abroad: the points below cite particular consulates and are left out elsewhere.
+        { cites: [INT], text: {
+          en: "Algerians living abroad declare a birth to the Algerian embassy or consulate (Ministry of the Interior).",
+          fr: "Les Algériens résidant à l'étranger déclarent la naissance auprès de la représentation diplomatique ou consulaire algérienne (ministère de l'Intérieur).",
+          ar: "يصرّح الجزائريون المقيمون في الخارج بالمولود لدى السفارة أو القنصلية الجزائرية (وزارة الداخلية).",
+          dz: "الجزايريين لي ساكنين برّا يصرّحو بالمولود في السفارة ولا القنصلية الجزائرية (وزارة الداخلية)." } },
         { cites: [LDT], text: {
           en: "London registers births only for children born in the UK or Ireland (elsewhere, register at the Algerian mission in the birth country), and asks you to apply as soon as you have the birth certificate. Documents: application form in Arabic, original and copy of the full birth certificate (short certificates not accepted), the family book if you have one, and a copy of your consular card. Processing may take more than a month; births registered in the year of birth get priority.",
           fr: "Londres n'enregistre que les naissances d'enfants nés au Royaume-Uni ou en Irlande (ailleurs, il faut s'adresser à la représentation algérienne du pays de naissance) et demande de déposer dès réception de l'acte de naissance. Pièces : formulaire en arabe, original et copie de l'acte de naissance intégral (les extraits courts ne sont pas acceptés), le livret de famille si vous en avez un, et une copie de la carte consulaire. Le traitement peut dépasser un mois ; les naissances enregistrées l'année de naissance sont prioritaires.",

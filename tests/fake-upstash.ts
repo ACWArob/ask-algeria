@@ -18,6 +18,8 @@ export function fakeUpstash() {
         if (a[1] === "EX") ttl.set(k, Number(a[2]));
         if (a[1] === "PX") ttl.set(k, Number(a[2]) / 1000);
         return "OK";
+      case "MGET":
+        return [k, ...a].map((key) => data.get(key) ?? null);
       case "SMEMBERS":
         return [];
       case "PTTL":
@@ -25,12 +27,15 @@ export function fakeUpstash() {
       case "INCR":
         data.set(k, String(Number(data.get(k) ?? 0) + 1));
         return Number(data.get(k));
+      case "INCRBY":
+        data.set(k, String(Number(data.get(k) ?? 0) + Number(a[0])));
+        return Number(data.get(k));
       case "INCRBYFLOAT":
         data.set(k, String(Number(data.get(k) ?? 0) + Number(a[0])));
         return data.get(k); // Upstash returns the float as a string
       case "EVAL": {
         // The quota script (lib/spend.ts QUOTA_ADMIT): spend key, then (hour, day) window keys; budget, limits, TTL.
-        if (Number(a[0]) >= 3) {
+        if (!c[1].includes("INCRBYFLOAT")) {
           const n = Number(a[0]) - 1;
           const keys = a.slice(2, 2 + n);
           const [budget, ...rest] = a.slice(2 + n);
@@ -47,12 +52,16 @@ export function fakeUpstash() {
           });
           return 0;
         }
-        const [, settledKey, heldKey, costArg, limitArg, secondsArg, actualArg] = a;
+        const [, settledKey, heldKey, fullKey, costArg, limitArg, secondsArg, actualArg] = a;
         const held = Number(data.get(heldKey) ?? 0);
         const settled = Number(data.get(settledKey) ?? 0);
         const cost = Number(costArg);
         if (actualArg === undefined) {
-          if (Math.round((settled + held + cost) * 1e8) > Number(limitArg)) return 0;
+          if (Math.round((settled + held + cost) * 1e8) > Number(limitArg)) {
+            data.set(fullKey, "1");
+            return 0;
+          }
+          data.delete(fullKey);
           data.set(heldKey, String(held + cost));
           ttl.set(heldKey, Number(secondsArg));
           return 1;
@@ -60,6 +69,7 @@ export function fakeUpstash() {
         data.set(settledKey, String(settled + Number(actualArg)));
         data.set(heldKey, String(held - cost));
         ttl.set(settledKey, Number(secondsArg));
+        if (Math.round((settled + Number(actualArg) + held) * 1e8) <= Number(limitArg)) data.delete(fullKey);
         return data.get(settledKey);
       }
       case "EXPIRE":

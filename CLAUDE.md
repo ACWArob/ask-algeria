@@ -55,6 +55,11 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 
 ## Lessons
 
+- 2026-12-10 — widening the gate for missed questions let "my id on Discord" through, refused "a bakery to make bread" and sent "born in France, passport?" to birth registration — test the neighbouring question that must not change, not only the missed one.
+- 2026-12-10 — adding "son was born" synonyms emptied "register birth of my newborn" search: a concept's terms all join the query — to steer a guide use `leadsIf`, and run the full suite after any synonym change.
+- 2026-12-10 — a mission with no website (Casablanca) quoted London's rules again: the November fix covered a named country only — take the country from the office's mission record (lib/missions officeCountry).
+- 2026-12-10 — one slow store call left budget holds counted all day, and a budget refusal looked healthy — settle with `{ critical: true, once: true }`; /api/health reads the refusal flag, not just spend.
+
 - 2026-12-09 — a Marseille or Grenoble contact question showed the Paris embassy's address: French posts also list amb-algerie.fr, and the first mission in the file with any of their hosts won — match a post's domains in their own order, and test the card for every city, not only the offices that have their own host.
 
 - 2026-12-09 — free quick answers quoted unrelated pages (CNAS allowances for "paypal", rural housing for an AADL file, visa extension for a tourist visa): a shared word in a page's text is not relevance, and a national page is not a resident's office — check every example question from Algeria and abroad (tests/quick-answer-accuracy.test.ts).

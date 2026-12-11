@@ -4,15 +4,16 @@ import { count, dailyMetrics, flushMetrics, resetMetrics } from "@/lib/metrics";
 
 vi.mock("server-only", () => ({}));
 
-/** Minimal Upstash /pipeline fake (GET, INCRBY, EXPIRE, SET). */
+/** Minimal Upstash /pipeline fake (GET, MGET, INCRBY, EXPIRE, SET). */
 function fake() {
   const data = new Map<string, string>();
   let requests = 0;
   const fetch = vi.fn(async (_u: unknown, init?: RequestInit) => {
     requests++;
     const body = JSON.parse(String(init?.body)) as string[][];
-    const out = body.map(([op, k, a]) => {
+    const out = body.map(([op, k, a, ...rest]) => {
       if (op === "GET") return { result: data.get(k) ?? null };
+      if (op === "MGET") return { result: [k, a, ...rest].map((key) => data.get(key) ?? null) };
       if (op === "INCRBY") { data.set(k, String(Number(data.get(k) ?? 0) + Number(a))); return { result: Number(data.get(k)) }; }
       if (op === "SET") { data.set(k, a); return { result: "OK" }; }
       return { result: 1 };

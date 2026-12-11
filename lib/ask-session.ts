@@ -32,6 +32,15 @@ export function settleFailed(t: SavedTurn, error: string): SavedTurn {
   return { ...t, status: "error", error, answer: "", ...(t.results ? { kind: "search" as const } : {}) };
 }
 
+/**
+ * A turn stopped by the next question: keeps what it has. A written answer with no text yet goes back to the free
+ * results it was asked from, never a blank turn.
+ */
+export function settleInterrupted(t: SavedTurn, error: string): SavedTurn {
+  if (t.answer) return { ...t, status: "done" };
+  return t.results ? { ...t, status: "done", kind: "search" } : { ...t, status: "error", error };
+}
+
 /** Value to store, or null when there is nothing to keep (remove the key). */
 export function saveChat(turns: SavedTurn[]): string | null {
   return turns.length ? JSON.stringify({ v: VERSION, turns }) : null;

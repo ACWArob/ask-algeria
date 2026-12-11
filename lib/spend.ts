@@ -69,6 +69,9 @@ const refused = new Map<string, number>();
 const KEY_TTL_S = 2 * 24 * 60 * 60;
 const spendKey = (d: string) => `aa:spend:${d}`;
 const holdKey = (d: string) => `aa:held:${d}`;
+/** Set while the last reservation of the day was refused for budget: a little can stay unspent that no call fits in. */
+const fullKey = (d: string) => `aa:full:${d}`;
+let full = false;
 
 // Keep settled spend and active holds separate. Both transitions are atomic across app instances.
 const SPEND_RESERVATION = `
@@ -77,15 +80,21 @@ local ttl = tonumber(ARGV[3])
 if ARGV[4] then
   local total = redis.call("INCRBYFLOAT", KEYS[1], ARGV[4])
   redis.call("EXPIRE", KEYS[1], ttl)
-  redis.call("INCRBYFLOAT", KEYS[2], -hold)
+  local left = tonumber(redis.call("INCRBYFLOAT", KEYS[2], -hold))
   redis.call("EXPIRE", KEYS[2], ttl)
+  -- A cheap call leaves room again, so an earlier refusal no longer describes the budget.
+  if math.floor((tonumber(total) + left + hold) * 1e8 + 0.5) <= tonumber(ARGV[2]) then
+    redis.call("DEL", KEYS[3])
+  end
   return total
 end
 local spent = tonumber(redis.call("GET", KEYS[1]) or "0")
 local held = tonumber(redis.call("GET", KEYS[2]) or "0")
 if math.floor((spent + held + hold) * 1e8 + 0.5) > tonumber(ARGV[2]) then
+  redis.call("SET", KEYS[3], "1", "EX", ttl)
   return 0
 end
+redis.call("DEL", KEYS[3])
 redis.call("INCRBYFLOAT", KEYS[2], ARGV[1])
 redis.call("EXPIRE", KEYS[2], ttl)
 return 1
@@ -152,6 +161,7 @@ function roll(now: number) {
     spent = 0;
     held = 0;
     shared = 0;
+    full = false;
     perIp.clear();
     refused.clear();
   }
@@ -283,14 +293,19 @@ export async function reserveAiCall(
   const cost = costUsd(model, { input_tokens: inputLimit, output_tokens: outputLimit });
   const units = (usd: number) => Math.round(usd * 1e8);
   const kv = sharedKv();
-  const command = ["EVAL", SPEND_RESERVATION, 2, spendKey(date), holdKey(date), cost.toFixed(8), units(budget), KEY_TTL_S];
+  const command = ["EVAL", SPEND_RESERVATION, 3, spendKey(date), holdKey(date), fullKey(date), cost.toFixed(8), units(budget), KEY_TTL_S];
   if (kv) {
     const result = await kv.pipeline([command], { critical: true });
-    if (result?.[0] === 0) return { ok: false, reason: "budget" };
+    if (result?.[0] === 0) {
+      full = true;
+      return { ok: false, reason: "budget" };
+    }
     if (result?.[0] !== 1) return { ok: false, reason: "disabled" };
+    full = false;
   } else {
     if (needsSharedStore(env)) return { ok: false, reason: "disabled" };
-    if (units(spent + held + cost) > units(budget)) return { ok: false, reason: "budget" };
+    full = units(spent + held + cost) > units(budget);
+    if (full) return { ok: false, reason: "budget" };
     held += cost;
   }
 
@@ -303,21 +318,41 @@ export async function reserveAiCall(
       const actual = usage ? costUsd(model, usage) : cost;
       if (date === day) spent += actual;
       if (kv) {
-        // If settlement is lost, Redis keeps the original hold until the day's key expires.
-        const result = await kv.pipeline([[...command, actual.toFixed(8)]]);
+        // If settlement is lost, Redis keeps the original hold until the day's key expires, so it is sent even when an
+        // earlier failure is skipping other store calls. One try: a repeat would count the spend twice.
+        const result = await kv.pipeline([[...command, actual.toFixed(8)]], { critical: true, once: true });
         const all = Number(result?.[0]);
-        if (Number.isFinite(all) && date === day) shared = Math.max(shared, all);
+        if (Number.isFinite(all) && date === day) {
+          shared = Math.max(shared, all);
+          if (units(all + cost) <= units(budget)) full = false;
+        }
       } else if (date === day) {
         held -= cost;
+        if (units(spent + held + cost) <= units(budget)) full = false;
       }
     },
   };
 }
 
-/** Last known settled daily spend, with no Redis round trip on the health route. */
+/** Last known state on this server, with no Redis round trip. */
 export function overBudget(env: Record<string, string | undefined> = process.env, now = Date.now()): boolean {
   roll(now);
-  return total() >= budgetUsd(env);
+  return full || total() >= budgetUsd(env);
+}
+
+/**
+ * For /api/health: whether written answers are out of budget today, on any server. One store command, which also
+ * tells whether the store answers.
+ */
+export async function budgetState(env: Record<string, string | undefined> = process.env, now = Date.now()): Promise<{ over: boolean; store: "ok" | "down" | "none" }> {
+  const here = overBudget(env, now);
+  const budget = budgetUsd(env);
+  const kv = sharedKv();
+  if (!kv) return { over: here, store: "none" };
+  const r = await kv.pipeline([["MGET", spendKey(day), fullKey(day)]]);
+  if (!r) return { over: here, store: "down" };
+  const [all, refusedForBudget] = r[0] as (string | null)[];
+  return { over: refusedForBudget === "1" || Math.max(spent, Number(all ?? 0)) >= budget, store: "ok" };
 }
 
 /**
@@ -382,6 +417,7 @@ export function resetSpend() {
   spent = 0;
   held = 0;
   shared = 0;
+  full = false;
   perIp.clear();
   refused.clear();
 }
