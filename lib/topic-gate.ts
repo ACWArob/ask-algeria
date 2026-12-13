@@ -288,7 +288,10 @@ function hardBlock(raw: string, document = false): { why: GateReason } | null {
   if (hit(OFFTOPIC_HARD, f)) return { why: "offtopic" };
   // Dense symbols: pasted code that none of the keywords caught.
   const symbols = (raw.match(/[{}();<>[\]=\\|]/g) ?? []).length;
-  if (!document && symbols >= 8 && symbols / Math.max(raw.replace(/\s/g, "").length, 1) > 0.06) return { why: "code" };
+  const dense = symbols / Math.max(raw.replace(/\s/g, "").length, 1);
+  if (!document && symbols >= 8 && dense > 0.06) return { why: "code" };
+  // A form is full of brackets and blanks, but only code is full of ; { } = : stricter test for pasted documents.
+  if (document && (raw.match(/[;{}=]/g) ?? []).length >= 8 && (raw.match(/[;{}=]/g) ?? []).length / Math.max(raw.replace(/\s/g, "").length, 1) > 0.08) return { why: "code" };
   // Forgery, bribery and evasion (reporting one is a real procedure), contested politics, medical/legal advice,
   // other people's personal data and hate: not Ask Algeria's business, and never sent to a paid model.
   const reporting = REPORTING.test(f);
@@ -316,7 +319,6 @@ export function documentGate(text: string): GateResult {
   try {
     const block = hardBlock(text ?? "", true);
     if (block) return { ok: false, why: block.why, mixed: false };
-    if (hit(STEERING, fold(text ?? ""))) return { ok: false, why: "injection", mixed: false };
     return { ok: true };
   } catch {
     // A bug in the rules must not let paid calls through: refuse.
