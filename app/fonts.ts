@@ -17,26 +17,16 @@ export const body = localFont({
   display: "swap",
 });
 
-export const arabicDisplay = localFont({
-  src: [{ path: "../node_modules/@fontsource-variable/noto-kufi-arabic/files/noto-kufi-arabic-arabic-wght-normal.woff2", weight: "100 900" }],
-  variable: "--font-arabic-display",
-  display: "swap",
-  // Arabic fonts: not preloaded and limited to Arabic letters, so English and French pages don't download ~250 KB
-  // they never use (the browser fetches them only when Arabic text is on screen).
-  preload: false,
-  declarations: [{ prop: "unicode-range", value: "U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F" }],
-});
-
 export const arabicBody = localFont({
   src: [
     { path: "../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2", weight: "400" },
     { path: "../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2", weight: "600" },
-    { path: "../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2", weight: "700" },
   ],
+  // One Arabic family for text and headings: 400 and 600 only (a bold request uses the 600 face), ~90 KB in all.
   variable: "--font-arabic-body",
   display: "swap",
   preload: false,
   declarations: [{ prop: "unicode-range", value: "U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F" }],
 });
 
-export const fontVars = [display.variable, body.variable, arabicDisplay.variable, arabicBody.variable].join(" ");
+export const fontVars = [display.variable, body.variable, arabicBody.variable].join(" ");
