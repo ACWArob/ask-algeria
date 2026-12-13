@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { aiState, aiStatus, authErrorCounts, checkAiKey, creditPaused } from "@/lib/health";
+import { aiState, aiStatus, authErrorCounts, checkAiKey, creditPaused, isDegraded } from "@/lib/health";
 import { anthropic } from "@/lib/llm";
 import { isMock, MODELS } from "@/lib/config";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
@@ -55,7 +55,7 @@ export async function GET(req: Request) {
     search: search ? "ok" : "failing",
     pages,
     store,
-    ai: { status: aiNow, access, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, authErrors: ai ? authErrorCounts(ai) : null, credit: ai && creditPaused(ai) ? "exhausted" : null, paused, busy: coolingDown() ? "rate_limit" : null },
+    ai: { status: aiNow, access, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, authErrors: ai ? authErrorCounts(ai) : null, credit: ai && creditPaused(ai) ? "exhausted" : null, paused, busy: coolingDown() ? "rate_limit" : null, degraded: ai ? isDegraded(ai) : null },
     surge: surgeOn(),
     version: (process.env.VERCEL_GIT_COMMIT_SHA ?? "local").slice(0, 7),
     ms: Date.now() - started,

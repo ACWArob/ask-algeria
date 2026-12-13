@@ -88,6 +88,8 @@ else:
     elif ai.get("paused"):
         out.append("written answers paused: %s" % ai["paused"])
     if ai.get("busy"): out.append("busy: provider rate limit, free answers only")
+    if ai.get("degraded") == "rate_limit": out.append("AI provider is rate-limiting us: written answers erroring, free search still works")
+    elif ai.get("degraded") == "timeout": out.append("AI provider is timing out: written answers erroring, free search still works")
     if d.get("store") == "down": out.append("shared store (Upstash) down or over its quota: written answers off, free search still works")
     if ms > int(os.environ["SLOW"]): out.append("slow: health took %d ms" % ms)
 print("; ".join(out))

@@ -729,6 +729,9 @@ export async function POST(req: Request) {
             }
             flushHeld();
             const kind = noteAiError(err);
+            // The provider refused before generating (4xx, explicit overloaded): nothing was billed, release the hold.
+            // An ambiguous failure (timeout, 5xx, cut mid-answer) keeps the whole hold charged.
+            if (unbilledRejection(err, wrote > 0)) usage = {};
             // No credit or a bad key: the fallback model would fail the same way; say written answers are off.
             if ((kind === "credit" || kind === "auth") && wrote === 0) {
               emit("\u0000PAUSED" + (kind === "credit" ? CREDIT[answerLang] : PAUSED.disabled[answerLang]));

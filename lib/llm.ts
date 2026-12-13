@@ -97,7 +97,8 @@ export async function expandQuery(question: string, context = ""): Promise<Expan
     await ticket.finish(res?.usage);
   }
   noteAiOk();
-  const text = res.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+  // A 200 that is not a message (a proxy or captive page) has no content: treat it as an unreadable reply.
+  const text = (Array.isArray(res?.content) ? res.content : []).map((b) => (b?.type === "text" ? b.text : "")).join("");
   const json = parseExpansion(text);
   // An unreadable reply is not an outage: use the heuristic queries, don't mark the AI as failing.
   if (!json) {

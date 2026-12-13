@@ -16,9 +16,15 @@ export interface AiState {
   authErrors?: number[];
   /** Times of recent "no credit / billing" errors only (last 24 h): says why written answers are paused. */
   creditErrors?: number[];
+  /** Times of recent timeouts and rate limits (last 24 h): a few close together mean a slow or limiting provider. */
+  slowEvents?: { t: number; kind: "timeout" | "rate_limit" }[];
 }
 const DAY_MS = 24 * 60 * 60_000;
 const keepRecent = (xs: number[] | undefined, now: number) => (xs ?? []).filter((t) => now - t < DAY_MS).slice(-50);
+type SlowEvent = { t: number; kind: "timeout" | "rate_limit" };
+const keepSlow = (xs: SlowEvent[] | undefined, now: number) => (xs ?? []).filter((e) => now - e.t < DAY_MS).slice(-100);
+const mergeSlow = (a: SlowEvent[] | undefined, b: SlowEvent[] | undefined, now: number) =>
+  keepSlow([...new Map([...(a ?? []), ...(b ?? [])].map((e) => [`${e.t}|${e.kind}`, e])).values()].sort((x, y) => x.t - y.t), now);
 
 const KEY = "aa:health:ai";
 const TTL_S = 24 * 60 * 60;
@@ -49,10 +55,12 @@ function save() {
     const r = await kv.get(KEY).catch(() => null);
     let shared: number[] = [];
     let sharedCredit: number[] = [];
+    let sharedSlow: SlowEvent[] = [];
     try {
       const stored = r?.ok && r.value ? (JSON.parse(r.value) as AiState) : null;
       shared = stored?.authErrors ?? [];
       sharedCredit = stored?.creditErrors ?? [];
+      sharedSlow = stored?.slowEvents ?? [];
     } catch {
       shared = [];
     }
@@ -61,6 +69,7 @@ function save() {
       ...state,
       authErrors: keepRecent([...new Set([...shared, ...(state.authErrors ?? [])])].sort((a, b) => a - b), now),
       creditErrors: keepRecent([...new Set([...sharedCredit, ...(state.creditErrors ?? [])])].sort((a, b) => a - b), now),
+      slowEvents: mergeSlow(sharedSlow, state.slowEvents, now),
     };
     await kv.setEx(KEY, JSON.stringify(state), TTL_S);
   })().catch(() => undefined);
@@ -68,8 +77,13 @@ function save() {
 
 export function noteAiError(err: unknown, now = Date.now()): AiErrorKind {
   const kind = classifyAiError(err);
-  // Timeouts from our own deadline and wrong-language retries are normal; only real API problems are tracked.
-  if (kind === "timeout") return kind;
+  // A timeout is not an API error (our own deadline and wrong-language retries are normal), but several close together
+  // mean a hanging provider: they are counted for the "degraded" signal on /api/health, nothing else.
+  if (kind === "timeout") {
+    state = { ...state, slowEvents: keepSlow([...(state.slowEvents ?? []), { t: now, kind: "timeout" }], now) };
+    save();
+    return kind;
+  }
   // The provider's own error (type, status, message) says why, e.g. which permission or model; it never holds the key.
   const e = err as { status?: number; error?: { error?: { type?: string } }; message?: string } | null;
   console.warn(`[ai] ${kind} error: status ${e?.status ?? "?"} ${e?.error?.error?.type ?? ""} ${String(e?.message ?? err).slice(0, 200)}`);
@@ -77,6 +91,7 @@ export function noteAiError(err: unknown, now = Date.now()): AiErrorKind {
   // Surge mode: the provider is limiting us or overloaded, so new written answers pause briefly everywhere
   // (lib/surge.ts coolingNow) instead of piling more calls onto it.
   if (surgeOn() && (kind === "rate_limit" || kind === "overloaded")) coolDown(err, now);
+  if (kind === "rate_limit") state = { ...state, slowEvents: keepSlow([...(state.slowEvents ?? []), { t: now, kind: "rate_limit" }], now) };
   const authErrors = kind === "credit" || kind === "auth" ? [...keepRecent(state.authErrors, now), now] : keepRecent(state.authErrors, now);
   const creditErrors = kind === "credit" ? [...keepRecent(state.creditErrors, now), now] : keepRecent(state.creditErrors, now);
   state = { ...state, lastErrorAt: now, lastErrorKind: kind, authErrors, creditErrors };
@@ -107,6 +122,7 @@ export async function aiState(): Promise<AiState> {
       lastOkAt: Math.max(s.lastOkAt ?? 0, state.lastOkAt ?? 0) || null,
       authErrors: [...new Set([...(s.authErrors ?? []), ...(state.authErrors ?? [])])].sort((a, b) => a - b).slice(-50),
       creditErrors: [...new Set([...(s.creditErrors ?? []), ...(state.creditErrors ?? [])])].sort((a, b) => a - b).slice(-50),
+      slowEvents: mergeSlow(s.slowEvents, state.slowEvents, Date.now()),
     };
   } catch {
     return state;
@@ -127,6 +143,18 @@ export function aiStatus(s: AiState, now = Date.now()): "ok" | "failing" | "idle
   if ((s.lastErrorKind === "credit" || s.lastErrorKind === "auth") && age < 60 * 60_000) return "failing";
   if (age < 30 * 60_000 && s.lastErrorKind !== "rate_limit") return "failing";
   return "ok";
+}
+
+/**
+ * "rate_limit" or "timeout" when at least 5 rate limits or timeouts landed in the last 5 minutes (the more frequent kind
+ * is named): the provider is limiting us or hanging, written answers are erroring, free search is untouched. Not an
+ * outage by itself, so it does not change `ai.status`; the watchdog turns it into one deduplicated alert.
+ */
+export function isDegraded(s: AiState, now = Date.now()): "rate_limit" | "timeout" | null {
+  const recent = (s.slowEvents ?? []).filter((e) => now - e.t < 5 * 60_000);
+  if (recent.length < 5) return null;
+  const limited = recent.filter((e) => e.kind === "rate_limit").length;
+  return limited >= recent.length - limited ? "rate_limit" : "timeout";
 }
 
 /**

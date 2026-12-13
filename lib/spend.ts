@@ -269,13 +269,18 @@ export function textTokenBound(system: string, message: string): number {
 }
 
 /**
- * The provider refused the request before generating anything (HTTP 4xx: bad file, bad key, rate limit, no credit).
- * Such requests aren't billed, so the hold can be released. Timeouts, 5xx and anything after output started stay
- * charged, because billing is uncertain.
+ * The provider refused the request before generating anything, so it is not billed and the hold can be released:
+ * an HTTP 4xx (bad file, bad key, rate limit, no credit), or an explicit "overloaded" reply (HTTP 529 with the
+ * provider's own overloaded_error type). A timeout, a dropped connection, any other 5xx and anything after output
+ * started stay charged: whether work ran is unknown, and the spend bound must hold.
  */
 export function unbilledRejection(err: unknown, outputStarted: boolean): boolean {
-  const status = (err as { status?: unknown } | null)?.status;
-  return !outputStarted && typeof status === "number" && status >= 400 && status < 500;
+  if (outputStarted) return false;
+  const e = err as { status?: unknown; error?: { error?: { type?: unknown }; type?: unknown } } | null;
+  const status = e?.status;
+  if (typeof status !== "number") return false;
+  if (status >= 400 && status < 500) return true;
+  return status === 529 && (e?.error?.error?.type === "overloaded_error" || e?.error?.type === "overloaded_error");
 }
 
 /** Holds budget for one provider call, including retries. Missing usage keeps the whole hold charged. */

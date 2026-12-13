@@ -167,7 +167,7 @@ export async function POST(req: Request) {
           thinking: { type: "disabled" },
           system,
           messages: [{ role: "user", content }],
-        });
+        }, { maxRetries: 0 });
         req.signal.addEventListener("abort", () => stream.abort());
         for await (const ev of stream) {
           if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {

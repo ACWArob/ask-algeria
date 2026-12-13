@@ -54,4 +54,15 @@ describe("watchdog alerts", () => {
     expect(out).not.toContain("site DOWN");
     expect(await run(state)).toBe("");
   });
+
+  it("alerts once when the provider is rate-limiting or timing out (degraded), not on every check", async () => {
+    const state = join(mkdtempSync(join(tmpdir(), "watch-")), "state");
+    body = { ...healthy, ai: { status: "ok", paused: null, busy: null, degraded: "timeout" } };
+    const first = await run(state);
+    expect(first).toContain("AI provider is timing out");
+    expect(first).toContain("free search still works");
+    expect(await run(state)).toBe("");
+    body = { ...healthy, ai: { status: "ok", paused: null, busy: null, degraded: "rate_limit" } };
+    expect(await run(state)).toContain("rate-limiting");
+  });
 });
