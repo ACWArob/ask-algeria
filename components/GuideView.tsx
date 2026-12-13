@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExemptionCard } from "@/components/ExemptionCard";
 import { GuideNumbers } from "@/components/GuideNumbers";
+import { NOTICES } from "@/lib/guides/notices";
 import { ExternalIcon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
 import { corpusById } from "@/lib/corpus";
@@ -62,6 +63,24 @@ export async function GuideView({ guide: G }: { guide: Guide }) {
           {checked.archived > 0 && <> · {fmt(x.archived, { n: checked.archived, total: checked.total })}</>}
         </p>
       )}
+
+      {(NOTICES[slug ?? ""] ?? []).map((n) => (
+        <aside key={n.id} data-notice={n.id} aria-label={n.title[locale]} className="mt-6 max-w-prose rounded-2xl border border-line border-s-4 border-s-brand bg-surface px-4 py-3 text-[0.9375rem]">
+          <h2 className="font-semibold">{n.title[locale]}</h2>
+          <p className="mt-1.5"><GuideNumbers text={n.text[locale]} locale={locale} /></p>
+          <ul className="mt-2 space-y-1">
+            {n.links.map((l) => (
+              <li key={l.url}>
+                <a href={l.url} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1.5 text-sm">
+                  {l.label[locale]}
+                  <ExternalIcon />
+                  <span className="sr-only">({dict.services.opensNew})</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      ))}
 
       <p className="mt-6 max-w-prose rounded-2xl border border-line border-s-4 border-s-accent bg-surface px-4 py-3 text-[0.9375rem]">{g.abroadNote}</p>
 
