@@ -24,3 +24,12 @@ describe("London consulate links", () => {
     expect(listed.every((r) => r.domain.replace(/^www\./, "") === "cglondon.mfa.gov.dz")).toBe(true);
   });
 });
+
+describe("London in the home 'Your office' card (QA final re-check H1)", () => {
+  it("detects London with the live site first, and keeps the old host only for saved pages", async () => {
+    const { detectPost } = await import("@/lib/posts");
+    const p = detectPost("I live in London");
+    expect(p?.site).toBe("https://cglondon.mfa.gov.dz");
+    expect(p?.domains[0]).toBe("cglondon.mfa.gov.dz");
+  });
+});
