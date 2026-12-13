@@ -5,18 +5,20 @@
  * same thing next get it free and instantly.
  *
  *   node scripts/warm-cache.mjs --build                  # (re)write qa/warmup-questions.json: homepage examples + top common questions
- *   node scripts/warm-cache.mjs --base URL --dry-run     # list what would be sent
+ *   node scripts/warm-cache.mjs --list qa/launch-questions.json --dry-run  # local plan; --verbose lists questions
  *   ADMIN_TOKEN=… [SITE_PASSWORD=…] [VERCEL_BYPASS=…] [WARMUP_HEADER=…] node scripts/warm-cache.mjs --base https://www.algeriagov.online
  *
- * PAID: every question not already cached is one written answer (about $0.001 each with Haiku, so ~$0.25 for the
- * whole list). Run it AFTER the last deploy of the day: the cache key includes the deploy (unless
+ * PAID: eligible cache misses can generate a written answer (roughly $1 per 1,000 Haiku answers). Run it AFTER the last deploy of the day: the cache key includes the deploy (unless
  * ANSWER_CACHE_ACROSS_DEPLOYS=1), so a redeploy empties it. The admin cookie skips the per-IP limits and the browser
- * check; the daily budget and the busy gate still apply. Location-dependent questions (passport, ID card…) get
- * "where do you live?" first and are not cached; they are reported as "clarify".
+ * check; the daily budget and the busy gate still apply. Location-dependent questions (passport, ID card…) are
+ * excluded because an office-independent warm-up cannot reuse their answer.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { normalizeQuestion } from "../lib/cache-question.mjs";
+import { LOCATION_FIRST, questionTopics } from "../lib/detect.ts";
+import { normalizeCorpus } from "../lib/search-core.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LIST = path.join(root, "qa", "warmup-questions.json");
@@ -59,6 +61,57 @@ export function buildList(total = 200) {
   return out;
 }
 
+/** @param {{q: string, lang: string, from?: string}[]} rows */
+export function planWarmup(rows) {
+  const list = [];
+  const seen = new Set();
+  let duplicates = 0;
+  let residenceDependent = 0;
+  for (const item of rows) {
+    if (typeof item?.q !== "string" || !LOCALES.includes(item.lang) || !item.q.trim()) continue;
+    const normalized = normalizeQuestion(item.q);
+    const key = JSON.stringify([item.lang, normalized]);
+    if (seen.has(key)) {
+      duplicates++;
+      continue;
+    }
+    seen.add(key);
+    if ([...questionTopics(item.q), ...questionTopics(normalized)].some((topic) => LOCATION_FIRST.includes(topic) || topic === "consular_visa")
+      || /consul(?!t)|consulat|embass|ambass|سفار|قنصل|كونسولا|l[q9]onsoli/iu.test(item.q)) {
+      residenceDependent++;
+      continue;
+    }
+    list.push(item);
+  }
+  return { list, duplicates, residenceDependent };
+}
+
+function launchQuestions(total) {
+  const corpus = normalizeCorpus(JSON.parse(readFileSync(path.join(root, "data", "corpus.json"), "utf8")));
+  const existing = JSON.parse(readFileSync(LIST, "utf8"));
+  const fallback = buildList(total);
+  const prefixes = { en: "What should I know about", fr: "Que faut-il savoir sur", ar: "ما المعلومات حول" };
+  const fromPages = corpus.flatMap(({ id, title, lang, topic }) => {
+    if (!topic || !prefixes[lang] || !/^[\p{L}\p{N}]/u.test(title) || title.length < 15 || title.length > 112) return [];
+    return [{ q: `${prefixes[lang]} ${title.replace(/[.!؟?]+$/u, "")}${lang === "ar" ? "؟" : "?"}`, lang, from: `indexed-page:${id}` }];
+  });
+  const seen = new Set();
+  const unique = (rows) => rows.filter(({ q, lang }) => {
+    const key = JSON.stringify([lang, normalizeQuestion(q)]);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const initial = unique([...existing, ...fallback.filter((row) => row.from === "home")]);
+  const variants = ["a", "b", "c", "d"].flatMap((part) =>
+    JSON.parse(readFileSync(path.join(root, "qa", "common-questions", `variants-${part}.json`), "utf8"))
+      .map(({ q, lang }, i) => ({ q, lang: lang === "darija" ? "dz" : lang, from: `local-test:${part}:${i + 1}` }))
+      .filter(({ lang }) => LOCALES.includes(lang)),
+  );
+  const supplemental = unique([...fromPages, ...variants, ...fallback]);
+  return [...initial, ...supplemental].slice(0, total);
+}
+
 async function login(base, headers) {
   const jar = [];
   const take = (res) => {
@@ -82,7 +135,7 @@ async function warm(base, headers, item) {
   try {
     let res;
     for (let tries = 0; ; tries++) {
-      res = await fetch(`${base}/api/ask`, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ question: item.q, lang: item.lang }) });
+      res = await fetch(`${base}/api/ask`, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ question: item.q, lang: item.lang, keepLang: true }) });
       // The per-minute flood guard (20/min per IP outside surge mode): wait it out instead of skipping the question.
       if (res.status !== 429 || res.headers.get("x-vercel-mitigated") || tries >= 3) break;
       await res.text();
@@ -107,14 +160,26 @@ async function main() {
     console.log(`wrote ${list.length} questions to ${path.relative(root, LIST)} (${list.filter((x) => x.from === "home").length} homepage examples)`);
     return;
   }
-  const base = (arg("base") ?? "").replace(/\/+$/, "");
-  if (!base) throw new Error("--base https://… is required");
-  const list = JSON.parse(readFileSync(LIST, "utf8")).slice(0, Number(arg("limit", 1e9)));
-  if (has("dry-run")) {
-    for (const x of list) console.log(`${x.lang}\t${x.from}\t${x.q}`);
-    console.log(`${list.length} questions; at most ~$${(list.length * 0.0011).toFixed(2)} if none is cached yet`);
+  if (has("build-launch")) {
+    const output = path.resolve(arg("list", path.join(root, "qa", "launch-questions.json")));
+    const list = launchQuestions(Number(arg("total", 1500)));
+    writeFileSync(output, `${JSON.stringify(list, null, 1)}\n`);
+    console.log(`wrote ${list.length} questions to ${path.relative(root, output)}`);
     return;
   }
+  const base = (arg("base") ?? "").replace(/\/+$/, "");
+  const rows = JSON.parse(readFileSync(path.resolve(arg("list", LIST)), "utf8"));
+  const plan = planWarmup(rows);
+  const list = plan.list.slice(0, Number(arg("limit", 1e9)));
+  if (has("dry-run")) {
+    if (has("verbose")) for (const x of list) console.log(`${x.lang}\t${x.from}\t${x.q}`);
+    console.log(JSON.stringify({
+      candidates: rows.length, duplicates: plan.duplicates, residenceDependent: plan.residenceDependent,
+      potentiallyPaid: list.length, estimatedMaxUsd: (list.length / 1000).toFixed(2),
+    }));
+    return;
+  }
+  if (!base) throw new Error("--base https://… is required");
   const headers = process.env.VERCEL_BYPASS ? { "x-vercel-protection-bypass": process.env.VERCEL_BYPASS } : {};
   // Production's Firewall challenges non-browser requests (HTTP 429, x-vercel-mitigated: challenge). A temporary
   // custom rule "header x-aa-warmup equals <secret> → Bypass" lets this script through (LAUNCH-DAY.md).

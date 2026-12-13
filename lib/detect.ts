@@ -68,6 +68,8 @@ export const MY_ID = String.raw`(?:renew\w*|replace\w*|lost) my id(?: card)?(?=\
 export const PENSION_AR = String.raw`معاش(?:ي|ه|ها|نا)(?![\u0621-\u064A])|(?:ال|لل)معاش(?![\u0621-\u0647\u0649])|معاش\s+(?:(?:ال)?(?:تقاعد|شيخوخة|عجز)|تاعي|ديالي)`;
 
 /** Corpus topic slugs that the question is about (used to boost matching pages). */
+export const LOCATION_FIRST = ["passport", "cni", "birth_certificate", "civil_status", "criminal_record", "nationality", "consular_registration", "legalization", "national_service", "driving_vehicle"];
+
 const TOPIC_RULES: [RegExp, string[]][] = [
   [/باسبور|جواز|pass?e?port|pass?por|passprt|laissez/i, ["passport"]],
   [/لاكارط(?!\s*(?:ال)?(?:كونس|قنصل))|بطاقة التعريف|ديدونتيتي|identit|carte nationale|(?<![\p{L}\p{N}])id[ -]?cards?(?![\p{L}\p{N}])|\bcni/iu, ["cni"]],

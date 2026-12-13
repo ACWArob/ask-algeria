@@ -277,7 +277,7 @@ export const WILAYAS: { name: string; ar: string }[] = (() => {
 })();
 
 /** Procedures that depend on the person's office: ask where they live first (no mixed answer from random consulates). */
-export const LOCATION_FIRST = ["passport", "cni", "birth_certificate", "civil_status", "criminal_record", "nationality", "consular_registration", "legalization", "national_service", "driving_vehicle"];
+export { LOCATION_FIRST } from "@/lib/detect";
 
 const VISIT_BEFORE = /(?<![\p{L}])(?:visit(?:ing)?|visiter|visite (?:à|a|de)|voyager (?:à|a|en)|vacances (?:à|a|en)|holiday in|trip to|travel to|going to|heading to|زيارة|نزور|يزور|تزور|رحلة (?:إلى|الى))\s*$/iu;
 const RELATIVE_LIVES =
