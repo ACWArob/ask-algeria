@@ -124,3 +124,16 @@ test("prepare a domestic 12S file and invoke print", async ({ page }) => {
     await page.evaluate(() => window.innerWidth + 1),
   );
 });
+
+test("French survives background English requests and navigation", async ({ page }) => {
+  await page.locator('button[lang="fr"]').first().click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+
+  await page.evaluate(async () => {
+    await fetch("/about?lang=en", { headers: { "next-router-prefetch": "1", rsc: "1" } });
+  });
+  await page.locator('nav a[href="/embassies"]').click();
+  await expect(page).toHaveURL(/\/embassies$/);
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+});

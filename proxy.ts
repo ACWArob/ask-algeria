@@ -55,7 +55,10 @@ function pass(req: NextRequest) {
   const res = NextResponse.next({ request: { headers } });
   const prefetch = req.headers.has("next-router-prefetch") || req.headers.has("next-router-segment-prefetch")
     || req.headers.get("purpose") === "prefetch" || req.headers.get("sec-purpose")?.includes("prefetch");
-  if (isLocale(lang) && !prefetch) {
+  // Next strips its routing headers before invoking the proxy. Fetch Metadata still distinguishes a
+  // browser document navigation from background requests, including RSC and speculative prefetch.
+  const destination = req.headers.get("sec-fetch-dest");
+  if (isLocale(lang) && !prefetch && (destination === null || destination === "document")) {
     res.cookies.set(COOKIE.lang, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   }
   return res;
