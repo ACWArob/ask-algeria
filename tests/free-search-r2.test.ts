@@ -116,3 +116,17 @@ describe("student deferment (sursis) in Arabic spelling variants reaches the nat
     expect(run(q, "ar", ORAN).guides.map((g) => g.slug)).toContain("national-service");
   });
 });
+
+describe("apostille, legalisation and T@SDIK questions find the Ministry of Foreign Affairs pages (QA r2-26)", () => {
+  it.each<[string, Locale]>([
+    ["apostille for Algerian documents used abroad", "en"],
+    ["Comment légaliser un document algérien pour l'étranger ?", "fr"],
+    ["Qu'est-ce que T@SDIK ?", "fr"],
+    ["how do I get an apostille in Algeria", "en"],
+  ])("%s", (q, lang) => {
+    expect(topicGate(q).ok).toBe(true);
+    const r = run(q, lang, PARIS);
+    const urls = [...quickUrls(r), ...r.pages.map((p) => p.url)];
+    expect(urls.some((u) => /mfa\.gov\.dz\/(?:en\/news-and-press-releases\/the-ministry-of-foreign-affairs-specifies|services-for-algerians\/(?:service-tsdik|legalisation-of-documents-1))/.test(u)), urls.join(" ")).toBe(true);
+  });
+});
