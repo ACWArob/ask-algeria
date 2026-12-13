@@ -55,6 +55,12 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 
 ## Lessons
 
+- 2026-12-13 — passport fees were stale in five places at once (saved pages, stored FAQ answers, guide rows, the search index and the answer-cache key): the guide was fixed and written answers still quoted old amounts — when an official amount or rule changes, refresh the saved page (`scripts/refresh-records.mjs`), rebuild the index (`npm run index`, which also changes the cache key), withdraw stale stored answers (`data/faq-withdrawn.json`), and add a test that no old amount is left (tests/stale-fees.test.ts).
+- 2026-12-13 — a rate-limited or rejected provider call (HTTP 4xx) was charged as spend, so a burst of 429s emptied the day's budget with nothing spent — release the hold for a definite refusal (`unbilledRejection`), keep it for a timeout, a 5xx or anything after output started (tests/provider-failures.test.ts).
+- 2026-12-13 — a record added to data/corpus.json with a URL another record already has is dropped by the index without a message — refresh an existing page by its id, and run the links test after adding records.
+- 2026-12-13 — Playwright journeys looped on "Compiled in 0ms" after many edits: a stale `.next` cache made the dev server reload on every request — `rm -rf .next` before judging a browser failure.
+- 2026-12-13 — price notices on official sites disagree (a fee page not updated after the consulate's own notice, Milan, Nantes, Montréal) — quote an amount only where the office's own page states it, say so where its pages differ, and date the check.
+
 - 2026-12-13 — search normalization erased prepositions and could merge different answer intents — use spelling-only answer keys and preserve legacy dispute matching.
 
 - 2026-12-13 — early form input could be lost on slow mobile connections — enable the client-only question field after hydration.
