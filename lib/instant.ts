@@ -116,6 +116,21 @@ function localPlace(post: PostHint, locale: Locale): string {
   return post.place;
 }
 
+const AMOUNT_TAG = "[amount: confirm with the office]";
+const AMOUNT_TAG_TEXT: Record<Locale, string> = {
+  en: "[confirm the amount with the office]",
+  fr: "[montant à confirmer auprès du bureau]",
+  ar: "[المبلغ يؤكَّد لدى المكتب]",
+  dz: "[المبلغ تأكدو عليه عند المكتب]",
+};
+/** Saved pages whose amounts the official sources disagree on carry an English tag; show it in the visitor's language. */
+export function localizeAmountTag<T>(value: T, locale: Locale): T {
+  if (typeof value === "string") return (value.includes(AMOUNT_TAG) ? value.split(AMOUNT_TAG).join(AMOUNT_TAG_TEXT[locale]) : value) as T;
+  if (Array.isArray(value)) return value.map((v) => localizeAmountTag(v, locale)) as T;
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, localizeAmountTag(v, locale)])) as T;
+  return value;
+}
+
 export function instantSearch(
   question: string,
   locale: Locale,
@@ -326,7 +341,7 @@ export function instantSearch(
   // No place at all yet: the guide's points would mix "living in Algeria" and "abroad". Show them once they pick.
   if (needsContactPlace || askPlace && !country) quick = undefined;
 
-  return {
+  return localizeAmountTag({
     ...(quick ? { quick: { ...quick, sources: quick.sources.map((x) => ({ ...x, url: liveUrl(x.url) })) } } : {}),
     guides,
     ...(askPlace ? { askPlace } : {}),
@@ -335,5 +350,5 @@ export function instantSearch(
     ...(post && (!post.inAlgeria || topics.length === 0 || topics.some((t) => COMMUNE_TOPICS.has(t))) ? { office: { place: localPlace(post, locale), name: officeName(post.post, locale), site: post.site, inAlgeria: Boolean(post.inAlgeria), fromConnection: !stated } } : {}),
     ...(mission ? { mission } : {}),
     pages: needsContactPlace ? [] : pages.map((x) => ({ ...x, url: liveUrl(x.url) })),
-  };
+  }, locale);
 }
