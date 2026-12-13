@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ExemptionCard } from "@/components/ExemptionCard";
+import { GuideNumbers } from "@/components/GuideNumbers";
 import { ExternalIcon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
 import { corpusById } from "@/lib/corpus";
@@ -53,8 +54,8 @@ export async function GuideView({ guide: G }: { guide: Guide }) {
     <div className="pt-8 sm:pt-12">
       {slug && <JsonLd data={breadcrumbJsonLd([[dict.nav.ask, "/"], [G.title[locale], `/services/${slug}`]], await getUrlLang())} />}
       <Link href="/#popular" className="link inline-flex min-h-[40px] items-center text-sm">{g.back}</Link>
-      <h1 className="display mt-4 text-4xl font-semibold sm:text-5xl">{G.title[locale]}</h1>
-      <p className="mt-3 max-w-prose text-lg text-muted">{G.lead[locale]}</p>
+      <h1 className="display mt-4 text-4xl font-semibold sm:text-5xl"><GuideNumbers text={G.title[locale]} locale={locale} /></h1>
+      <p className="mt-3 max-w-prose text-lg text-muted"><GuideNumbers text={G.lead[locale]} locale={locale} /></p>
       {checked && (
         <p className="mt-3 max-w-prose text-sm text-muted">
           {fmt(x.checked, { range: rangeLabel(checked, (d) => formatDate(d, locale)) })}
@@ -84,7 +85,7 @@ export async function GuideView({ guide: G }: { guide: Guide }) {
                   <li key={i} className="flex gap-3">
                     <span className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
                     <p>
-                      {p.text} <Cites nums={p.nums} />
+                      <GuideNumbers text={p.text} locale={locale} /> <Cites nums={p.nums} />
                     </p>
                   </li>
                 ))}
@@ -96,12 +97,12 @@ export async function GuideView({ guide: G }: { guide: Guide }) {
                   <dl className="mt-4 divide-y divide-line border-y border-line">
                     {fees.map((f) => (
                       <div key={f.office} className="grid gap-1 py-4 sm:grid-cols-[11rem_1fr] sm:gap-4">
-                        <dt className="font-semibold">{f.office}</dt>
+                        <dt className="font-semibold"><GuideNumbers text={f.office} locale={locale} /></dt>
                         <dd>
                           <p>
-                            {f.items} <Cites nums={f.nums} />
+                            <GuideNumbers text={f.items} locale={locale} /> <Cites nums={f.nums} />
                           </p>
-                          <p className="mt-1 text-sm text-muted">{f.payment}</p>
+                          <p className="mt-1 text-sm text-muted"><GuideNumbers text={f.payment} locale={locale} /></p>
                         </dd>
                       </div>
                     ))}

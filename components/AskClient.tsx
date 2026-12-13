@@ -2,6 +2,7 @@
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type Ref, type SelectHTMLAttributes } from "react";
 import { fmt, LANGUAGE_NAMES } from "@/lib/i18n/core";
+import { GuideNumbers } from "@/components/GuideNumbers";
 import type { Dict, Locale } from "@/lib/i18n";
 import { redact } from "@/lib/redact";
 import type { AskMeta } from "@/lib/types";
@@ -931,7 +932,7 @@ function Results({
           {r.quick.fee && (
             <p dir="auto" className="mt-3 text-sm">
               <span className="font-semibold">{t.quickFee} · {r.quick.fee.office}: </span>
-              {r.quick.fee.items} ({r.quick.fee.payment})
+              <GuideNumbers text={r.quick.fee.items} locale={locale} /> (<GuideNumbers text={r.quick.fee.payment} locale={locale} />)
             </p>
           )}
           {r.quick.sources.length > 0 && (
