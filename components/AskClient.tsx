@@ -987,7 +987,7 @@ function Results({
 
       {empty && (r.refusal ? <Refusal text={r.refusal} onAsk={onAsk} /> : <p className="text-sm">{t.noResults}</p>)}
 
-      {!r.refusal && (
+      {(!r.refusal || r.refusalWhy === "no-service" || r.refusalWhy === "other-country") && (
         <div className="rounded-2xl border border-line p-4">
           <button type="button" onClick={onWriteAnswer} className="min-h-[40px] rounded-full bg-brand px-4 text-sm font-semibold text-brand-ink hover:bg-brand/90">
             {t.aiCta}

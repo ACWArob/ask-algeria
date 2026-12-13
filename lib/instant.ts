@@ -52,6 +52,8 @@ export interface InstantResult {
   askPlace?: { question: string; chips: string[] };
   /** The question is outside Algerian government services: a short refusal with examples, nothing else is shown. */
   refusal?: string;
+  /** Why it was refused: for "no-service" and "other-country" (the gate was unsure) the written-answer button stays visible. */
+  refusalWhy?: string;
 }
 
 /** Topics whose procedure, office, documents and fees depend on where the person lives (same list as /api/ask). */

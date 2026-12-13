@@ -37,3 +37,10 @@ test("a self-harm message gets the safe reply: no search results, no examples, n
   await expect(page.locator("ol li [role=group] button")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /written answer/i })).toHaveCount(0);
 });
+
+test("a refusal because the gate did not recognise a service keeps the written-answer button (QA r2)", async ({ page }) => {
+  const body = await submit(page, "tell me something interesting");
+  expect(body.refusal).toBeTruthy();
+  expect(body.refusalWhy).toBe("no-service");
+  await expect(page.getByRole("button", { name: /written answer/i })).toBeVisible();
+});
