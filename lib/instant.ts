@@ -4,7 +4,7 @@ import { BIRTH_REGISTRATION, glossaryQueries, questionTopics } from "@/lib/detec
 import { detectMultiPostCountry, detectPost, LOCATION_FIRST, postFromGeo, readGeo, residenceText, WILAYAS, type PostHint } from "@/lib/posts";
 import { allMissionHosts, isMissionContactQuestion, missionPostFromText, missionHosts, nationalityCountry, locationDependent, matchMissions, MISSIONS, otherMissionHosts, officeCountry, mentionsMission, missionName } from "@/lib/missions";
 import { coversOwnWords, coversTopic, guideAnswer, pageOnTopic, quickAnswer, titleNamesQuestion, type QuickPage } from "@/lib/quick-answer";
-import { searchChunks } from "@/lib/search";
+import { isAbroadOnlyPage, searchChunks } from "@/lib/search";
 import { expandQuery } from "@/lib/synonyms";
 import { corpusById } from "@/lib/corpus";
 import { liveUrl } from "@/lib/dead-links";
@@ -148,7 +148,7 @@ export function instantSearch(
   if (post && !post.inAlgeria) queries.push(`${searchText} ${post.place}`);
   const corpus = corpusById();
   const findHits = (groups: typeof exp.groups) =>
-    searchChunks(queries, 12, { boostDomains: post?.domains ?? [], topics, excludeDomains, groups, conceptCount: exp.conceptCount, minCoverage: 0.4 })
+    searchChunks(queries, 12, { boostDomains: post?.domains ?? [], topics, excludeDomains, excludeAbroadOnly: Boolean(post?.inAlgeria), groups, conceptCount: exp.conceptCount, minCoverage: 0.4 })
       .filter((hit) => coversTopic(searchText, hit.title, corpus.get(hit.docId)?.text ?? hit.text));
   let hits = findHits(exp.groups);
   // A long question in another language may have extra words absent from the official page.
@@ -241,7 +241,7 @@ export function instantSearch(
       // Residents of Algeria are not sent to an abroad-only portal either.
       skipSource: (id) => {
         const domain = (corpus.get(id)?.domain ?? "").replace(/^www\./, "");
-        return otherMissions.includes(domain) || Boolean(post?.inAlgeria) && ABROAD_PORTALS.includes(domain);
+        return otherMissions.includes(domain) || Boolean(post?.inAlgeria) && (ABROAD_PORTALS.includes(domain) || isAbroadOnlyPage(corpus.get(id)?.url ?? ""));
       },
     });
     if (ga && (!quick || ga.fee)) {

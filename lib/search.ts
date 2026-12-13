@@ -53,6 +53,8 @@ export interface SearchOptions {
   topics?: string[];
   /** Domains never to use (e.g. consulates in other countries than the person's). */
   excludeDomains?: string[];
+  /** Leave out pages whose service is only for Algerians living abroad (the 12S request pages): for residents of Algeria. */
+  excludeAbroadOnly?: boolean;
   /**
    * What a relevant page must mention (lib/synonyms expandQuery groups). Pages are scored by how much of it they
    * cover, rare words counting more (a page about "registration" alone isn't about "hajj registration").
@@ -97,10 +99,14 @@ function countDf(ms: MiniSearch<Chunk>, group: string[][]): number {
 const idf = (ms: MiniSearch<Chunk>, df: number) => Math.log(1 + ms.documentCount / (1 + df));
 
 /** Pages that are never useful for procedures (speeches, history, biographies). */
+/** Official pages for a service open only to Algerians living abroad (their URL or title says so). */
+const ABROAD_ONLY_PAGE = /12s-au-profit-des-membres|%D8%B7%D9%84%D8%A8-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D9%85%D9%8A%D9%84%D8%A7%D8%AF-12|demande12s\.interieur\.gov\.dz/i;
+export const isAbroadOnlyPage = (url: string): boolean => ABROAD_ONLY_PAGE.test(url);
+
 const JUNK = /history of algeria|histoire de l'alg|biograph|speech|discours|allocution|condolence|congratulat|félicit|visite (de travail|officielle)|working visit/i;
 
 export function searchChunks(queries: string[], limit: number, opts: SearchOptions | string[] = {}): Hit[] {
-  const { boostDomains = [], topics = [], excludeDomains = [], groups = [], minCoverage = 0, conceptCount = groups.length } = Array.isArray(opts) ? { boostDomains: opts } : opts;
+  const { boostDomains = [], topics = [], excludeDomains = [], excludeAbroadOnly = false, groups = [], minCoverage = 0, conceptCount = groups.length } = Array.isArray(opts) ? { boostDomains: opts } : opts;
   const excluded = new Set(excludeDomains.map((d) => d.replace(/^www\./, "").toLowerCase()));
   const ms = getIndex();
   const best = new Map<string, Hit>();
@@ -108,6 +114,7 @@ export function searchChunks(queries: string[], limit: number, opts: SearchOptio
     if (!q.trim()) continue;
     for (const r of ms.search(q)) {
       if (excluded.size && excluded.has(String(r.domain).replace(/^www\./, "").toLowerCase())) continue;
+      if (excludeAbroadOnly && ABROAD_ONLY_PAGE.test(String(r.url))) continue;
       const prev = best.get(r.id as string);
       if (!prev || prev.score < r.score) {
         best.set(r.id as string, {

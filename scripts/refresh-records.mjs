@@ -10,7 +10,7 @@
  * With "qualify", every currency amount in the page text is replaced by "[amount: confirm with the office]": for pages
  * whose own notices disagree about a price, so no unconfirmed figure is quoted. Run `npm run index` afterwards.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "node-html-parser";
@@ -24,7 +24,8 @@ const spec = JSON.parse(readFileSync(specPath, "utf8"));
 const corpus = JSON.parse(readFileSync(file, "utf8"));
 const day = new Date().toISOString().slice(0, 10);
 
-const AMOUNT = /(?:(?:\d[\d\s.,]*\d|\d)\s?(?:€|euros?|\$\s?CAN|\$\s?CA|\$\s?CAD|CAD|\$|USD|GBP|£)|(?:€|\$|£|CAD)\s?\d[\d.,]*)/gi;
+const NUM = String.raw`\d{1,3}(?:[ .,]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?`;
+const AMOUNT = new RegExp(String.raw`(?:(?:${NUM})\s?(?:€|euros?|\$\s?CAN|\$\s?CAD|\$\s?CA|CAD\b|\$|USD\b|GBP\b|£)|(?:€|\$|£|CAD\b)\s?(?:${NUM}))`, "gi");
 
 async function textOf(url) {
   const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (ask-algeria record refresh)" }, redirect: "follow", signal: AbortSignal.timeout(30000) });
@@ -41,6 +42,7 @@ let changed = 0;
 for (const s of spec) {
   try {
     const i = corpus.findIndex((r) => r.id === s.id);
+    if (s.offline && i < 0) throw new Error("offline needs an existing record");
     // "offline": keep the stored page text (a site that can't be fetched from here) and only hide its amounts.
     const { title, text } = s.offline && i >= 0 ? { title: corpus[i].title, text: corpus[i].text } : await textOf(s.url ?? corpus[i].url);
     const out = s.qualify ? text.replace(AMOUNT, "[amount: confirm with the office]") : text;
@@ -53,5 +55,8 @@ for (const s of spec) {
     console.error(`SKIP ${s.id}: ${err instanceof Error ? err.message : err}`);
   }
 }
-if (!dry && changed) writeFileSync(file, JSON.stringify(corpus));
+if (!dry && changed) {
+  writeFileSync(`${file}.tmp`, JSON.stringify(corpus));
+  renameSync(`${file}.tmp`, file); // never leave a half-written corpus
+}
 console.log(`${changed} record(s) ${dry ? "would be " : ""}written`);

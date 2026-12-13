@@ -46,7 +46,7 @@ export const PROCEDURES: ProcedureConfig[] = [
     { id: "12s-algeria", sections: ["in-algeria"], office: "apc", place: "algeria" },
   ] },
   { slug: "criminal-record", base: ["language-fees"], situations: [
-    { id: "record-online", sections: ["online"], office: "online", place: "any" },
+    { id: "record-online", sections: ["online"], office: "online", place: "algeria" },
     { id: "record-abroad", sections: ["abroad"], office: "consulate", place: "abroad" },
     { id: "record-algeria", sections: ["in-algeria"], office: "court", place: "algeria" },
   ] },

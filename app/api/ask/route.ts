@@ -361,7 +361,7 @@ export async function POST(req: Request) {
     // Ministry portals whose service is only for Algerians abroad (e.g. demande12s.interieur.gov.dz): irrelevant for residents.
     ...(post?.inAlgeria ? ABROAD_PORTALS : []),
   ];
-  const found = searchChunks(queries, LIMITS.topChunks, { boostDomains: post?.domains ?? [], topics, excludeDomains });
+  const found = searchChunks(queries, LIMITS.topChunks, { boostDomains: post?.domains ?? [], topics, excludeDomains, excludeAbroadOnly: Boolean(post?.inAlgeria) });
   // Same off-topic filter as free search: a page that only uses the subject word in passing (the Startup label is a
   // "passeport") is not a source. Kept when it would leave nothing, so a follow-up still gets its pages.
   const corpusMap = corpusById();
