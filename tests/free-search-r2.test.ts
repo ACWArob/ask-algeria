@@ -79,6 +79,13 @@ describe("everyday questions that share a word are not routed to these answers",
   });
 });
 
+describe("a fee asked together with the documents keeps its fee (QA r2-31)", () => {
+  it("'refaire mon passeport … combien ça coûte et quels papiers' from Lyon shows the Lyon fee", () => {
+    const r = run("je veux refaire mon passeport je suis a lyon combien ca coute et quels papiers", "fr", { in: "abroad", country: "France", city: "Lyon" });
+    expect(r.quick?.fee?.items).toMatch(/28 pages : 40 € adultes/);
+  });
+});
+
 describe("neighbouring questions keep their own guide", () => {
   it.each<[string, Locale, string]>([
     ["How do I renew my passport?", "en", "passport"],

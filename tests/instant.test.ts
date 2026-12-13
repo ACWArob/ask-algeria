@@ -80,8 +80,9 @@ describe("instant search (no AI)", () => {
   it("uses Lyon’s own official page for a passport renewal", () => {
     const lyon = { in: "abroad" as const, country: "France", city: "Lyon" };
     const result = instantSearch("Comment renouveler mon passeport biométrique ?", "fr", undefined, "", lyon);
-    expect(result.pages[0]?.url).toBe("https://cglyon.mfa.gov.dz/fr/consular-services/passport-renewal");
-    expect(result.quick?.sources[0]?.domain).toBe("cglyon.mfa.gov.dz");
+    // Lyon's live consulate site (refreshed 13 Dec 2026), not the older mfa.gov.dz copy of its pages.
+    expect(result.pages[0]?.url).toBe("https://consulat-lyon-algerie.fr/les-principales-missions-dun-consulat/passeport/");
+    expect(result.quick?.sources[0]?.domain).toBe("consulat-lyon-algerie.fr");
   });
 
   it("finds Montreal’s birth-transcription procedure after a baby is born there", () => {

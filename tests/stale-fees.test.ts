@@ -103,6 +103,15 @@ describe("cache invalidation", () => {
   });
 });
 
+describe("driving licence renewal fee", () => {
+  it("no stored answer still says 200 DA (the official pages say 1,000 DA)", () => {
+    for (const e of faq) {
+      if (e.id in withdrawn || e.topic !== "driving_vehicle") continue;
+      expect(e.answer, e.id).not.toMatch(/(?:timbre|stamp)[^.\n]{0,40}\b200\s?DA/i);
+    }
+  });
+});
+
 describe("notices", () => {
   it("every notice is complete in all four languages and links only to https pages", () => {
     for (const list of Object.values(NOTICES)) for (const n of list) {
