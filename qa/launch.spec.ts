@@ -125,3 +125,11 @@ test("French survives background English requests and navigation", async ({ page
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 });
+
+test.describe("before hydration", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the search field waits for the page to become interactive", async ({ page }) => {
+    await expect(page.locator("#question")).toBeDisabled();
+  });
+});

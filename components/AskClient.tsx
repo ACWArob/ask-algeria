@@ -354,6 +354,7 @@ export const AskClient = forwardRef<
 
   const busy = turns.some((x) => x.status === "loading" || x.status === "streaming");
   const started = turns.length > 0;
+  const interactive = useSyncExternalStore(noSubscribe, () => true, () => false);
 
   // Voice questions: the browser's own speech recognition fills the box; the person checks it and sends.
   const voiceOk = useSyncExternalStore(noSubscribe, () => Boolean(speechCtor(window)), () => false);
@@ -403,6 +404,7 @@ export const AskClient = forwardRef<
       <div className="flex items-end gap-2 rounded-[1.75rem] border border-line bg-paper p-2 ps-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.18)] transition-colors focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/25">
         <textarea
           id="question"
+          disabled={!interactive}
           ref={inputRef}
           value={q}
           onChange={(e) => setQ(e.target.value)}

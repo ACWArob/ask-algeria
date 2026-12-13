@@ -55,6 +55,8 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 
 ## Lessons
 
+- 2026-12-13 — early form input could be lost on slow mobile connections — enable the client-only question field after hydration.
+
 - 2026-12-13 — Playwright worker restarts exhausted the shared local sign-in limit — give browser journeys a localhost-only signed session fixture.
 
 - 2026-12-13 — English background requests reset the French cookie after Next removed its prefetch headers — use browser Fetch Metadata before persisting a URL language and verify in a real browser.
