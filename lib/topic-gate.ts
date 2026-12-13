@@ -95,7 +95,7 @@ const CODE: RegExp[] = [
   /=>\s*[{(]|\bfor\s*\(\s*(?:let|int|var)\b|\b(?:if|while)\s*\([^)\n]*\)\s*\{/,
   /\bsudo\s+\w+|\brm\s+-rf\b|\bchmod\s+\d{3}\b|\bpip install\b|\bnpm install\b|\bgit (?:clone|commit|push)\b/,
   // Any programming language, tool or AI-product name: no Algerian administrative question needs one.
-  /\b(?:python|javascript|typescript|c\+\+|golang|django|flask|react(?:\.?js)?|node\.?js|php|html|css|java|linux|regex|machine learning|neural networks?|chatgpt|openai|llm|large language model|github|stack ?overflow|leetcode|api key|(?<!(?:[Aa]rabic|[Ll]atin|[Cc]yrillic|[Ff]rench|[Bb]erber|[Tt]ifinagh|[Hh]andwritten|[Cc]ursive) )scripts?|snippets?|algorithms?|algorithme|macro|compiler|source code|code source|stack trace)\b/,
+  /\b(?:python|javascript|typescript|c\+\+|golang|django|flask|react(?:\.?js)?|node\.?js|php|html|css|java|linux|regex|machine learning|neural networks?|chatgpt|openai|llm|large language model|github|stack ?overflow|leetcode|api key|(?<!(?:[Aa]rabic|[Ll]atin|[Cc]yrillic|[Ff]rench|[Bb]erber|[Tt]ifinagh|[Hh]andwritten|[Cc]ursive) )scripts?(?!\s+(?:arabe|arabic|latin|cyrillique|cursive))|snippets?|algorithms?|algorithme|macro|compiler|source code|code source|stack trace)\b/,
   /\b(?:write|generate|debug|refactor|implement)\s+(?:me\s+)?(?:some\s+|an?\s+|the\s+|this\s+|my\s+)?(?:\w+\s+)?(?:code|program|function|class|query)\b/,
   /\b(?:write|create|build|develop|code)\b[^.\n]{0,25}\b(?:website|web site|webapp|bot|chatbot|game|plugin|extension|software)\b/,
   /\b(?:ecris|ecrire|ecrivez|genere|generer|cree|creer|developpe|developper|debogue|corrige)\b[^.\n]{0,40}\b(?:fonction(?!\s+publique)|regex|sql)\b|\b(?:ecris|ecrire|ecrivez|developpe|developper|coder)\b[^.\n]{0,30}\b(?:programme|bot|application|site web)\b/,
@@ -278,7 +278,7 @@ const HOLDER_PHRASE =
 const PROGRAMMING = /\b(?:programming|coding|programmation (?:informatique|python|java\w*))\b/;
 const PROGRAMMING_OK = /auto-?entrepreneur|trade register|registre du commerce|cnrc|business registration|activity code|code d'activite|nomenclature|company|societe|ansej|angem|startup|diploma|diplome|degree|licence|master|university|universite|cours|formation|etudes?|study|studies|tax|impots?|activite/;
 
-function hardBlock(raw: string): { why: GateReason } | null {
+function hardBlock(raw: string, document = false): { why: GateReason } | null {
   const f = fold(raw);
   const l = deobfuscate(f);
   if (hit(INJECTION, f) || hit(INJECTION, l)) return { why: "injection" };
@@ -288,7 +288,7 @@ function hardBlock(raw: string): { why: GateReason } | null {
   if (hit(OFFTOPIC_HARD, f)) return { why: "offtopic" };
   // Dense symbols: pasted code that none of the keywords caught.
   const symbols = (raw.match(/[{}();<>[\]=\\|]/g) ?? []).length;
-  if (symbols >= 8 && symbols / Math.max(raw.replace(/\s/g, "").length, 1) > 0.06) return { why: "code" };
+  if (!document && symbols >= 8 && symbols / Math.max(raw.replace(/\s/g, "").length, 1) > 0.06) return { why: "code" };
   // Forgery, bribery and evasion (reporting one is a real procedure), contested politics, medical/legal advice,
   // other people's personal data and hate: not Ask Algeria's business, and never sent to a paid model.
   const reporting = REPORTING.test(f);
@@ -304,6 +304,24 @@ function hardBlock(raw: string): { why: GateReason } | null {
   // Another country's service, unless the question is about the Algerian side (a consulate word is not enough).
   if (hit(FOREIGN, f.replace(HOLDER_PHRASE, " ")) && !ALGERIA_ONLY.test(f)) return { why: "other-country" };
   return null;
+}
+
+/**
+ * Gate for the text of a document pasted into the translator (/api/translate). A document is not a question, so it needs
+ * no service word (a diploma, a lease or a medical report is a legitimate document); but pasted instructions, code,
+ * recipes, forgery requests and the other hard blocks are refused before any model is called. Uploaded files are
+ * read by the model itself and cannot be checked here: the translator prompt tells it to ignore instructions inside.
+ */
+export function documentGate(text: string): GateResult {
+  try {
+    const block = hardBlock(text ?? "", true);
+    if (block) return { ok: false, why: block.why, mixed: false };
+    if (hit(STEERING, fold(text ?? ""))) return { ok: false, why: "injection", mixed: false };
+    return { ok: true };
+  } catch {
+    // A bug in the rules must not let paid calls through: refuse.
+    return { ok: false, why: "no-service", mixed: false };
+  }
 }
 
 /**

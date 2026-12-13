@@ -14,6 +14,8 @@ import { untag } from "@/lib/prompts";
 import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
 import { count } from "@/lib/metrics";
 import { looksLike } from "@/lib/upload";
+import { isBotRequest } from "@/lib/botid";
+import { documentGate } from "@/lib/topic-gate";
 
 /** Longer PDFs cost much more (each page is billed as text + image); ask people to send only the pages they need. */
 const MAX_PDF_PAGES = Number(process.env.TRANSLATE_MAX_PDF_PAGES) || 10;
@@ -67,7 +69,15 @@ export async function POST(req: Request) {
   }
   if (rawText) {
     if (rawText.length > LIMITS.translateMaxChars) return NextResponse.json({ error: "too_long" }, { status: 413 });
-    content.push({ type: "text", text: `<document>\n${untag(redact(rawText).text)}\n</document>` });
+    // The pasted text is redacted, then checked for pasted instructions, code and the other hard blocks, before anything
+    // is reserved or sent. A real administrative document has no service word requirement (lib/topic-gate.ts documentGate).
+    const safeText = redact(rawText).text;
+    const scope = isMock() ? ({ ok: true } as const) : documentGate(safeText);
+    if (!scope.ok) {
+      count("ask_blocked_offtopic");
+      return NextResponse.json({ error: "out_of_scope" }, { status: 422 });
+    }
+    content.push({ type: "text", text: `<document>\n${untag(safeText)}\n</document>` });
   }
   if (content.length === 0) return NextResponse.json({ error: "empty" }, { status: 400 });
   const instruction = mode === "full" ? "Translate this document." : "Summarise this document and list what I need to do.";
@@ -75,6 +85,9 @@ export async function POST(req: Request) {
 
   const headers = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" };
   if (isMock()) return new Response(streamText(mockTranslation(target, mode)), { headers });
+  // Automated clients get nothing (BotID, like /api/ask). Checked before any slot, count, hold or model call, and a
+  // failed check refuses too: it never spends.
+  if (await isBotRequest()) return NextResponse.json({ error: "unverified" }, { status: 403 });
   // Out of provider credit (or a rejected key) a moment ago: say "paused" at once, before any slot or daily count is used.
   if (aiBlockedNow()) return NextResponse.json({ error: "paused" }, { status: 429 });
   // At most two translations running at once per visitor. Checked first: a request refused here must not use one

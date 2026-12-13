@@ -183,7 +183,9 @@
     "tooLong": "Ce texte est trop long (20 000 caractères maximum). Collez-le en plusieurs parties.",
     "pdfUnchecked": "Impossible de compter les pages de ce PDF. Envoyez une photo des pages utiles, ou un PDF de moins de 1,5 Mo.",
     "privacyPasted": "Le texte collé peut d'abord passer par un modèle DeepSeek moins coûteux via OpenRouter, uniquement chez des fournisseurs qui ne conservent rien et ne s'en servent pas pour l'entraînement. Les fichiers importés vont toujours à Anthropic.",
-    "paused": "L'aide aux documents est suspendue pour le moment en raison d'une forte demande. Réessayez plus tard."
+    "paused": "L'aide aux documents est suspendue pour le moment en raison d'une forte demande. Réessayez plus tard.",
+    "outOfScope": "Ce texte ne ressemble pas à un document officiel ou administratif : je ne peux pas vous aider ici. Vérifiez que vous avez collé le bon texte.",
+    "unverified": "Nous n'avons pas pu vérifier votre navigateur : cet outil est indisponible. Rechargez la page et réessayez."
   },
   "directory": {
     "heading": "Sites officiels",

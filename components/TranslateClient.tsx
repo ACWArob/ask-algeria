@@ -107,6 +107,8 @@ export function TranslateClient({ dict, locale }: { dict: Dict; locale: Locale }
           : code === "rate_limited" ? dict.ask.rateLimited
           : code === "quota" ? t.quota
           : code === "paused" ? t.paused
+          : code === "out_of_scope" ? t.outOfScope
+          : code === "unverified" ? t.unverified
           : t.error,
         );
         setStatus("error");

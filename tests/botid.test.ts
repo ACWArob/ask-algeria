@@ -145,7 +145,7 @@ describe("BotID in the browser", () => {
     vi.useRealTimers();
   });
 
-  it("protects POST /api/ask, only in builds that can check it", async () => {
+  it("protects POST /api/ask and /api/translate, only in builds that can check it", async () => {
     vi.stubEnv("BOTID_CLIENT", "");
     vi.resetModules();
     await import("../instrumentation-client");
@@ -153,7 +153,7 @@ describe("BotID in the browser", () => {
     vi.stubEnv("BOTID_CLIENT", "1");
     vi.resetModules();
     await import("../instrumentation-client");
-    expect(initBotId).toHaveBeenCalledWith({ protect: [{ path: "/api/ask", method: "POST" }] });
+    expect(initBotId).toHaveBeenCalledWith({ protect: [{ path: "/api/ask", method: "POST" }, { path: "/api/translate", method: "POST" }] });
   });
 
   it("is switched on by the same condition as the server check", async () => {
