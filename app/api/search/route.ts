@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   if (!scope.ok) {
     const refusalLang = chooseAnswerLang(lang, detectLanguage(question), question, false);
     console.log(`[search] ${JSON.stringify({ lang, refused: scope.why })}`);
-    return NextResponse.json({ guides: [], pages: [], refusal: refusalText(refusalLang, scope.mixed) }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ guides: [], pages: [], refusal: refusalText(refusalLang, scope.mixed, scope.why) }, { headers: { "Cache-Control": "no-store" } });
   }
   const result = instantSearch(question, lang, req.headers, context, parseWhere(body.where), previous);
   // One line per search so we can compare how often people still ask for an AI answer.

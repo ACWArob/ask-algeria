@@ -237,7 +237,10 @@ export const AskClient = forwardRef<
           patch(id, { status: "error", error: res.status === 429 ? t.rateLimited : t.error });
           return;
         }
-        patch(id, { status: "done", results: (await res.json()) as InstantResult });
+        const result = (await res.json()) as InstantResult;
+        patch(id, { status: "done", results: result });
+        // Refused: put the question back in the box so it can be corrected instead of retyped (nothing is sent again).
+        if (result.refusal) setQ((cur) => cur || text);
       } catch (e) {
         if ((e as Error).name === "AbortError") return;
         patch(id, { status: "error", error: t.error });
@@ -498,6 +501,7 @@ export const AskClient = forwardRef<
             onWriteAnswer={() => writeAnswer(turn)}
             onAskAgain={() => writeAnswer(turn, true)}
             onPlace={(c) => refine(turn, c)}
+            onAsk={i === turns.length - 1 ? (x) => void ask(x) : undefined}
           />
         ))}
       </ol>
@@ -524,9 +528,10 @@ const TurnView = forwardRef<
     onWriteAnswer: () => void;
     onAskAgain: () => void;
     onPlace: (chip: string) => void;
+    onAsk?: (question: string) => void;
   }
 >(function TurnView(
-  { turn, dict, locale, onFeedback, onChip, onWriteAnswer, onAskAgain, onPlace },
+  { turn, dict, locale, onFeedback, onChip, onWriteAnswer, onAskAgain, onPlace, onAsk },
   ref,
 ) {
   const t = dict.ask;
@@ -618,7 +623,7 @@ const TurnView = forwardRef<
             {fmt(t.askAgainIn, { lang: LANGUAGE_NAMES[locale][locale] })}
           </button>
         )}
-        {turn.kind === "search" && turn.results && <Results r={turn.results} place={turn.place} dict={dict} locale={locale} onWriteAnswer={stay(onWriteAnswer)} onPlace={stay(onPlace)} />}
+        {turn.kind === "search" && turn.results && <Results r={turn.results} place={turn.place} dict={dict} locale={locale} onWriteAnswer={stay(onWriteAnswer)} onPlace={stay(onPlace)} onAsk={onAsk && stay(onAsk)} />}
 
         {status === "done" && meta?.chips && meta.chips.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2" role="group">
@@ -851,8 +856,8 @@ function Checklist({ items, title, dict, dir, onHide }: { items: string[]; title
 
 /** Free results: matching guides, the person's office and its contacts, and official pages with snippets. */
 function Results({
-  r, place, dict, locale, onWriteAnswer, onPlace,
-}: { r: InstantResult; place?: string; dict: Dict; locale: Locale; onWriteAnswer: () => void; onPlace: (chip: string) => void }) {
+  r, place, dict, locale, onWriteAnswer, onPlace, onAsk,
+}: { r: InstantResult; place?: string; dict: Dict; locale: Locale; onWriteAnswer: () => void; onPlace: (chip: string) => void; onAsk?: (question: string) => void }) {
   const t = dict.ask;
   const m = r.mission;
   const empty = !r.pages.length && !r.guides.length && !m;
@@ -980,7 +985,7 @@ function Results({
         </section>
       )}
 
-      {empty && (r.refusal ? <p className="whitespace-pre-line text-sm">{r.refusal}</p> : <p className="text-sm">{t.noResults}</p>)}
+      {empty && (r.refusal ? <Refusal text={r.refusal} onAsk={onAsk} /> : <p className="text-sm">{t.noResults}</p>)}
 
       {!r.refusal && (
         <div className="rounded-2xl border border-line p-4">
@@ -988,6 +993,34 @@ function Results({
             {t.aiCta}
           </button>
           <p className="mt-2 text-xs text-muted">{t.aiHint}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The refusal text, with its example questions as buttons that run a free search (the refused question is back in the box to edit). */
+function Refusal({ text, onAsk }: { text: string; onAsk?: (question: string) => void }) {
+  const lines = text.split("\n");
+  const examples = lines.filter((l) => l.startsWith("- ")).map((l) => l.slice(2));
+  const prose = lines.filter((l) => !l.startsWith("- ")).join("\n").trim();
+  return (
+    <div className="space-y-3">
+      <p className="whitespace-pre-line text-sm">{prose}</p>
+      {examples.length > 0 && (
+        <div className="flex flex-col items-start gap-2" role="group">
+          {examples.map((e) => (
+            <button
+              key={e}
+              type="button"
+              disabled={!onAsk}
+              onClick={() => onAsk?.(e)}
+              dir="auto"
+              className="min-h-[40px] rounded-2xl border border-brand/40 bg-surface px-3.5 py-1.5 text-start text-sm font-semibold text-brand transition-colors hover:border-brand hover:bg-brand hover:text-brand-ink disabled:opacity-60"
+            >
+              {e}
+            </button>
+          ))}
         </div>
       )}
     </div>

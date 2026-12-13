@@ -189,7 +189,7 @@ export async function POST(req: Request) {
     console.log(`[ask] ${JSON.stringify({ blocked: "offtopic", why: scope.why, mixed: scope.mixed, calls: 0, ms: Date.now() - started })}`);
     const refusalLang = chooseAnswerLang(selected, detectLanguage(question), question, body.keepLang === true);
     const meta: AskMeta = { type: "meta", answerLang: refusalLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed, refused: true };
-    return new Response(`${JSON.stringify(meta)}\n${refusalText(refusalLang, scope.mixed)}`, { headers });
+    return new Response(`${JSON.stringify(meta)}\n${refusalText(refusalLang, scope.mixed, scope.why)}`, { headers });
   }
   // A mission named in the question ("the consulate in Beijing") is the office they mean, even if that city
   // isn't in the place tables; it also beats the connection's location.

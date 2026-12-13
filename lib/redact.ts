@@ -3,7 +3,7 @@
  * Replaces personal numbers with "[removed]" and reports what kinds were found.
  */
 
-export type RedactionKind = "email" | "phone" | "id-number" | "card" | "passport";
+export type RedactionKind = "email" | "phone" | "id-number" | "card" | "passport" | "birthdate";
 
 export interface RedactionResult {
   text: string;
@@ -37,6 +37,28 @@ const PATTERNS: { kind: RedactionKind; re: RegExp }[] = [
   { kind: "phone", re: new RegExp(`(?<!${D})0[2-4](?:${SEP}${D}){7}(?!${D})`, "g") },
   // CCP account: up to 10 digits followed by "clé"/"cle"/"key"/"مفتاح" + 2 digits
   { kind: "id-number", re: new RegExp(`(?<!${D})${D}{6,10}\\s*(?:cl[ée]|key|مفتاح)\\s*:?\\s*${D}{2}(?!${D})`, "gi") },
+  // Algerian numbers written without the leading 0 or +: 213 + 9 digits, "0 661 23 45 67", and a bare 9-digit mobile after a phone word
+  { kind: "phone", re: new RegExp(`(?<!${D})213[5-7]${D}{8}(?!${D})`, "g") },
+  { kind: "phone", re: new RegExp(`(?<!${D})0\\s[5-7]${D}(?:${SEP}${D}){7}(?!${D})`, "g") },
+  {
+    kind: "phone",
+    re: new RegExp(`((?:whats\\s?app|wassap|watsap|viber|tel|t[ée]l[ée]phone|phone|mobile|portable|gsm|هاتف|تليفون|تيليفون|واتساب|رقمي)\\s*(?:n[o°º]?\\.?|number|num[ée]ro|رقم)?\\s*:?\\s*)[5-7]${D}(?:${SEP}${D}){7}(?!${D})`, "gi"),
+  },
+  // A 12S / civil-status number after its label, and a national ID number after its label (9–12 digits)
+  { kind: "id-number", re: new RegExp(`((?:12\\s?s|acte(?: de naissance)?|extrait)\\s*(?:n[o°º]?\\.?|num[ée]ro|number|رقم)\\s*:?\\s*)${D}{8,12}(?!${D})`, "gi") },
+  { kind: "id-number", re: new RegExp(`(12\\s?s\\s*:\\s*)${D}{8,12}(?!${D})`, "gi") },
+  {
+    kind: "id-number",
+    re: new RegExp(`((?<![A-Za-z])(?:carte\\s+(?:d['’]identit[ée]|nationale|nationale d['’]identit[ée])|cni|cnibe|id\\s+card|identity\\s+card|national\\s+id|nin|n\\.?i\\.?n|بطاقة\\s+(?:التعريف(?:\\s+الوطنية)?|الهوية)|(?:ال)?كارط(?:ة|a)?|رقم\\s+التعريف(?:\\s+الوطني)?)(?:\\s+(?:تاعي|تاعو|ta3i|ta3[ei]|ديالي))?\\s*(?:n[o°º]?\\.?|num[ée]ro|number|رقم|نمرو|nmro|nemra)?\\s*:?\\s*)${D}{9,12}(?!${D})`, "gi"),
+  },
+  // A date of birth after a birth word: 14/03/1990, 14-03-90, 3 March 1985, 12 mai 1991
+  {
+    kind: "birthdate",
+    re: new RegExp(
+      `((?<![A-Za-z])(?:born|date\\s+of\\s+birth|dob|n[ée]e?|date\\s+de\\s+naissance|n[ée]e?\\s+le|تاريخ\\s+(?:ال)?(?:ميلاد|ازدياد)|مولود(?:ة)?|مزداد(?:ة)?|ولدت|ازددت|تاريخ\\s+ميلادي)(?![A-Za-z])\\s*(?:(?:is|est|was|on|le|في)(?![A-Za-z])\\s*|:\\s*)*)(?:${D}{1,2}[/.\\-]${D}{1,2}[/.\\-]${D}{2,4}|${D}{1,2}\\s+(?:jan(?:uary|vier)?|feb(?:ruary)?|f[ée]v(?:rier)?|mar(?:ch|s)?|apr(?:il)?|avr(?:il)?|ma[iy]|jun(?:e)?|juin|jul(?:y)?|juil(?:let)?|aug(?:ust)?|ao[uû]t|sep(?:t(?:ember)?)?|oct(?:ober|obre)?|nov(?:ember|embre)?|dec(?:ember)?|d[ée]c(?:embre)?)\\.?\\s+${D}{4})(?!${D})`,
+      "gi",
+    ),
+  },
   // Passport-like codes: 1–2 letters followed by 6–9 digits (e.g. A12345678)
   { kind: "passport", re: /(?<![A-Za-z0-9])[A-Za-z]{1,2}\d{6,9}(?![A-Za-z0-9])/g },
   // Bare 9-digit numbers right after a passport keyword
@@ -51,9 +73,12 @@ const PATTERNS: { kind: RedactionKind; re: RegExp }[] = [
  * variation selectors used to encode data, zero-width spaces, soft hyphens and direction overrides. Removed from
  * all visitor text first, so a hidden instruction can't ride along with an ordinary question (and its answer be
  * cached for everyone asking it), and an ID number broken up with zero-width spaces is still redacted.
- * Joiners (U+200C/U+200D) and emoji presentation (U+FE0F) stay: real Arabic, Persian and emoji text uses them.
+ * Zero-width joiners and non-joiners (U+200C/U+200D) are removed too (2026-12-13): they split an ID number, a phone
+ * number or a word like "ignore" without changing what a reader or the model sees. The only cost is that an emoji
+ * joined with U+200D shows as separate emoji, and Persian-style half-spaces vanish; neither matters for a question.
+ * Emoji presentation (U+FE0F) stays.
  */
-const INVISIBLE = /[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}\uFE00-\uFE0E\u200B\u2060-\u2064\uFEFF\u202A-\u202E\u2066-\u2069\u00AD]/gu;
+const INVISIBLE = /[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}\uFE00-\uFE0E\u200B-\u200D\u2060-\u2064\uFEFF\u202A-\u202E\u2066-\u2069\u00AD]/gu;
 export const stripInvisible = (s: string) => s.replace(INVISIBLE, "");
 
 export function redact(raw: string): RedactionResult {

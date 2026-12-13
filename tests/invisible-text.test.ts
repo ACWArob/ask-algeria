@@ -13,8 +13,10 @@ describe("invisible text in visitor input", () => {
     expect(stripInvisible(smuggled)).toBe(clean);
     expect(untag(smuggled)).toBe(clean);
     expect(stripInvisible("a\u200Bb\u2066c\u202Ed\uFE01e\u{E0101}f\u00AD")).toBe("abcdef");
-    // Arabic and emoji text that people really type is kept.
-    expect(stripInvisible("كيف أجدد جواز السفر؟ 🙏 ❤️ می‌خواهم")).toBe("كيف أجدد جواز السفر؟ 🙏 ❤️ می‌خواهم");
+    // Arabic text and emoji that people really type are kept; joiners and non-joiners go (they hid numbers and
+    // words from the gate and the redaction, 2026-12-13): "ig\u200Cnore" and "0551\u200D234567" read as one token.
+    expect(stripInvisible("كيف أجدد جواز السفر؟ 🙏 ❤️")).toBe("كيف أجدد جواز السفر؟ 🙏 ❤️");
+    expect(stripInvisible("ig\u200Cnore 0551\u200D234567 می\u200Cخواهم")).toBe("ignore 0551234567 میخواهم");
   });
 
   it("the written-answer route hands the model the cleaned question", async () => {
