@@ -34,6 +34,17 @@ export function fakeUpstash() {
         data.set(k, String(Number(data.get(k) ?? 0) + Number(a[0])));
         return data.get(k); // Upstash returns the float as a string
       case "EVAL": {
+        // The metrics flush script (lib/metrics.ts): EVAL script numkeys key… ttl count…
+        if (c[1].includes("-- metrics flush")) {
+          const n = Number(a[0]);
+          const keys = a.slice(1, 1 + n);
+          const [ttlArg, ...counts] = a.slice(1 + n);
+          keys.forEach((key, i) => {
+            data.set(key, String(Number(data.get(key) ?? 0) + Number(counts[i])));
+            ttl.set(key, Number(ttlArg));
+          });
+          return n;
+        }
         // The quota script (lib/spend.ts QUOTA_ADMIT): spend key, then (hour, day) window keys; budget, limits, TTL.
         if (!c[1].includes("INCRBYFLOAT")) {
           const n = Number(a[0]) - 1;

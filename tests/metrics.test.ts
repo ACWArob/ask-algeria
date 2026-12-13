@@ -8,10 +8,20 @@ vi.mock("server-only", () => ({}));
 function fake() {
   const data = new Map<string, string>();
   let requests = 0;
+  let commands = 0;
   const fetch = vi.fn(async (_u: unknown, init?: RequestInit) => {
     requests++;
     const body = JSON.parse(String(init?.body)) as string[][];
+    commands += body.length;
     const out = body.map(([op, k, a, ...rest]) => {
+      if (op === "EVAL") {
+        // The flush script (lib/metrics.ts): EVAL script numkeys key… ttl count…
+        const n = Number(a);
+        const keys = rest.slice(0, n);
+        const [, ...counts] = rest.slice(n);
+        keys.forEach((key, i) => data.set(key, String(Number(data.get(key) ?? 0) + Number(counts[i]))));
+        return { result: n };
+      }
       if (op === "GET") return { result: data.get(k) ?? null };
       if (op === "MGET") return { result: [k, a, ...rest].map((key) => data.get(key) ?? null) };
       if (op === "INCRBY") { data.set(k, String(Number(data.get(k) ?? 0) + Number(a))); return { result: Number(data.get(k)) }; }
@@ -20,7 +30,7 @@ function fake() {
     });
     return new Response(JSON.stringify(out), { status: 200 });
   });
-  return { data, kv: new Kv({ url: "https://x.upstash.io", token: "t", fetch: fetch as unknown as typeof globalThis.fetch }), requests: () => requests };
+  return { data, kv: new Kv({ url: "https://x.upstash.io", token: "t", fetch: fetch as unknown as typeof globalThis.fetch }), requests: () => requests, commands: () => commands };
 }
 
 beforeEach(() => {
@@ -54,6 +64,21 @@ describe("usage metrics", () => {
     expect(rows[0].counts.search).toBe(50);
     expect(rows[1].counts.ask_answered).toBe(7);
     expect(JSON.stringify(rows)).not.toMatch(/spend/);
+  });
+
+  it("one flush of many counters is one store command (the free store counts every command)", async () => {
+    const f = fake();
+    setSharedKv(f.kv);
+    const now = Date.UTC(2026, 10, 6, 9);
+    count("search", 1, now);
+    await new Promise((r) => setTimeout(r, 0));
+    const before = f.commands();
+    for (const m of ["search", "ask", "ask_cached", "ask_answered", "ask_blocked_budget", "translate"] as const) count(m, 2, now + 1000);
+    await flushMetrics(now + 1000);
+    expect(f.commands() - before).toBe(1);
+    expect(f.data.get("aa:m:2026-11-06:search")).toBe("3");
+    expect(f.data.get("aa:m:2026-11-06:ask_cached")).toBe("2");
+    expect(f.data.get("aa:m:2026-11-06:translate")).toBe("2");
   });
 
   it("the first count on a fresh server is sent to the store right away (short-lived servers lost everything)", async () => {

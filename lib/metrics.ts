@@ -40,18 +40,29 @@ export function count(m: Metric, n = 1, now = Date.now()) {
   }
 }
 
-/** Sends the buffered counts in one pipeline (INCRBY + EXPIRE each). Never throws. */
+/**
+ * One script adds every buffered count and refreshes each key's expiry: one store command per flush instead of two per
+ * counter (the free Upstash plan counts every command). KEYS: counters; ARGV: expiry seconds, then one count per key.
+ */
+const FLUSH_SCRIPT = `-- metrics flush
+for i = 1, #KEYS do
+  redis.call("INCRBY", KEYS[i], ARGV[i + 1])
+  redis.call("EXPIRE", KEYS[i], ARGV[1])
+end
+return #KEYS`;
+
+/** Sends the buffered counts as one store command. Never throws. */
 export async function flushMetrics(now = Date.now()): Promise<void> {
   lastFlush = now;
   const kv = sharedKv();
   if (!kv || buf.size === 0) return;
   const pending = buf;
   buf = new Map();
-  const cmds = [...pending].flatMap(([k, n]) => {
+  const entries = [...pending].map(([k, n]) => {
     const [d, m] = k.split("|");
-    return [["INCRBY", key(d, m), n], ["EXPIRE", key(d, m), TTL_S]] as (string | number)[][];
+    return [key(d, m), n] as const;
   });
-  const r = await kv.pipeline(cmds);
+  const r = await kv.pipeline([["EVAL", FLUSH_SCRIPT, entries.length, ...entries.map(([k]) => k), TTL_S, ...entries.map(([, n]) => n)]]);
   if (!r) for (const [k, n] of pending) buf.set(k, (buf.get(k) ?? 0) + n); // keep them for the next try
 }
 

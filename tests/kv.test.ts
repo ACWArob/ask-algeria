@@ -299,7 +299,13 @@ describe("free search never depends on the shared store", () => {
     await new Promise((r) => setTimeout(r, 0));
     // Outside Next there is no "after the response", so the counter flush shows up here: it must be the only call,
     // and only usage counters (aa:m:…), never a cache or quota read.
-    for (const r of f.requests) for (const [op, k] of r.body) expect([op, k.startsWith("aa:m:")]).toEqual([op === "INCRBY" ? "INCRBY" : "EXPIRE", true]);
+    expect(f.requests.length).toBeGreaterThan(0);
+    for (const r of f.requests) {
+      expect(r.body).toHaveLength(1); // one command per flush
+      const [op, script, n, ...rest] = r.body[0];
+      expect([op, script.includes("-- metrics flush")]).toEqual(["EVAL", true]);
+      for (const k of rest.slice(0, Number(n))) expect(k.startsWith("aa:m:")).toBe(true);
+    }
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
