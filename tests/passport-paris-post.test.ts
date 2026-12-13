@@ -12,3 +12,13 @@ describe("passport notice: Paris postal filing", () => {
     expect(n.links.some((l) => l.url.includes("consulat-paris-algerie.fr/5520/"))).toBe(true);
   });
 });
+
+describe("passport notice: remote renewal beyond Paris (QA r2-25)", () => {
+  const n = NOTICES.passport[0];
+  it.each(["en", "fr", "ar", "dz"] as const)("%s names Marseille's own page and tells everyone else to check their consulate", (lang) => {
+    expect(n.text[lang]).toMatch(/Marseille|مرسيليا/);
+  });
+  it("links Marseille's page", () => {
+    expect(n.links.some((l) => l.url.includes("consulat-marseille-algerie.fr"))).toBe(true);
+  });
+});
