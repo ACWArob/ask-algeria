@@ -12,5 +12,6 @@
  "v0010": "Tells a Strasbourg resident to request the criminal record online without travelling; the Ministry's page says the online service is not open to people established abroad.",
  "v0262": "Tells a New York resident 'since you're in Algeria' to download the criminal record online; they are abroad, and the online service is not open to people established abroad.",
  "v0015": "Driving-licence renewal stamp given as 200 DA; the Ministry of the Interior's permis page and the Oran wilaya page say 1,000 DA (stamp for the classic licence, receipt for the biometric one).",
- "v0295": "Driving-licence renewal stamp given as 200 DA; the Ministry of the Interior's permis page and the Oran wilaya page say 1,000 DA (stamp for the classic licence, receipt for the biometric one)."
+ "v0295": "Driving-licence renewal stamp given as 200 DA; the Ministry of the Interior's permis page and the Oran wilaya page say 1,000 DA (stamp for the classic licence, receipt for the biometric one).",
+ "v0174": "Sends the reader to etatcivil.interieur.gov.dz, which is reported unreachable; the Ministry's services card points civil-status to dzds.dz."
 }

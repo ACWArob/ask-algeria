@@ -68,16 +68,6 @@ export const CURATED: { id: string; url: string; purpose: L }[] = [
     },
   },
   {
-    id: "civil-status",
-    url: "https://etatcivil.interieur.gov.dz/ActeNaissance/",
-    purpose: {
-      en: "Birth, marriage and death certificates online.",
-      fr: "Actes de naissance, de mariage et de décès en ligne.",
-      ar: "عقود الميلاد والزواج والوفاة عبر الإنترنت.",
-      dz: "شهادات الميلاد، الزواج والوفاة من الأنترنت.",
-    },
-  },
-  {
     id: "interior-services",
     url: "https://services.interieur.gov.dz/",
     purpose: {

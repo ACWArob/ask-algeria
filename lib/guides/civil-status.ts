@@ -42,7 +42,7 @@ export const GUIDE = {
   } as L,
   portals: [
     { url: "https://www.mfa.gov.dz/services-for-algerians/civil-status-1", label: { en: "Civil Status Office, Ministry of Foreign Affairs", fr: "Service de l'état civil, ministère des Affaires étrangères", ar: "مصلحة الحالة المدنية بوزارة الشؤون الخارجية", dz: "مصلحة الحالة المدنية في وزارة الخارجية" } as L },
-    { url: "https://etatcivil.interieur.gov.dz/ActeNaissance/", label: { en: "Civil status documents online (Ministry of the Interior)", fr: "Documents d'état civil en ligne (ministère de l'Intérieur)", ar: "وثائق الحالة المدنية عن بعد (وزارة الداخلية)", dz: "وثائق الحالة المدنية من الأنترنت (وزارة الداخلية)" } as L },
+    { url: "https://dzds.dz/fr-fr", label: { en: "Civil status documents online (Ministry of the Interior)", fr: "Documents d'état civil en ligne (ministère de l'Intérieur)", ar: "وثائق الحالة المدنية عن بعد (وزارة الداخلية)", dz: "وثائق الحالة المدنية من الأنترنت (وزارة الداخلية)" } as L },
   ],
   sections: [
     {
