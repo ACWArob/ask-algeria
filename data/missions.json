@@ -1191,7 +1191,9 @@
     "source_url": "https://www.consulatalgeriemontreal.com/v1.0/contact.php",
     "checked": "2026-12-09",
     "status": "verified",
-    "alt_websites": ["https://cgmontreal.mfa.gov.dz/"],
+    "alt_websites": [
+      "https://cgmontreal.mfa.gov.dz/"
+    ],
     "extra_sources": [
       "https://www.embassyalgeria.ca/visas"
     ],
@@ -3689,7 +3691,7 @@
     "type": "Consulate General",
     "name_en": "Consulate General of Algeria in London",
     "name_fr": "Consulat général d'Algérie à Londres",
-    "website": "https://algerian-consulate.org.uk/",
+    "website": "https://cglondon.mfa.gov.dz/",
     "address": "5 Portal Way, London W3 6RT, United Kingdom",
     "phones": [
       "+44 20 8752 1177",
@@ -3700,18 +3702,19 @@
     "emails": [],
     "hours": "Passports, civil status and other services: Tuesday-Saturday 09:00-15:00. Visas: Tuesday-Friday 09:00-13:00. Closed Sundays, Mondays and Algerian public holidays.",
     "jurisdiction": "",
-    "appointment_url": "https://algerian-consulate.org.uk/contact-us/take-an-appointment",
-    "source_url": "https://algerian-consulate.org.uk/",
-    "checked": "2026-12-09",
+    "appointment_url": "",
+    "source_url": "https://cglondon.mfa.gov.dz/contact",
+    "checked": "2026-12-13",
     "status": "verified",
     "extra_sources": [
-      "https://cglondon.mfa.gov.dz/contact",
-      "https://cglondon.mfa.gov.dz/consular-services/opening-hours"
+      "https://cglondon.mfa.gov.dz/consular-services/opening-hours",
+      "https://emblondon.mfa.gov.dz/contact"
     ],
-    "alt_websites": [
-      "https://cglondon.mfa.gov.dz/"
-    ],
-    "note": "Appointment required for biometric documents since 9 April 2024. Mobile consular service for Manchester announced. The mfa.gov.dz contact page lists separate emails per service (not captured)."
+    "alt_websites": [],
+    "note": "Appointment required for biometric documents since 9 April 2024; the old booking page (algerian-consulate.org.uk) is gone and the new site publishes no online booking link, so book by phone (+44 20 7594 0157) or ask the consulate. Mobile consular service for Manchester announced. The mfa.gov.dz contact page lists separate emails per service (not captured).",
+    "retired_websites": [
+      "https://algerian-consulate.org.uk/"
+    ]
   },
   {
     "id": "pmnewyork",

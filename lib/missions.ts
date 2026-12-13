@@ -32,6 +32,8 @@ export interface Mission {
   checked: string;
   status: MissionStatus | string;
   alt_websites?: string[];
+  /** Old sites that no longer open: still this post's hosts (their saved pages stay citable), but not listed as its pages. */
+  retired_websites?: string[];
   extra_sources?: string[];
   note?: string;
   notes?: string;
@@ -62,6 +64,7 @@ export const MISSIONS: Mission[] = (Array.isArray(raw) ? (raw as unknown[]) : []
     checked: str(m.checked),
     status: str(m.status) || "unverified",
     alt_websites: list(m.alt_websites),
+    retired_websites: list(m.retired_websites),
     extra_sources: list(m.extra_sources),
     note: str(m.note) || str(m.notes) || undefined,
   }));
@@ -123,7 +126,7 @@ export function hostOf(url: string): string {
 }
 
 export function missionHosts(m: Mission): string[] {
-  return [m.website, ...(m.alt_websites ?? [])].map(hostOf).filter(Boolean);
+  return [m.website, ...(m.alt_websites ?? []), ...(m.retired_websites ?? [])].map(hostOf).filter(Boolean);
 }
 
 export { foldText };

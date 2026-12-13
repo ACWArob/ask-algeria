@@ -47,7 +47,7 @@ for (const s of spec) {
     const { title, text } = s.offline && i >= 0 ? { title: corpus[i].title, text: corpus[i].text } : await textOf(s.url ?? corpus[i].url);
     const out = s.qualify ? text.replace(AMOUNT, "[amount: confirm with the office]") : text;
     const rec = i >= 0 ? corpus[i] : { id: s.id, url: s.url, domain: new URL(s.url).hostname, lang: s.lang ?? "fr", topic: s.topic ?? "passport", extraction: "verbatim", title: s.title ?? title };
-    const next = { ...rec, title: s.title ?? rec.title ?? title, text: out, fetched: s.offline ? rec.fetched : day };
+    const next = { ...rec, ...(s.url ? { url: s.url, domain: new URL(s.url).hostname.replace(/^www\./, "") } : {}), title: s.title ?? rec.title ?? title, text: out, fetched: s.offline ? rec.fetched : day };
     console.log(`${i >= 0 ? "update" : "add   "} ${s.id} (${out.length} chars${s.qualify ? ", amounts hidden" : ""})`);
     if (i >= 0) corpus[i] = next; else corpus.push(next);
     changed++;

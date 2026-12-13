@@ -19,7 +19,6 @@ const MISS_FR = "mjustice-dz-fr-au-niveau-des-representations-judiciaires-2-2";
 const MISS_AR = "mjustice-dz-ar-2-2-2-94613b";
 const W = "criminal-record-embwashington";
 const LD = "criminal-record-cglondon";
-const LDU = "algerian-consulate-org-uk-consulaire-social-legal-affairs-criminal-record-casier";
 const NY = "cgny-criminal-record";
 const IS = "cgistanbul.mfa.gov.dz-criminal-record";
 const OTT = "www-embassyalgeria-ca-casier-judiciaire";
@@ -90,7 +89,7 @@ export const GUIDE = {
           fr: "Le ministère de la Justice indique que les Algériens de l'étranger, et les étrangers ayant résidé en Algérie, peuvent retirer le bulletin n° 3, signé électroniquement, auprès de la représentation diplomatique ou consulaire la plus proche, sans se déplacer en Algérie. Ottawa cite une instruction ministérielle signée le 24 juin 2010 par les ministres des Affaires étrangères et de la Justice, en vertu de laquelle la demande peut être faite directement auprès de ses services.",
           ar: "تذكر وزارة العدل أن الجزائريين بالخارج والأجانب الذين سبق لهم الإقامة بالجزائر يمكنهم الحصول على القسيمة رقم 3 ممضاة إلكترونيًا لدى أقرب ممثلية دبلوماسية أو قنصلية دون التنقل إلى الجزائر. وتشير سفارة أوتاوا إلى تعليمة وزارية وقّعها وزيرا الخارجية والعدل في 24 جوان 2010 تتيح تقديم الطلب مباشرة لدى مصالحها.",
           dz: "وزارة العدل تقول الجزائريين لي في الغربة والأجانب لي سبق عاشو في الدزاير يقدرو ياخذو البولتان نمرو 3 ممضي إلكترونيا من أقرب سفارة ولا قنصلية بلا ما يروحو للدزاير. أوتاوا تذكر تعليمة وزارية وقّعوها وزيرا الخارجية والعدل في 24 جوان 2010 تخلي الطلب يتقدم مباشرة عند مصالحها." } },
-        { cites: [W, LD, LDU, NA, IS], text: {
+        { cites: [W, LD, NA, IS], text: {
           en: "Who can apply depends on the office. Washington accepts Algerians living abroad and foreign nationals who lived in Algeria and now live outside it. London: community members in the UK registered with the consulate. Nantes: people registered there and born in Algeria, and foreigners who lived in Algeria, applying in person. Istanbul: people registered there and born in Algeria, and foreigners who lived in Algeria, applying in person.",
           fr: "Les personnes éligibles dépendent du poste. Washington accepte les Algériens vivant à l'étranger et les étrangers ayant vécu en Algérie et résidant hors du pays. Londres : les membres de la communauté au Royaume-Uni immatriculés au consulat. Nantes : les personnes immatriculées et nées en Algérie, et les étrangers ayant résidé en Algérie, la demande étant faite par l'intéressé lui-même. Istanbul : les personnes immatriculées et nées en Algérie, et les étrangers ayant résidé en Algérie, sur dépôt en personne.",
           ar: "تختلف الفئات المؤهلة حسب الممثلية. تقبل سفارة واشنطن الجزائريين المقيمين بالخارج والأجانب الذين أقاموا في الجزائر ويقيمون الآن خارجها. لندن: أفراد الجالية بالمملكة المتحدة المسجلون لدى القنصلية. نانت: المسجلون لديها والمولودون في الجزائر، والأجانب الذين أقاموا في الجزائر، ويقدّم الطلبَ المعنيُّ بنفسه. إسطنبول: المسجلون لديها والمولودون في الجزائر، والأجانب الذين أقاموا في الجزائر، ويُقدَّم الطلب شخصيًا.",
@@ -111,12 +110,12 @@ export const GUIDE = {
       id: "language-fees",
       title: { en: "Language, fees and who applies", fr: "Langue, tarifs et demandeur", ar: "اللغة والرسوم وصاحب الطلب", dz: "اللغة، السوما ومن يطلب" },
       points: [
-        { cites: [OTT, NA, LD, LDU], text: {
+        { cites: [OTT, NA, LD], text: {
           en: "Ottawa and Nantes say the bulletin is written in Arabic but you can ask for a French version. London says records are issued only in Arabic or French, with no translation into English or other languages.",
           fr: "Ottawa et Nantes indiquent que le bulletin est rédigé en arabe mais qu'on peut demander une version en français. Londres précise que les bulletins ne sont délivrés qu'en arabe ou en français, sans traduction en anglais ni autre langue.",
           ar: "تذكر أوتاوا ونانت أن القسيمة محرَّرة بالعربية ويمكن طلبها بالفرنسية. وتذكر لندن أن الصحيفة لا تصدر إلا بالعربية أو الفرنسية دون ترجمة إلى الإنجليزية أو لغة أخرى.",
           dz: "أوتاوا ونانت يقولو البولتان مكتوب بالعربية بصح تقدر تطلبو بالفرنسية. لندن تقول الصحيفة تخرج غير بالعربية ولا بالفرنسية، وما يترجموش للإنجليزية ولا لغة أخرى." } },
-        { cites: [LD, LDU, OTT, NY], text: {
+        { cites: [LD, OTT, NY], text: {
           en: "London, Ottawa and New York state that the criminal record is free of charge. The Washington and Istanbul pages state no fee.",
           fr: "Londres, Ottawa et New York indiquent que le casier judiciaire est gratuit. Les pages de Washington et d'Istanbul n'indiquent aucun tarif.",
           ar: "تذكر لندن وأوتاوا ونيويورك أن صحيفة السوابق مجانية. ولا تذكر صفحتا واشنطن وإسطنبول أي رسوم.",

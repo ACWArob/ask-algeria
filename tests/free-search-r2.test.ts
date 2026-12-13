@@ -67,6 +67,18 @@ describe("other launch questions that found nothing", () => {
   });
 });
 
+describe("everyday questions that share a word are not routed to these answers", () => {
+  it.each<[string, Locale, string]>([
+    ["How do I transfer a file from my phone to my laptop?", "en", "consular-registration"],
+    ["Quand aura lieu le recensement de la population en 2026 ?", "fr", "national-service"],
+    ["Comment faire un changement de résidence à Oran pour ma CNI ?", "fr", "consular-registration"],
+    ["L'arbitre a montré une carte jaune, pourquoi ?", "fr", "national-service"],
+  ])("%s", (q, lang, slug) => {
+    expect(run(q, lang, PARIS).guides.map((g) => g.slug)).not.toContain(slug);
+    expect(quickUrls(run(q, lang, PARIS)).some((u) => u.includes("loi_de_finance_2026"))).toBe(false);
+  });
+});
+
 describe("neighbouring questions keep their own guide", () => {
   it.each<[string, Locale, string]>([
     ["How do I renew my passport?", "en", "passport"],

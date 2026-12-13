@@ -3,7 +3,7 @@
  * own website, and group them by topic. No file or network access (the page passes the corpus in).
  */
 import type { CorpusRecord } from "@/lib/search-core.mjs";
-import { FAX_NOTE, MISSIONS, PUBLIC_NOTE, missionHosts, type Mission } from "@/lib/missions";
+import { FAX_NOTE, MISSIONS, PUBLIC_NOTE, hostOf, missionHosts, type Mission } from "@/lib/missions";
 
 // A Map, not an object: ids like "__proto__" or "constructor" never resolve to prototype keys.
 let byId: Map<string, Mission> | null = null;
@@ -29,7 +29,8 @@ export interface MissionPageLink {
 
 /** Corpus records whose domain is one of the mission's own websites. */
 export function missionRecords(m: Mission, records: Iterable<CorpusRecord>): CorpusRecord[] {
-  const hosts = new Set(missionHosts(m));
+  const retired = new Set((m.retired_websites ?? []).map((u) => hostOf(u)).filter(Boolean));
+  const hosts = new Set(missionHosts(m).filter((h) => !retired.has(h)));
   if (!hosts.size) return [];
   const out: CorpusRecord[] = [];
   for (const r of records) {
