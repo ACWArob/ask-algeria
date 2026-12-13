@@ -49,7 +49,7 @@ const PATTERNS: { kind: RedactionKind; re: RegExp }[] = [
   { kind: "id-number", re: new RegExp(`(12\\s?s\\s*:\\s*)${D}{8,12}(?!${D})`, "gi") },
   {
     kind: "id-number",
-    re: new RegExp(`((?<![A-Za-z])(?:carte\\s+(?:d['’]identit[ée]|nationale|nationale d['’]identit[ée])|cni|cnibe|id\\s+card|identity\\s+card|national\\s+id|nin|n\\.?i\\.?n|بطاقة\\s+(?:التعريف(?:\\s+الوطنية)?|الهوية)|(?:ال)?كارط(?:ة|a)?|رقم\\s+التعريف(?:\\s+الوطني)?)(?:\\s+(?:تاعي|تاعو|ta3i|ta3[ei]|ديالي))?\\s*(?:n[o°º]?\\.?|num[ée]ro|number|رقم|نمرو|nmro|nemra)?\\s*:?\\s*)${D}{9,12}(?!${D})`, "gi"),
+    re: new RegExp(`((?<![A-Za-z])(?:carte\\s+(?:d['’]identit[ée]|nationale|nationale d['’]identit[ée])|cni|cnibe|cnib|id\\s+card|identity\\s+card|national\\s+id|nin|n\\.?i\\.?n|بطاقة\\s+(?:التعريف(?:\\s+الوطنية)?|الهوية)|(?:ال)?كارط(?:ة|a)?|رقم\\s+التعريف(?:\\s+الوطني)?)(?:\\s+(?:تاعي|تاعو|ta3i|ta3[ei]|ديالي))?\\s*(?:n[o°º]?\\.?|num[ée]ro|number|رقم|نمرو|nmro|nemra)?\\s*(?:(?:is|est|:)\\s*)?:?\\s*)${D}{9,12}(?!${D})`, "gi"),
   },
   // A date of birth after a birth word: 14/03/1990, 14-03-90, 3 March 1985, 12 mai 1991
   {
@@ -61,6 +61,9 @@ const PATTERNS: { kind: RedactionKind; re: RegExp }[] = [
   },
   // Passport-like codes: 1–2 letters followed by 6–9 digits (e.g. A12345678)
   { kind: "passport", re: /(?<![A-Za-z0-9])[A-Za-z]{1,2}\d{6,9}(?![A-Za-z0-9])/g },
+  // 14AB12345 (two digits, two letters, five digits), and a passport keyword followed by "A 12345678"
+  { kind: "passport", re: /(?<![A-Za-z0-9])\d{2}[A-Za-z]{2}\d{5}(?![A-Za-z0-9])/g },
+  { kind: "passport", re: new RegExp(`((?:passport|passeport|jawaz|باسبور|جواز(?:\\s+السفر)?)\\s*(?:n[o°º]?\\.?|number|numéro|رقم)?\\s*:?\\s*)[A-Za-z]{1,2}\\s${D}{6,9}(?!${D})`, "gi") },
   // Bare 9-digit numbers right after a passport keyword
   {
     kind: "passport",
