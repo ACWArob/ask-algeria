@@ -19,7 +19,7 @@
   --alert: 179 14 45;
 
   /* Latin faces first; Arabic faces as fallback so mixed-script text still renders well. */
-  --font-display: var(--font-latin-display), var(--font-arabic-display), system-ui, sans-serif;
+  --font-display: var(--font-latin-display), var(--font-arabic-body), system-ui, sans-serif;
   --font-body: var(--font-latin-body), var(--font-arabic-body), system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
@@ -41,7 +41,7 @@
 }
 
 html[dir="rtl"] {
-  --font-display: var(--font-arabic-display), var(--font-latin-display), system-ui, sans-serif;
+  --font-display: var(--font-arabic-body), var(--font-latin-display), system-ui, sans-serif;
   --font-body: var(--font-arabic-body), var(--font-latin-body), system-ui, sans-serif;
 }
 
@@ -110,8 +110,11 @@ html[dir="rtl"] body {
 
   /* An empty dir="auto" box counts as left-to-right; until something is typed, Arabic pages keep it right-to-left.
      Boxes without a visible placeholder take placeholder=" " so this can match them. */
-  [dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown {
-    direction: rtl;
+  /* Not in Firefox: it paints no placeholder at all when this rule overrides a dir="auto" box (QA r2-22). */
+  @supports not (-moz-appearance: none) {
+    [dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown {
+      direction: rtl;
+    }
   }
 
   .link {
