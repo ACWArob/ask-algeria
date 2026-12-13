@@ -269,18 +269,18 @@ export function textTokenBound(system: string, message: string): number {
 }
 
 /**
- * The provider refused the request before generating anything, so it is not billed and the hold can be released:
- * an HTTP 4xx (bad file, bad key, rate limit, no credit), or an explicit "overloaded" reply (HTTP 529 with the
- * provider's own overloaded_error type). A timeout, a dropped connection, any other 5xx and anything after output
- * started stay charged: whether work ran is unknown, and the spend bound must hold.
+ * The call failed before any output reached us, so it is released instead of charged: an HTTP 4xx (bad file, bad key,
+ * rate limit, no credit), any 5xx including an explicit overloaded reply, a dropped connection and a timeout. Without
+ * this a burst of 429s, 5xx or timeouts used up the whole day's budget while nothing was served (QA r2-30). Anything
+ * after output started stays charged (the answer was cut mid-way). The SDK's own retry is off (maxRetries 0 on every
+ * call), so one failed call is one hold and never counts twice.
  */
 export function unbilledRejection(err: unknown, outputStarted: boolean): boolean {
   if (outputStarted) return false;
-  const e = err as { status?: unknown; error?: { error?: { type?: unknown }; type?: unknown } } | null;
-  const status = e?.status;
-  if (typeof status !== "number") return false;
-  if (status >= 400 && status < 500) return true;
-  return status === 529 && (e?.error?.error?.type === "overloaded_error" || e?.error?.type === "overloaded_error");
+  const e = err as { status?: unknown; name?: unknown } | null;
+  if (typeof e?.status === "number") return e.status >= 400 && e.status < 600;
+  const name = typeof e?.name === "string" ? e.name : "";
+  return /^API(?:ConnectionTimeout|Connection|UserAbort)Error$/.test(name) || /timed? ?out|ECONNRESET|ETIMEDOUT|fetch failed/i.test(err instanceof Error ? err.message : "");
 }
 
 /** Holds budget for one provider call, including retries. Missing usage keeps the whole hold charged. */

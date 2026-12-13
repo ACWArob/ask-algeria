@@ -173,12 +173,11 @@ describe("rejected uploads don't eat the daily budget", () => {
     expect(spentToday()).toBe(0);
   });
 
-  it("an uncertain failure (5xx) keeps the hold", async () => {
+  it("a 5xx before any output releases the hold too (QA r2-30: a 5xx episode must not pause written answers for the day)", async () => {
     const { spentToday } = await import("@/lib/spend");
     const translate = await import("@/app/api/translate/route");
     stream.mockImplementation(rejecting(500));
     await (await translate.POST(upload())).text();
-    // The whole hold (sized by the upload, not the model context) stays charged.
-    expect(spentToday()).toBeGreaterThan(0.001);
+    expect(spentToday()).toBe(0);
   });
 });

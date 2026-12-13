@@ -1,7 +1,8 @@
 /**
  * Provider failures with mocked responses only (no paid call, no vendor request, no message sent):
- * - a call the provider definitely refused (HTTP 4xx, explicit rate limit / overloaded) costs nothing, so a burst of
- *   429s cannot use up the daily budget; an ambiguous failure (5xx, timeout, cut mid-answer) stays charged;
+ * - a call that failed before any output reached us (HTTP 4xx/5xx, rate limit, overloaded, dropped connection,
+ *   timeout) releases its budget hold, so a burst of 429s/5xx/timeouts cannot use up the daily budget; a failure after
+ *   output started (cut mid-answer) stays charged;
  * - the app owns the retry, so every provider call says maxRetries 0;
  * - slow or rate-limited providers show on /api/health (degraded) so the watchdog can alert; free search keeps working;
  * - a 200 reply that is not a message (captive page, proxy) falls back instead of a 500.
@@ -95,10 +96,22 @@ describe("a call the provider refused costs nothing", () => {
   });
 });
 
-describe("an ambiguous failure stays charged (the hard spend bound holds)", () => {
+describe("a failure before any output releases the hold (r2-30)", () => {
   it.each([
-    ["500 before any text", apiError(500, "api_error", "Internal server error"), ""],
-    ["a timeout with no status", Object.assign(new Error("Request timed out."), { name: "APIConnectionTimeoutError" }), ""],
+    ["500", apiError(500, "api_error", "Internal server error")],
+    ["503", apiError(503, "api_error", "Service unavailable")],
+    ["a timeout with no status", Object.assign(new Error("Request timed out."), { name: "APIConnectionTimeoutError" })],
+    ["a dropped connection", Object.assign(new Error("Connection error."), { name: "APIConnectionError" })],
+  ])("%s: 12 failing requests leave the budget untouched", async (_, err) => {
+    failing(err);
+    for (let i = 0; i < 12; i++) await ask();
+    expect(spentToday()).toBeLessThan(0.05); // only the successful (billed) rewrite calls
+  }, 60_000);
+});
+
+describe("a failure after output started stays charged (the spend bound holds)", () => {
+  it.each([
+    ["a 500 after text was streamed", apiError(500, "api_error", "Internal server error"), "Partial answer text that is long enough to count as output. "],
     ["a 429 after text was already streamed", apiError(429, "rate_limit_error", "rate limited"), "Partial answer text that is long enough to count as output. "],
   ])("%s", async (_, err, wrote) => {
     failing(err, wrote);
