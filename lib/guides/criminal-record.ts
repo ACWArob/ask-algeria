@@ -125,7 +125,7 @@ export const GUIDE = {
           en: "Nantes says the request must be made by the person concerned. Pontoise's form states the request is strictly personal.",
           fr: "Nantes précise que la demande doit être formulée par l'intéressé lui-même. Le formulaire de Pontoise indique que la demande est strictement personnelle.",
           ar: "تذكر نانت أن الطلب يجب أن يقدّمه المعني نفسه. وتذكر استمارة بونتواز أن الطلب شخصي بحت.",
-          dz: "نانت تقول الطلب لازم يديرو المعني بروحو. واستمارة بونتواز تقول الطلب شخصي بصح." } },
+          dz: "نانت تقول الطلب لازم يديرو المعني بروحو. واستمارة بونتواز تقول الطلب شخصي برك." } },
       ],
     },
   ] as GuideSection[],
