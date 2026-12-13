@@ -14,7 +14,8 @@ import type { Locale } from "@/lib/i18n";
 const spelled = new Map([
   ["passport", "pasport"], ["passeport", "passeprot"],
   ["biométrique", "biometrique"], ["شهادة", "شهاده"],
-  ["الجنسية", "الجنسيه"],
+  ["الجنسية", "الجنسيه"], ["unemployment", "unemployement"],
+  ["retirement", "retirment"], ["retraite", "retratite"], ["allocation", "allocaton"],
 ]);
 
 it.skipIf(process.env.LAUNCH_EVAL !== "1")("measures launch questions on local free search and simulates cache reuse", () => {

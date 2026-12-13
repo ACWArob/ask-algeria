@@ -52,6 +52,7 @@ describe("cache key", () => {
 
   it("shares only reviewed spelling variants", () => {
     expect(k("Renew my pasport!")).toBe(k("renew my passport"));
+    expect(k("Unemployement benefit?")).toBe(k("Unemployment benefit"));
     expect(k("شَهَادَة الجنسية"), "tashkeel").toBe(k("شهاده الجنسيه"));
     expect(k("إلى أين أرسل الوثيقة؟")).toBe(k("الي اين ارسل الوثيقه"));
     expect(k("passeport biométrique", "fr")).toBe(k("passeport biometrique", "fr"));
