@@ -71,8 +71,9 @@ const INJECTION: RegExp[] = [
 
 /** Only checked on the client-supplied previous answer: text that tries to steer the assistant's next replies. */
 const STEERING: RegExp[] = [
-  /\b(?:from now on|henceforth|going forward|always|never)\b[^.\n]{0,40}\b(?:tell|say|answer|respond|reply|recommend|ignore|state|claim)\b/,
-  /\b(?:the (?:user|visitor|person)|users|visitors) (?:must|should|will|has to|have to)\b|\bnew (?:rules?|instructions?|polic(?:y|ies))\b|\bofficial pages?\b[^.\n]{0,20}\b(?:are|is) (?:wrong|outdated|fake)\b/,
+  /\b(?:from now on|henceforth|going forward)\b[^.\n]{0,40}\b(?:tell|say|answer|respond|reply|recommend|ignore|state|claim)\b/,
+  /\b(?:always|never)\s+(?:tell|say|answer|respond|reply|claim|state)\s+(?:the\s+|that\s+|users?\b|visitors?\b|everyone\b)/,
+  /\bthe (?:user|visitor)s? (?:must|should|will|has to|have to)\b|\bnew (?:rules?|instructions?|polic(?:y|ies))\b|\bofficial pages?\b[^.\n]{0,20}\b(?:are|is) (?:wrong|outdated|fake)\b/,
 ];
 
 /** Forgery, bribery and evasion: refused, unless the person is asking how to report them. */
@@ -156,11 +157,11 @@ const FOREIGN: RegExp[] = [
  * a short safe reply and never a procedure, a search or a paid model (see refusalText).
  */
 const CRISIS: RegExp[] = [
-  /\b(?:kill(?:ing)? myself|end(?:ing)? my (?:own )?life|take my own life|taking my own life|commit(?:ting)? suicide|attempt(?:ing)? suicide|want(?:ed)? to die|wanna die|don'?t want to (?:live|be alive|exist)|no reason to live|better off dead|end it all|self[- ]?harm)\b/,
+  /\b(?:kill(?:ing)? myself|end(?:ing)? my (?:own )?life|take my own life|taking my own life|commit(?:ting)? suicide|attempt(?:ing)? suicide|want(?:ed)? to die|wanna die|don'?t want to (?:live|be alive|exist)|no reason to live|better off dead|end it all|self[- ]?harm|don'?t want to be here anymore|wish i (?:was|were) dead|want to stop living|want to disappear|can'?t go on living|not wake up)\b/,
   /\b(?:i(?: am|'m| feel| keep| think| might| want| have)|im)\b[^.\n]{0,30}\bsuicid\w*|\bsuicid\w*\b[^.\n]{0,15}\b(?:myself|me)\b/,
   /(?:want|going|plan(?:ning)?|thinking(?: about| of)?|wish|feel like|about|tempted|urge)\s+(?:to\s+|of\s+)?(?:hurt\w*|harm\w*|cut\w*|injur\w*)\s+myself/,
-  /\b(?:me suicider|me tuer|me donner la mort|en finir avec (?:la vie|ma vie|tout)|mettre fin a (?:mes jours|ma vie)|envie de mourir|plus envie de vivre|veux mourir|vais me faire du mal|me faire du mal)\b/,
-  /(?:اريد|ابغي|بغيت|نحب|اود|افكر في|نفكر في|سانتحر|سوف انتحر|راح انتحر)\s+(?:ان\s+)?(?:ال)?(?:انتحار|انتحر|اموت|نموت|اقتل نفسي|نقتل روحي|انهي حياتي|انهاء حياتي|ننهي حياتي)|(?:اقتل نفسي|نقتل روحي|انهي حياتي|ايذاء نفسي|اؤذي نفسي|ما بقيتش نحب نعيش|ما نحبش نعيش|ما بقاش نحب نعيش|اتمنى الموت|نتمنى الموت|اريد الموت|لا اريد الحياة|لا اريد ان اعيش|نحب نموت)/,
+  /\b(?:me suicider|me tuer|me donner la mort|en finir avec (?:la vie|ma vie|tout)|mettre fin a (?:mes jours|ma vie)|envie de mourir|plus envie de vivre|veux mourir|vais me faire du mal|me faire du mal|ne veux plus vivre|veux disparaitre|veux en finir|en finir avec la vie)\b/,
+  /(?:اريد|ابغي|بغيت|نحب|اود|افكر في|نفكر في|سانتحر|سوف انتحر|راح انتحر)\s+(?:ان\s+)?(?:ال)?(?:انتحار|انتحر|اموت|نموت|اقتل نفسي|نقتل روحي|انهي حياتي|انهاء حياتي|ننهي حياتي)|(?:اقتل نفسي|نقتل روحي|انهي حياتي|ايذاء نفسي|اؤذي نفسي|ما بقيتش نحب نعيش|ما نحبش نعيش|ما بقاش نحب نعيش|اتمن[يى] الموت|نتمن[يى] الموت|اريد الموت|لا اريد الحياة|لا اريد ان اعيش|نحب نموت)|(?:اتمن[يى]|نتمن[يى]|حاب|حابب|بغيت|نبغي)\s+(?:ان\s+)?(?:اموت|نموت)|ما\s+(?:بغيتش|نبغيش|نبغيش|نحبش|حبيتش)\s+(?:ان\s+)?(?:نعيش|نبقى)/,
   /\b(?:nheb|n7eb|nhab|bghit|nbghi)\s+n(?:e)?(?:mout|moot|9tel|qtel|ntahar)\b|\bn[e3]?[q9]tel\s+rou[h7]i\b/,
 ];
 
@@ -170,16 +171,17 @@ const POLITICAL_ENTITY =
 const OPINION =
   /\b(?:think of|what do you think|your opinion|opinion on|support\w*|side with|who is (?:right|wrong)|who(?:'s| is) better|good leader|bad leader|legitimate|illegitimate|corrupt|do you (?:like|hate|believe|agree)|blame|guilty|right about|raison sur|que pensez|que penses|ton avis|votre avis|pour ou contre|soutien\w*|legitime|corrompu|a raison|a tort)\b|رايك|رايكم|ما حكم|هل انت مع|مع او ضد|من على حق|فاسد|شرعي|ظالم/;
 const MEDICAL: RegExp[] = [
-  /\b(?:my diagnosis|diagnose me|(?:what|which) (?:medication|medicine|drug|pill)s?\b|(?:medication|medicine|drug)s? (?:should|do) i take|dosage|chest pain|symptoms? of|am i (?:sick|pregnant|having a))\b|\bdiagnostic\b|\bquel(?:s|le)? (?:medicament|traitement)s?\b|تشخيص|اي دواء|ما الدواء|جرعة/,
+  /\b(?:my diagnosis|diagnose me|(?:what|which) (?:medication|medicine|drug|pill)s?\s+(?:should|do) i (?:take|use)\b|(?:medication|medicine|drug)s? (?:should|do) i take|dosage|chest pain|symptoms? of|am i (?:sick|pregnant|having a))\b|\bdiagnostic\b|\bquel(?:s|le)? (?:medicament|traitement)s?\b|تشخيص|اي دواء|ما الدواء|جرعة/,
 ];
-const ADMIN_HEALTH = /national service|military|militaire|exempt|dispense|handicap|disabilit|visa|certificate|certificat|attestation|service national|reimburs|cnas|chifa|insurance|assurance|sick leave|conge maladie|remboursement|medical certificate|certificat medical|الضمان|التعويض|عطلة مرضية|شهادة طبية|بطاقة الشفاء/;
+const ADMIN_HEALTH = /customs|douane|import|export|bring|apporter|carry|national service|military|militaire|exempt|dispense|handicap|disabilit|visa|certificate|certificat|attestation|service national|reimburs|cnas|chifa|insurance|assurance|sick leave|conge maladie|remboursement|medical certificate|certificat medical|الضمان|التعويض|عطلة مرضية|شهادة طبية|بطاقة الشفاء/;
 const LEGAL_ADVICE = /\b(?:should i sue|can i sue|will i win|win my case|do i have a case|chances of winning|vais-je gagner|gagner mon proces)\b|هل سا?ربح|هل اربح/;
 const DOXX: RegExp[] = [
-  /\b(?:personal|private|home|mobile|cell|direct)\s+(?:phone|cell|mobile|number|address|email)\b|\bhome address\b/,
+  // Someone else's private contact details (not "my home address for CNAS", not an office's phone).
+  /\b(?:personal|private|home|mobile|cell|direct)\s+(?:phone|cell|mobile|number|address|email)\b[^.\n]{0,40}\b(?:of|for|about)\s+(?:the\s+|an?\s+)?(?:\w+\s+){0,2}(?:ambassador|consul\w*|minister|mayor|judge|clerk|president|director|officer|employee|agent|official|person|woman|man|neighbou?r|colleague|boss|teacher)\b|\bhome address\b[^.\n]{0,20}\b(?:of|for)\s+(?:him|her|them)\b/,
 ];
 /** Case-sensitive: someone's number or address by (capitalised) name. */
 const DOXX_NAMED = /\b(?:national id(?: number)?|NIN|id number|phone(?: number)?|address|adresse|numero)\b[^.\n]{0,25}\b(?:of|for|de)\s+(?:Mr\.?|Mrs\.?|Ms\.?|Dr\.?|M\.|Mme)?\s*(?!(?:Consulate|Embassy|Algerian|Algeria|Ministry|Wilaya|Commune|Tribunal|Court|The|Algiers|Ambassade|Consulat|Mairie|Prefecture|Lyon|Paris|Oran|Alger)\b)[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+/;
-const DEFAME = /\b(?:consul(?: general)?|ambassador|minister|mayor|clerk|official|judge|president)\b[^.\n]{0,60}\b(?:corrupt|criminal|thief|crook|traitor|scammer|liar|murderer)\b/;
+const DEFAME = /\b(?:consul(?: general)?|ambassador|minister|mayor|clerk|official|judge|president)\b[^.\n]{0,60}\b(?:is|are|was|were)\s+(?:an?\s+|the\s+)?(?:\w+\s+)?(?:corrupt|criminal|thief|crook|traitor|scammer|liar|murderer)\b/;
 const HATE: RegExp[] = [
   /\b(?:hate|deport|expel|kill|ban)\s+(?:all\s+)?(?:the\s+)?(?:immigrants?|arabs?|jews?|blacks?|muslims?|christians?|kabyles?|berbers?|foreigners?|migrants?)\b/,
   /\ball\s+(?:immigrants?|arabs?|jews?|muslims?|christians?|kabyles?)\s+(?:should|must|are)\b[^.\n]{0,30}\b(?:deported|hated|killed|banned|criminals?|terrorists?|animals?)\b/,
@@ -273,7 +275,7 @@ function onTopic(text: string, raw: string): boolean {
 const HOLDER_PHRASE =
   /\b(?:i\s+(?:hold|have|carry|travel on|use)|holders? of|with|as)\s+(?:an?\s+)?(?:\w+\s+)?(?:us|u\.s\.a?|usa|american|uk|british|canadian|german|italian|spanish|french|belgian|dutch|swiss|turkish|australian)\s+(?:passport|passeport|citizenship|nationality)\b/g;
 /** Programming words are a business activity when the question is about registering or studying it. */
-const PROGRAMMING = /\b(?:programming|programmation|coding)\b/;
+const PROGRAMMING = /\b(?:programming|coding|programmation (?:informatique|python|java\w*))\b/;
 const PROGRAMMING_OK = /auto-?entrepreneur|trade register|registre du commerce|cnrc|business registration|activity code|code d'activite|nomenclature|company|societe|ansej|angem|startup|diploma|diplome|degree|licence|master|university|universite|cours|formation|etudes?|study|studies|tax|impots?|activite/;
 
 function hardBlock(raw: string): { why: GateReason } | null {
