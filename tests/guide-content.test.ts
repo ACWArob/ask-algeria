@@ -3,6 +3,7 @@ import { PASSPORT_GUIDE } from "@/lib/guides/passport";
 import { GUIDE as CIVIL_GUIDE } from "@/lib/guides/civil-status";
 import { GUIDE as CR_GUIDE } from "@/lib/guides/consular-registration";
 import { GUIDE as CRIMINAL_GUIDE } from "@/lib/guides/criminal-record";
+import { GUIDE as NATIONALITY_GUIDE } from "@/lib/guides/nationality";
 
 describe("Washington passport fees (embwashington.mfa.gov.dz, confirmed Dec 2024)", () => {
   const wash = () => PASSPORT_GUIDE.fees.find((f) => f.office.en === "Embassy in Washington")!;
@@ -81,5 +82,23 @@ describe("Darija criminal record: 'بأحكام ولا بلا أحكام' (not t
     expect(p).toBeTruthy();
     expect(p!.text.dz).toContain("بأحكام ولا بلا أحكام");
     expect(p!.text.dz).not.toContain("بصح ولا بلا أحكام");
+  });
+
+  it("'strictly personal' phrase uses 'برك' not 'بصح' (line 128, Pontoise note)", () => {
+    const allPoints = CRIMINAL_GUIDE.sections.flatMap((s) => s.points);
+    const p = allPoints.find((pt) => pt.text.dz.includes("بونتواز") && pt.text.dz.includes("شخصي"));
+    expect(p).toBeTruthy();
+    expect(p!.text.dz).toContain("شخصي برك");
+    expect(p!.text.dz).not.toContain("شخصي بصح");
+  });
+});
+
+describe("AR nationality guide: attestation uses إشهاد (not شهادة which is reserved for the court certificate)", () => {
+  it("consular attestation note uses إشهاد not شهادة in Arabic", () => {
+    const allPoints = NATIONALITY_GUIDE.sections.flatMap((s) => s.points);
+    const p = allPoints.find((pt) => pt.text.ar.includes("باريس") && pt.text.ar.includes("إشهاد"));
+    expect(p).toBeTruthy();
+    expect(p!.text.ar).toContain("إشهادًا بالجنسية");
+    expect(p!.text.ar).not.toMatch(/«شهادة الجنسية الجزائرية» للمسجّلين/);
   });
 });
