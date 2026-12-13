@@ -15,6 +15,8 @@ REPEAT_S=1800
 mkdir -p "$(dirname "$STATE")"
 
 send() {
+  # WATCH_DRY_RUN=1 (tests): print what would be sent, never contact Telegram.
+  if [ "${WATCH_DRY_RUN:-}" = "1" ]; then echo "WOULD SEND: $1"; return 0; fi
   MSG="$1" python3 - <<'PY'
 import hashlib, os, pathlib, urllib.parse, urllib.request, sys
 token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -48,10 +50,10 @@ PY
 if [ "${1:-}" = "--test" ]; then send "Ask Algeria watchdog: test message. Watching $URL every minute."; exit $?; fi
 
 summary=""; [ "${1:-}" = "--summary" ] && summary="?days=1"
-start=$(date +%s%3N)
+start=$(python3 -c "import time;print(int(time.time()*1000))")
 out="$(curl -s -m 20 -w '\n%{http_code}' "${URL}${summary}")"
 code="${out##*$'\n'}"; body="${out%$'\n'*}"
-ms=$(( $(date +%s%3N) - start ))
+ms=$(( $(python3 -c "import time;print(int(time.time()*1000))") - start ))
 
 if [ -n "$summary" ]; then
   line="$(printf '%s' "$body" | python3 -c '
@@ -81,9 +83,12 @@ else:
     ai = d.get("ai") or {}
     if d.get("search") != "ok": out.append("free search failing")
     if ai.get("status") == "failing": out.append("AI failing (last error: %s)" % ai.get("lastError"))
-    if ai.get("paused"): out.append("written answers paused: %s" % ai["paused"])
+    if ai.get("paused") == "provider_credit":
+        out.append("AI credit used up: written answers paused, free search still works (check the Anthropic Console balance)")
+    elif ai.get("paused"):
+        out.append("written answers paused: %s" % ai["paused"])
     if ai.get("busy"): out.append("busy: provider rate limit, free answers only")
-    if d.get("store") == "down": out.append("shared store (Upstash) down: written answers off")
+    if d.get("store") == "down": out.append("shared store (Upstash) down or over its quota: written answers off, free search still works")
     if ms > int(os.environ["SLOW"]): out.append("slow: health took %d ms" % ms)
 print("; ".join(out))
 ')"

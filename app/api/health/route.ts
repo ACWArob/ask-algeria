@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { aiState, aiStatus, authErrorCounts, checkAiKey } from "@/lib/health";
+import { aiState, aiStatus, authErrorCounts, checkAiKey, creditPaused } from "@/lib/health";
 import { anthropic } from "@/lib/llm";
 import { isMock, MODELS } from "@/lib/config";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
@@ -42,7 +42,7 @@ export async function GET(req: Request) {
       : null;
   const ai = await aiState().catch(() => null);
   const aiNow = ai ? aiStatus(ai) : "ok";
-  const paused = process.env.AI_DISABLED === "1" || process.env.AI_DISABLED === "true" ? "disabled" : over ? "daily_budget" : null;
+  const paused = process.env.AI_DISABLED === "1" || process.env.AI_DISABLED === "true" ? "disabled" : ai && creditPaused(ai) ? "provider_credit" : over ? "daily_budget" : null;
   // ?eval=1: the DeepSeek-vs-Claude results from a build that ran scripts/build-eval.mjs (no keys, no visitor data).
   if (new URL(req.url).searchParams.get("eval") === "1") {
     return NextResponse.json(modelEval, { headers: { "Cache-Control": "no-store" } });
@@ -55,7 +55,7 @@ export async function GET(req: Request) {
     search: search ? "ok" : "failing",
     pages,
     store,
-    ai: { status: aiNow, access, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, authErrors: ai ? authErrorCounts(ai) : null, credit: null, paused, busy: coolingDown() ? "rate_limit" : null },
+    ai: { status: aiNow, access, lastError: ai?.lastErrorKind ?? null, lastErrorAt: ai?.lastErrorAt ? new Date(ai.lastErrorAt).toISOString() : null, authErrors: ai ? authErrorCounts(ai) : null, credit: ai && creditPaused(ai) ? "exhausted" : null, paused, busy: coolingDown() ? "rate_limit" : null },
     surge: surgeOn(),
     version: (process.env.VERCEL_GIT_COMMIT_SHA ?? "local").slice(0, 7),
     ms: Date.now() - started,

@@ -11,7 +11,7 @@ import { acquireSlot, allowAi, fileTokenBound, pdfAllowed, pdfPageCount, registe
 import { callPrimary, primaryCoolingDown, primaryFor, PrimaryError } from "@/lib/primary";
 import { checkTranslation } from "@/lib/answer-check";
 import { untag } from "@/lib/prompts";
-import { noteAiError, noteAiOk } from "@/lib/health";
+import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
 import { count } from "@/lib/metrics";
 import { looksLike } from "@/lib/upload";
 
@@ -75,6 +75,8 @@ export async function POST(req: Request) {
 
   const headers = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" };
   if (isMock()) return new Response(streamText(mockTranslation(target, mode)), { headers });
+  // Out of provider credit (or a rejected key) a moment ago: say "paused" at once, before any slot or daily count is used.
+  if (aiBlockedNow()) return NextResponse.json({ error: "paused" }, { status: 429 });
   // At most two translations running at once per visitor. Checked first: a request refused here must not use one
   // of the day's documents.
   const release = await acquireSlot("translate", clientIp(req.headers), Number(process.env.TRANSLATE_CONCURRENCY_PER_IP) || 2);

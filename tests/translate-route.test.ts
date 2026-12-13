@@ -48,6 +48,22 @@ async function post(fields: Record<string, string | File> = { text: "Bonjour" })
   return { status: res.status, body: await res.text() };
 }
 
+describe("provider out of credit", () => {
+  it("answers 'paused' without calling the provider or using the day's count, then recovers", async () => {
+    const { noteAiError, noteAiOk, resetHealth } = await import("@/lib/health");
+    resetHealth();
+    vi.stubEnv("TRANSLATE_DAILY_PER_IP", "1");
+    noteAiError(Object.assign(new Error("Your credit balance is too low to access the Anthropic API."), { status: 400 }));
+    const blocked = await post();
+    expect(blocked.status).toBe(429);
+    expect(JSON.parse(blocked.body)).toEqual({ error: "paused" });
+    expect(stream).not.toHaveBeenCalled();
+    noteAiOk(Date.now() + 1);
+    expect((await post()).status).toBe(200); // the paused request did not use the visitor's one document
+    resetHealth();
+  });
+});
+
 describe("daily document limit", () => {
   it("is reported as 'quota', not as asking too fast", async () => {
     vi.stubEnv("TRANSLATE_DAILY_PER_IP", "1");

@@ -14,6 +14,8 @@ export interface AiState {
   lastOkAt: number | null;
   /** Times of recent "no credit" / "bad key" errors (last 24 h): a later success must not hide them. */
   authErrors?: number[];
+  /** Times of recent "no credit / billing" errors only (last 24 h): says why written answers are paused. */
+  creditErrors?: number[];
 }
 const DAY_MS = 24 * 60 * 60_000;
 const keepRecent = (xs: number[] | undefined, now: number) => (xs ?? []).filter((t) => now - t < DAY_MS).slice(-50);
@@ -25,9 +27,13 @@ let lastOkWrite = 0;
 
 /** The useful category of an Anthropic API error (credit balance, bad key, overloaded…). */
 export function classifyAiError(err: unknown): AiErrorKind {
-  const e = err as { status?: number; message?: string; name?: string } | null;
-  const msg = `${e?.name ?? ""} ${e?.message ?? String(err ?? "")}`.toLowerCase();
-  if (/credit balance|billing|insufficient|purchase credits|spend limit|usage limit/.test(msg)) return "credit";
+  const e = err as { status?: number; message?: string; name?: string; error?: { error?: { type?: string; message?: string }; type?: string } } | null;
+  const type = String(e?.error?.error?.type ?? e?.error?.type ?? "").toLowerCase();
+  const msg = `${e?.name ?? ""} ${e?.message ?? String(err ?? "")} ${e?.error?.error?.message ?? ""}`.toLowerCase();
+  // Out of credit shows as HTTP 400 "credit balance is too low", 402 / "billing_error", or a workspace usage limit.
+  // A rate limit (429) or a rejected key / missing permission (401/403) is never an empty balance, whatever its wording.
+  const notBilling = e?.status === 429 || e?.status === 401 || e?.status === 403 || ["rate_limit_error", "authentication_error", "permission_error"].includes(type);
+  if (e?.status === 402 || type === "billing_error" || (!notBilling && /credit balance|billing|payment required|insufficient|purchase credits|spend limit|usage limit/.test(msg))) return "credit";
   if (e?.status === 401 || e?.status === 403 || /invalid x-api-key|authentication|permission/.test(msg)) return "auth";
   if (e?.status === 529 || /overloaded/.test(msg)) return "overloaded";
   if (e?.status === 429 || /rate limit/.test(msg)) return "rate_limit";
@@ -42,13 +48,20 @@ function save() {
   void (async () => {
     const r = await kv.get(KEY).catch(() => null);
     let shared: number[] = [];
+    let sharedCredit: number[] = [];
     try {
-      shared = r?.ok && r.value ? ((JSON.parse(r.value) as AiState).authErrors ?? []) : [];
+      const stored = r?.ok && r.value ? (JSON.parse(r.value) as AiState) : null;
+      shared = stored?.authErrors ?? [];
+      sharedCredit = stored?.creditErrors ?? [];
     } catch {
       shared = [];
     }
     const now = Date.now();
-    state = { ...state, authErrors: keepRecent([...new Set([...shared, ...(state.authErrors ?? [])])].sort((a, b) => a - b), now) };
+    state = {
+      ...state,
+      authErrors: keepRecent([...new Set([...shared, ...(state.authErrors ?? [])])].sort((a, b) => a - b), now),
+      creditErrors: keepRecent([...new Set([...sharedCredit, ...(state.creditErrors ?? [])])].sort((a, b) => a - b), now),
+    };
     await kv.setEx(KEY, JSON.stringify(state), TTL_S);
   })().catch(() => undefined);
 }
@@ -65,7 +78,8 @@ export function noteAiError(err: unknown, now = Date.now()): AiErrorKind {
   // (lib/surge.ts coolingNow) instead of piling more calls onto it.
   if (surgeOn() && (kind === "rate_limit" || kind === "overloaded")) coolDown(err, now);
   const authErrors = kind === "credit" || kind === "auth" ? [...keepRecent(state.authErrors, now), now] : keepRecent(state.authErrors, now);
-  state = { ...state, lastErrorAt: now, lastErrorKind: kind, authErrors };
+  const creditErrors = kind === "credit" ? [...keepRecent(state.creditErrors, now), now] : keepRecent(state.creditErrors, now);
+  state = { ...state, lastErrorAt: now, lastErrorKind: kind, authErrors, creditErrors };
   save();
   return kind;
 }
@@ -92,6 +106,7 @@ export async function aiState(): Promise<AiState> {
       lastErrorKind: errFromShared ? s.lastErrorKind : state.lastErrorKind,
       lastOkAt: Math.max(s.lastOkAt ?? 0, state.lastOkAt ?? 0) || null,
       authErrors: [...new Set([...(s.authErrors ?? []), ...(state.authErrors ?? [])])].sort((a, b) => a - b).slice(-50),
+      creditErrors: [...new Set([...(s.creditErrors ?? []), ...(state.creditErrors ?? [])])].sort((a, b) => a - b).slice(-50),
     };
   } catch {
     return state;
@@ -119,9 +134,24 @@ export function aiStatus(s: AiState, now = Date.now()): "ok" | "failing" | "idle
  * paused message right away (saves the visitor a slow failure). Memory only, no store call.
  */
 export function aiBlockedNow(now = Date.now()): boolean {
+  return aiBlockKind(now) !== null;
+}
+
+/** Why written answers are skipped on this instance right now: the account is out of credit, or the key is rejected. */
+export function aiBlockKind(now = Date.now()): "credit" | "auth" | null {
   const recent = state.lastErrorAt !== null && now - state.lastErrorAt < 10 * 60_000;
   const noOkSince = (state.lastOkAt ?? 0) < (state.lastErrorAt ?? 0);
-  return recent && noOkSince && (state.lastErrorKind === "credit" || state.lastErrorKind === "auth");
+  if (!recent || !noOkSince) return null;
+  return state.lastErrorKind === "credit" || state.lastErrorKind === "auth" ? state.lastErrorKind : null;
+}
+
+/**
+ * For /api/health: written answers are paused because the provider account has no credit (a billing error in the last
+ * 30 minutes with no successful call since). Uses the merged shared state when the store answers, else this instance's.
+ */
+export function creditPaused(s: AiState, now = Date.now()): boolean {
+  const last = Math.max(0, ...(s.creditErrors ?? []));
+  return last > 0 && now - last < 30 * 60_000 && (s.lastOkAt ?? 0) < last;
 }
 
 /**

@@ -25,7 +25,7 @@ import { followUps, placeReplySubject, previousSearchSubject } from "@/lib/follo
 import { legacySpellingAlternatives } from "@/lib/cache-question.mjs";
 import { answerCacheKey, answerStore, corpusVersion, isCacheable, legacyReportQuestion, normalizeQuestion } from "@/lib/answer-cache";
 import { answerMember, disputedMembers, faqMember, issueRef } from "@/lib/reports";
-import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
+import { aiBlockKind, noteAiError, noteAiOk } from "@/lib/health";
 import { count, METRICS, type Metric } from "@/lib/metrics";
 import { adminFromRequest } from "@/lib/admin";
 import { isBotRequest } from "@/lib/botid";
@@ -73,6 +73,14 @@ const PAUSED: Record<Block, Record<Locale, string>> = {
     ar: "بلغت حد الإجابات المكتوبة حاليًا. يمكنك المحاولة من جديد {when}. ما زالت نتائج البحث المجاني في الصفحات الرسمية والأدلة وقائمة السفارات متاحة.",
     dz: "وصلت للحد تاع الأجوبة المكتوبة دروك. تقدر تعاود {when}. النتايج تاع البحث المجاني في الصفحات الرسمية، الأدلة وليستة السفارات راهم يخدمو.",
   },
+};
+
+/** The provider account is out of credit (or a billing error): free search stays, written answers pause. No billing detail is shown. */
+const CREDIT: Record<Locale, string> = {
+  en: "Written answers are paused for now because the AI service has reached its usage limit. The results from official pages above, the guides and the embassy list still work.",
+  fr: "Les réponses rédigées sont suspendues pour le moment : le service d'IA a atteint sa limite d'utilisation. Les résultats des pages officielles ci-dessus, les guides et la liste des ambassades restent disponibles.",
+  ar: "الإجابات المكتوبة متوقفة مؤقتًا لأن خدمة الذكاء الاصطناعي بلغت حد الاستخدام. ما زالت نتائج الصفحات الرسمية أعلاه والأدلة وقائمة السفارات متاحة.",
+  dz: "الأجوبة المكتوبة راهي متوقفة مؤقتا على خاطر خدمة الذكاء الاصطناعي وصلت للحد تاع الاستعمال. النتايج تاع الصفحات الرسمية لفوق، الأدلة وليستة السفارات راهم يخدمو.",
 };
 
 /** The per-IP limit notice with the time left until it resets ("in 20 minutes", "dans 5 heures"). */
@@ -291,10 +299,11 @@ export async function POST(req: Request) {
   // Spending guard (lib/spend.ts): kill switch, daily budget, per-IP limits. Cached answers above stay free.
   if (!mock) {
     // Out of API credit or a bad key a moment ago: no slow failing call, the free results stay on screen.
-    if (aiBlockedNow()) {
+    const blockedBy = aiBlockKind();
+    if (blockedBy) {
       logAsk("skip", "none", 0, { blocked: "ai_unavailable" });
       const meta: AskMeta = { type: "meta", answerLang: quickLang, detectedLang: detectLanguage(question), sources: [], redactedServer: removed, paused: true };
-      return new Response(`${JSON.stringify(meta)}\n${PAUSED.disabled[quickLang]}`, { headers });
+      return new Response(`${JSON.stringify(meta)}\n${blockedBy === "credit" ? CREDIT[quickLang] : PAUSED.disabled[quickLang]}`, { headers });
     }
     // Free answers only for a moment (lib/surge.ts): the provider is limiting us (checked before the per-visitor
     // count, so it uses nobody's allowance), or this minute's AI_MAX_PER_MIN is reached (counted after admission, so
@@ -722,7 +731,7 @@ export async function POST(req: Request) {
             const kind = noteAiError(err);
             // No credit or a bad key: the fallback model would fail the same way; say written answers are off.
             if ((kind === "credit" || kind === "auth") && wrote === 0) {
-              emit("\u0000PAUSED" + PAUSED.disabled[answerLang]);
+              emit("\u0000PAUSED" + (kind === "credit" ? CREDIT[answerLang] : PAUSED.disabled[answerLang]));
               return;
             }
             // Rate-limited or overloaded in surge mode: no retry and no Sonnet fallback (~20× the price, its own
