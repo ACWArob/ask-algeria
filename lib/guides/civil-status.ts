@@ -191,7 +191,7 @@ export const GUIDE = {
           en: "A marriage file includes a residence slip for one of the spouses, a medical certificate for both and the identity cards of two witnesses. Military personnel, minors and people married before need extra documents.",
           fr: "Le dossier de mariage comprend la fiche de résidence de l'un des époux, le certificat médical des deux époux et la carte d'identité de deux témoins. Des pièces en plus sont demandées aux militaires, aux mineurs et aux personnes déjà mariées auparavant.",
           ar: "يتضمن ملف الزواج بطاقة إقامة لأحد الزوجين، وشهادة طبية لكليهما، وبطاقتي تعريف الشاهدين. وتُطلب وثائق إضافية من العسكريين والقصّر ومن سبق لهم الزواج.",
-          dz: "الدوسي تاع الزواج فيه ورقة الإقامة تاع واحد من الزوجين، شهادة طبية للزوج، ولاكارط ديدونتيتي تاع زوج شهود. العسكريين والقاصرين واللي سبقلهم تزوجو يزيدو وراق." } },
+          dz: "الدوسي تاع الزواج فيه ورقة الإقامة تاع واحد من الزوجين، شهادة طبية للزوجين في زوج، ولاكارط ديدونتيتي تاع زوج شهود. العسكريين والقاصرين واللي سبقلهم تزوجو يزيدو وراق." } },
         { cites: [INT, LIV], text: {
           en: "Declare a death within 24 hours (20 days in the South) at the commune where it happened, with the death certificate from the doctor or police officer and the family book.",
           fr: "Le décès se déclare dans les 24 heures (20 jours au Sud) à la commune du lieu du décès, avec le certificat de décès établi par le médecin ou l'officier de police et le livret de famille.",

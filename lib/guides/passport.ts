@@ -272,8 +272,8 @@ export const PASSPORT_GUIDE = {
       items: {
         en: "28 pages (standard / expedited): adults 6,000 / 25,000 DZD, minors 3,000 / 12,000 DZD. 48 pages: adults 9,000 / 45,000 DZD, minors 4,500 / 22,500 DZD. Expedited processing takes up to five days from filing.",
         fr: "28 pages : adulte 6 000 DA en procédure normale et 25 000 DA en accélérée, mineur 3 000 DA et 12 000 DA. 48 pages : adulte 9 000 DA en procédure normale et 45 000 DA en accélérée, mineur 4 500 DA et 22 500 DA. La procédure accélérée prend au maximum cinq jours après le dépôt.",
-        ar: "28 صفحة (عادي / مستعجل): البالغ 6 000 / 25 000 دج، القاصر 3 000 / 12 000 دج. 48 صفحة: البالغ 9 000 / 45 000 دج، القاصر 4 500 / 22 500 دج. مدة الإجراء السريع خمسة أيام كحد أقصى من الإيداع.",
-        dz: "28 صفحة (عادي / مستعجل): الكبير 6 000 / 25 000 دج، الصغير 3 000 / 12 000 دج. 48 صفحة: الكبير 9 000 / 45 000 دج، الصغير 4 500 / 22 500 دج. المستعجل ياخذ حتى خمسة أيام من نهار تديپوزي.",
+        ar: "28 صفحة (عادي / مستعجل): البالغ 6,000 / 25,000 دج، القاصر 3,000 / 12,000 دج. 48 صفحة: البالغ 9,000 / 45,000 دج، القاصر 4,500 / 22,500 دج. مدة الإجراء السريع خمسة أيام كحد أقصى من الإيداع.",
+        dz: "28 صفحة (عادي / مستعجل): الكبير 6,000 / 25,000 دج، الصغير 3,000 / 12,000 دج. 48 صفحة: الكبير 9,000 / 45,000 دج، الصغير 4,500 / 22,500 دج. المستعجل ياخذ حتى خمسة أيام من نهار تديپوزي.",
       },
       payment: {
         en: "Pay online or at the tax office, which issues a receipt.",
@@ -283,8 +283,8 @@ export const PASSPORT_GUIDE = {
       },
     },
     { cites: [W, WD], office: { en: "Embassy in Washington", fr: "Ambassade à Washington", ar: "السفارة في واشنطن", dz: "السفارة في واشنطن" },
-      items: { en: "28 pages: $75 adults (19+), $37.50 minors and students · 48 pages: $112.50 adults, $56.25 minors and students", fr: "28 pages : 75 $ adultes (19 ans et +), 37,50 $ mineurs et étudiants · 48 pages : 112,50 $ adultes, 56,25 $ mineurs et étudiants", ar: "28 صفحة: 75 دولارًا للبالغين (19 سنة فما فوق)، 37.50 للقُصّر والطلبة · 48 صفحة: 112.50 للبالغين، 56.25 للقُصّر والطلبة", dz: "28 صفحة: 75 دولار للكبار (19 وفوق)، 37.50 للصغار والطلبة · 48 صفحة: 112.50 للكبار، 56.25 للصغار والطلبة" },
-      payment: { en: "U.S. Post Office money order only", fr: "Mandat postal américain uniquement", ar: "حوالة بريدية أمريكية فقط", dz: "غير مونداة البوسطة الأمريكية" } },
+      items: { en: "28 pages: $47 adults (19+), $24 minors and students · 48 pages: $70 adults (19+), $35 minors and students", fr: "28 pages : 47 $ adultes (19 ans et +), 24 $ mineurs et étudiants · 48 pages : 70 $ adultes (19 ans et +), 35 $ mineurs et étudiants", ar: "28 صفحة: 47 دولارًا للبالغين (19 سنة فما فوق)، 24 للقُصّر والطلبة · 48 صفحة: 70 دولارًا للبالغين (19 سنة فما فوق)، 35 للقُصّر والطلبة", dz: "28 صفحة: 47 دولار للكبار (19 وفوق)، 24 للصغار والطلبة · 48 صفحة: 70 دولار للكبار (19 وفوق)، 35 للصغار والطلبة" },
+      payment: { en: "USPS money order payable to Embassy of Algeria", fr: "Mandat postal américain (USPS) à l'ordre de l'Ambassade d'Algérie", ar: "حوالة بريدية أمريكية (USPS) باسم السفارة الجزائرية", dz: "مونداة البوسطة الأمريكية (USPS) باسم السفارة الجزائرية" } },
     { cites: [LF, LR], office: { en: "Consulate in London", fr: "Consulat à Londres", ar: "القنصلية في لندن", dz: "القنصلية في لندن" },
       items: { en: "28 pages: £55 adults, £27.50 minors · 48 pages: £110 adults, £55 minors · students and under-19s: £27.50 · replacement for loss or damage: £100 adults, £50 minors", fr: "28 pages : 55 £ adultes, 27,50 £ mineurs · 48 pages : 110 £ adultes, 55 £ mineurs · étudiants et moins de 19 ans : 27,50 £ · remplacement (perte ou détérioration) : 100 £ adultes, 50 £ mineurs", ar: "28 صفحة: 55 جنيهًا للبالغين، 27.50 للقُصّر · 48 صفحة: 110 للبالغين، 55 للقُصّر · الطلبة ومن هم دون 19: 27.50 · الاستبدال بسبب الضياع أو التلف: 100 للبالغين، 50 للقُصّر", dz: "28 صفحة: 55 جنيه للكبار، 27.50 للصغار · 48 صفحة: 110 للكبار، 55 للصغار · الطلبة ولي تحت 19: 27.50 · التبديل كي يضيع ولا يتقطع: 100 للكبار، 50 للصغار" },
       payment: { en: "Cash or postal order at submission (renewal page: cash only)", fr: "Espèces ou mandat au dépôt (page renouvellement : espèces uniquement)", ar: "نقدًا أو بحوالة بريدية عند الإيداع (صفحة التجديد: نقدًا فقط)", dz: "كاش ولا مونداة كي تديپوزي (صفحة التجديد: غير كاش)" } },

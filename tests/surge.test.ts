@@ -67,6 +67,16 @@ describe("surge settings", () => {
     expect(budgetUsd({ ...SURGE, SURGE_DAILY_BUDGET_USD: "150", AI_BUDGET_OVERRIDE: "1" })).toBe(150);
     expect(budgetUsd({ AI_DAILY_BUDGET_USD: "60" })).toBe(20);
   });
+
+  it("$25 shared spend in the store stops paid-path admission in surge mode", async () => {
+    // aa:spend:YYYY-MM-DD is the Redis key; NOON = 2026-11-03T12:00:00Z → "2026-11-03"
+    f.data.set("aa:spend:2026-11-03", "25");
+    expect(await allowAi("1.1.1.1", "ask", SURGE, NOON)).toEqual({ ok: false, reason: "budget" });
+    // Per-IP and per-session quotas have NOT been used — spend is the sole blocker
+    expect([...f.data.keys()].filter((k) => k.startsWith("aa:quota:")).length).toBe(0);
+    // Next day resets (store key belongs to the previous day)
+    expect((await allowAi("1.1.1.1", "ask", SURGE, NOON + 24 * 60 * 60_000)).ok).toBe(true);
+  });
 });
 
 describe("per-session limits behind one address (CGNAT)", () => {
