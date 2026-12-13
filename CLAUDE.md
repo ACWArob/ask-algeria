@@ -55,6 +55,8 @@ Conventional commits: `feat|fix|refactor|test|docs: what + why`. Never commit se
 
 ## Lessons
 
+- 2026-12-13 — search normalization erased prepositions and could merge different answer intents — use spelling-only answer keys and preserve legacy dispute matching.
+
 - 2026-12-13 — early form input could be lost on slow mobile connections — enable the client-only question field after hydration.
 
 - 2026-12-13 — Playwright worker restarts exhausted the shared local sign-in limit — give browser journeys a localhost-only signed session fixture.

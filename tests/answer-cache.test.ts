@@ -1,3 +1,4 @@
+import { legacySpellingAlternatives } from "@/lib/cache-question.mjs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryAnswerStore, answerCacheKey, isCacheable, normalizeQuestion, type CachedAnswer } from "@/lib/answer-cache";
 import { localExpansionDecision } from "@/lib/expand-local";
@@ -47,6 +48,28 @@ describe("cache key", () => {
   it("keeps words that change the answer (numbers, word order irrelevant words kept)", () => {
     expect(k("passport for child 5 years")).not.toBe(k("passport for child 9 years"));
     expect(k("renew passport")).not.toBe(k("lost passport"));
+  });
+
+  it("shares only reviewed spelling variants", () => {
+    expect(k("Renew my pasport!")).toBe(k("renew my passport"));
+    expect(k("شَهَادَة الجنسية"), "tashkeel").toBe(k("شهاده الجنسيه"));
+    expect(k("إلى أين أرسل الوثيقة؟")).toBe(k("الي اين ارسل الوثيقه"));
+    expect(k("passeport biométrique", "fr")).toBe(k("passeport biometrique", "fr"));
+  });
+
+  it("keeps policy words, punctuation in amounts, and ambiguous accents", () => {
+    expect(k("citizen of Algeria")).not.toBe(k("citizen in Algeria"));
+    expect(k("pay 37.50")).not.toBe(k("pay 37 50"));
+    expect(k("taxe +50")).not.toBe(k("taxe -50"));
+    expect(k("où payer", "fr")).not.toBe(k("ou payer", "fr"));
+    expect(k("nationalité acquise")).not.toBe(k("nationalité à acquérir"));
+    expect(k("الرسم عليه")).not.toBe(k("الرسم علية"));
+    expect(k("يرسل إلى عنواني")).not.toBe(k("يرسل إليّ عنواني"));
+  });
+
+  it("recovers old report spellings for the shared cache key", () => {
+    expect(legacySpellingAlternatives(normalizeQuestion("passeport biométrique"))).toContain("passeprot biométrique");
+    expect(legacySpellingAlternatives(normalizeQuestion("إلى أين أرسلها؟"))).toContain("الي اين ارسلها");
   });
 
   it("separates language, office and corpus version", () => {

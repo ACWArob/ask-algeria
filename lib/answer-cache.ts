@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { closeSync, openSync, readSync } from "node:fs";
 import path from "node:path";
 import { contentHash } from "@/lib/content-hash.mjs";
+import { normalizeQuestion } from "@/lib/cache-question.mjs";
 import { INDEX_VERSION, normalizeTerm } from "@/lib/search-core.mjs";
 import type { Locale } from "@/lib/i18n";
 import type { AskMeta } from "@/lib/types";
@@ -105,12 +106,11 @@ export function resetAnswerStore() {
   store = undefined;
 }
 
+export { normalizeQuestion };
+
 const ARABIC_MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
-/**
- * Lowercase, strip punctuation and diacritics (Latin accents, Arabic tashkeel/tatweel), unify Arabic letter forms,
- * Arabic-Indic digits → ASCII, collapse spaces. Word order and every word (including numbers like an age) are kept.
- */
-export function normalizeQuestion(q: string): string {
+/** Retain the historical identity of reports stored before spelling-only cache keys. */
+export function legacyReportQuestion(q: string): string {
   const t = q
     .toLowerCase()
     .normalize("NFD")
@@ -133,7 +133,7 @@ export interface KeyParts {
   version: string;
 }
 export function answerCacheKey(p: KeyParts): string {
-  return JSON.stringify([p.version, p.lang, p.office, normalizeQuestion(p.question)]);
+  return JSON.stringify(["spelling-v2", p.version, p.lang, p.office, normalizeQuestion(p.question)]);
 }
 
 let version: string | undefined;

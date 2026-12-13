@@ -22,7 +22,8 @@ import { makeScrubber } from "@/lib/scrub";
 import { parseWhere, resolveWhere, whereCountry } from "@/lib/where";
 import sourcesJson from "@/data/sources.json";
 import { followUps, placeReplySubject, previousSearchSubject } from "@/lib/followups";
-import { answerCacheKey, answerStore, corpusVersion, isCacheable, normalizeQuestion } from "@/lib/answer-cache";
+import { legacySpellingAlternatives } from "@/lib/cache-question.mjs";
+import { answerCacheKey, answerStore, corpusVersion, isCacheable, legacyReportQuestion, normalizeQuestion } from "@/lib/answer-cache";
 import { answerMember, disputedMembers, faqMember, issueRef } from "@/lib/reports";
 import { aiBlockedNow, noteAiError, noteAiOk } from "@/lib/health";
 import { count, METRICS, type Metric } from "@/lib/metrics";
@@ -255,9 +256,15 @@ export async function POST(req: Request) {
   const cacheKey = cache ? answerCacheKey({ question, lang: quickLang, office, version: `${corpusVersion()}:${PROMPT_VERSION}${faqEnabled() ? ":faq" : ""}${mock ? ":mock" : ""}` }) : "";
   // Reported answers (lib/reports.ts): until every report on one is fixed or rejected, its cached answer and its FAQ
   // entry are neither served nor stored, so the same answer isn't given again while it is being checked.
-  const member = cache ? answerMember(JSON.stringify([quickLang, office, normalizeQuestion(question)])) : null;
+  const normalized = cache ? normalizeQuestion(question) : null;
+  const member = normalized === null ? null : answerMember(JSON.stringify([quickLang, office, normalized]));
   const disputed = await disputedMembers().catch(() => new Set<string>());
-  const isDisputed = member !== null && disputed.has(member);
+  const legacyAliases = normalized !== null && [...disputed].some((key) => key.startsWith("q:"))
+    ? legacySpellingAlternatives(normalized)
+    : [];
+  const isDisputed = (member !== null && disputed.has(member)) || legacyAliases === null
+    || (legacyAliases.length > 0 && [question, ...legacyAliases].some((alias) =>
+      disputed.has(answerMember(JSON.stringify([quickLang, office, legacyReportQuestion(alias)])))));
   const refFor = (m: string | null) => (m ? issueRef(m) : undefined);
   const place = post?.place ?? multiPostCountry ?? undefined;
   if (cache && !isDisputed) {
