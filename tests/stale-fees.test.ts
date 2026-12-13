@@ -155,3 +155,17 @@ describe("free search results never show a superseded fee", () => {
     }
   });
 });
+
+describe("word-form amounts (QA final re-check H3)", () => {
+  it("cgny-fees: the passport book lines carry no superseded amount written in words", () => {
+    const lines = text("cgny-fees").split("\n").filter((l) => /passport book/i.test(l));
+    expect(lines.length).toBeGreaterThanOrEqual(4);
+    for (const l of lines) expect(l, l).not.toMatch(/seventy[- ]five|thirty[- ]seven|one hundred (?:and )?twelve|fifty[- ]six|twenty[- ]five dollars? (?:&|and) /i);
+  });
+  it("no passport record spells out the old US amounts", () => {
+    for (const [id, r] of corpus) {
+      if (!/passport/i.test(id)) continue;
+      expect(r.text, id).not.toMatch(/seventy[- ]five dollars|one hundred (?:and )?twelve dollars|thirty[- ]seven dollars|fifty[- ]six dollars/i);
+    }
+  });
+});
