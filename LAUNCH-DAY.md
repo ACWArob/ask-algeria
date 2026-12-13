@@ -42,7 +42,7 @@ Nothing below has been changed. These are the billable or settings changes for y
    | Variable | Value | Why |
    |---|---|---|
    | `SURGE_MODE` | `1` | Turns on every surge value below |
-   | `SURGE_DAILY_BUDGET_USD` | your choice: `25` (default) to `100` | Claude budget per UTC day. Over $100 also needs `AI_BUDGET_OVERRIDE=1`. |
+   | `SURGE_DAILY_BUDGET_USD` | `5` (default; the Dec 13 plan is the free $100 API credit, see LAUNCH-TONIGHT.md) | Claude budget per UTC day. Over $100 also needs `AI_BUDGET_OVERRIDE=1`. |
    | `ANSWER_CACHE_ACROSS_DEPLOYS` | `1` | A redeploy on launch day keeps the warmed cache |
    | `ANSWER_CACHE_TTL_MS` | `604800000` | Cached answers last 7 days instead of 24 hours |
    | `ADMIN_TOKEN` | 40+ random characters | Needed by the warm-up script. Not set in production today. |
@@ -52,7 +52,7 @@ Nothing below has been changed. These are the billable or settings changes for y
 
    | Setting | Normal | Surge | Variable |
    |---|---|---|---|
-   | Daily budget (surge ignores `AI_DAILY_BUDGET_USD`) | $5 | $25 (ceiling $100) | `SURGE_DAILY_BUDGET_USD` |
+   | Daily budget (surge ignores `AI_DAILY_BUDGET_USD`) | $5 | $5 (ceiling $100) | `SURGE_DAILY_BUDGET_USD` |
    | Written answers per IP, hour / day | 15 / 60 | 120 / 600 | `SURGE_HOURLY_PER_IP`, `SURGE_DAILY_PER_IP` |
    | Written answers per session, hour / day | off | 10 / 30 | `SURGE_HOURLY_PER_SESSION`, `SURGE_DAILY_PER_SESSION` |
    | Written answers started per minute, all servers | no cap | 200 | `SURGE_AI_MAX_PER_MIN` (normal mode: `AI_MAX_PER_MIN`) |

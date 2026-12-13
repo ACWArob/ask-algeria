@@ -59,9 +59,9 @@ export function perMinute(route: "ask" | "search", env: Env = process.env): numb
     : pick(env, "SEARCH_RATE_LIMIT_PER_MIN", 60, "SURGE_SEARCH_RATE_LIMIT_PER_MIN", 300) || 60;
 }
 
-/** Daily budget before the typo guard: AI_DAILY_BUDGET_USD (default 5), or SURGE_DAILY_BUDGET_USD (default 25). */
+/** Daily budget before the typo guard: AI_DAILY_BUDGET_USD (default 5), or SURGE_DAILY_BUDGET_USD (default 5: the free API credit plan, Dec 13). */
 export function rawBudgetUsd(env: Env = process.env): number {
-  return pick(env, "AI_DAILY_BUDGET_USD", 5, "SURGE_DAILY_BUDGET_USD", 25);
+  return pick(env, "AI_DAILY_BUDGET_USD", 5, "SURGE_DAILY_BUDGET_USD", 5);
 }
 /** Highest budget accepted without AI_BUDGET_OVERRIDE=1 (a typo like "500" must not lift the ceiling). */
 export function budgetCeilingUsd(env: Env = process.env): number {

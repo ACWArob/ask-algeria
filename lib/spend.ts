@@ -47,7 +47,7 @@ export function costUsd(model: string, u: Usage | null | undefined): number {
 
 const num = (v: string | undefined, d: number) => (v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Number(v) : d);
 /**
- * Daily budget in US$ (default 5; in surge mode SURGE_DAILY_BUDGET_USD, default 25, lib/surge.ts). A typo like "500"
+ * Daily budget in US$ (default 5; in surge mode SURGE_DAILY_BUDGET_USD, default 5, lib/surge.ts). A typo like "500"
  * must not lift the ceiling: values above $20 ($100 in surge mode) are capped unless AI_BUDGET_OVERRIDE=1 is set too.
  */
 export function budgetUsd(env: Record<string, string | undefined> = process.env): number {

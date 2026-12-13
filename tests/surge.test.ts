@@ -60,8 +60,8 @@ describe("surge settings", () => {
     expect(quotaLimits("ask", { ...SURGE, AI_HOURLY_PER_IP: "15", SURGE_HOURLY_PER_SESSION: "4" })).toMatchObject({ hourlyPerIp: 120, hourlyPerSession: 4 });
   });
 
-  it("uses a higher daily budget in surge mode, still guarded against typos", () => {
-    expect(budgetUsd(SURGE)).toBe(25);
+  it("surge mode keeps the $5 daily budget by default (free-credit plan), any higher value is guarded against typos", () => {
+    expect(budgetUsd(SURGE)).toBe(5);
     expect(budgetUsd({ ...SURGE, SURGE_DAILY_BUDGET_USD: "60" })).toBe(60);
     expect(budgetUsd({ ...SURGE, SURGE_DAILY_BUDGET_USD: "6000" })).toBe(100);
     expect(budgetUsd({ ...SURGE, SURGE_DAILY_BUDGET_USD: "150", AI_BUDGET_OVERRIDE: "1" })).toBe(150);
