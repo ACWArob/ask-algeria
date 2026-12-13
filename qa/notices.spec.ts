@@ -33,3 +33,11 @@ test("guides without a 2026 change have no notice", async ({ page }) => {
   await page.goto("/services/cnas?lang=en");
   await expect(page.locator("aside[data-notice]")).toHaveCount(0);
 });
+
+test("the London consulate page has no dead old-site link and no booking tip without a booking link", async ({ page }) => {
+  await page.goto("/embassies/cglondon?lang=en");
+  await expect(page.locator('a[href*="algerian-consulate.org.uk"]')).toHaveCount(0);
+  await expect(page.locator('a[href^="https://cglondon.mfa.gov.dz"]').first()).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("Check the booking page early in the morning");
+  await expect(page.locator("main")).toContainText("+44 20 7594 0157");
+});

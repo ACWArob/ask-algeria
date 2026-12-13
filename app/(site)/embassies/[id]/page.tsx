@@ -78,7 +78,7 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
   const country = missionCountry(m, locale);
   const tips = [
     s.tipRegistered,
-    s.tipEarly,
+    ...(appointment ? [s.tipEarly] : []), // the booking tip only makes sense with a booking link
     s.tipOnePerson,
     s.tipConfirmation,
     phones.length || emails.length ? s.tipContact : s.tipContactMfa,

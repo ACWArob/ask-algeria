@@ -98,3 +98,21 @@ describe("neighbouring questions keep their own guide", () => {
     expect(g).not.toContain("national-service");
   });
 });
+
+describe("the 'commune or daïra' office line is only for commune services (QA r2-32)", () => {
+  it.each<[string, Locale, boolean]>([
+    ["كيف أسجل في الجامعة بعد الباكالوريا؟", "ar", false],
+    ["الخدمه الوطنيه للطلبه تاجيل", "ar", false],
+    ["comment s'inscrire à la CNAS", "fr", false],
+    ["How do I get a birth certificate?", "en", true],
+    ["How do I renew my passport?", "en", true],
+  ])("%s", (q, lang, shows) => {
+    expect(Boolean(run(q, lang, ORAN).office)).toBe(shows);
+  });
+});
+
+describe("student deferment (sursis) in Arabic spelling variants reaches the national-service guide (QA r2-32)", () => {
+  it.each(["الخدمه الوطنيه للطلبه تاجيل", "الخدمة الوطنية للطلبة تأجيل", "تأجيل الخدمة الوطنية للطالب"])("%s", (q) => {
+    expect(run(q, "ar", ORAN).guides.map((g) => g.slug)).toContain("national-service");
+  });
+});

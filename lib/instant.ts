@@ -57,6 +57,8 @@ export interface InstantResult {
 /** Topics whose procedure, office, documents and fees depend on where the person lives (same list as /api/ask). */
 
 /** Which guide answers which question topic (topics from lib/detect questionTopics). */
+const COMMUNE_TOPICS = new Set(["passport", "cni", "birth_certificate", "civil_status", "driving_vehicle", "legalization", "residence"]);
+
 const GUIDE_TOPICS: Record<string, string[]> = {
   passport: ["passport"],
   "identity-card": ["cni"],
@@ -326,7 +328,9 @@ export function instantSearch(
     ...(quick ? { quick: { ...quick, sources: quick.sources.map((x) => ({ ...x, url: liveUrl(x.url) })) } } : {}),
     guides,
     ...(askPlace ? { askPlace } : {}),
-    ...(post ? { office: { place: localPlace(post, locale), name: officeName(post.post, locale), site: post.site, inAlgeria: Boolean(post.inAlgeria), fromConnection: !stated } } : {}),
+    // "The commune or daïra in <wilaya>" is the right office for civil-status, ID, passport and vehicle papers only: not
+    // for a university, national service, a pension or a business, where it would send the person to the wrong counter.
+    ...(post && (!post.inAlgeria || topics.length === 0 || topics.some((t) => COMMUNE_TOPICS.has(t))) ? { office: { place: localPlace(post, locale), name: officeName(post.post, locale), site: post.site, inAlgeria: Boolean(post.inAlgeria), fromConnection: !stated } } : {}),
     ...(mission ? { mission } : {}),
     pages: needsContactPlace ? [] : pages.map((x) => ({ ...x, url: liveUrl(x.url) })),
   };
