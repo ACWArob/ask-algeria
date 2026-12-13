@@ -193,9 +193,9 @@ describe("nationality certificate from abroad", () => {
   });
 });
 
-it("quotes the sourced Lyon passport renewal fees in French free search", () => {
+it("quotes the sourced Lyon passport fees (28 and 48 pages) in French free search", () => {
   const result = ask("Combien coûte le renouvellement du passeport à Lyon ?", "fr", "lyon");
-  expect(result.quick?.fee?.items).toMatch(/60 €.*30 €/);
+  expect(result.quick?.fee?.items).toMatch(/28 pages : 40 € adultes.*48 pages : 60 € adultes/);
   expect(result.quick?.fee?.sources.length).toBeGreaterThan(0);
 });
 

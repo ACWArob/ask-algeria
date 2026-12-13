@@ -34,6 +34,12 @@ function load() {
   let entries: FaqEntry[] = [];
   try {
     entries = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as FaqEntry[]) : [];
+    // Answers withdrawn because an official rule or fee changed after they were written (data/faq-withdrawn.json): never served.
+    const withdrawnFile = path.join(process.cwd(), "data", "faq-withdrawn.json");
+    if (existsSync(withdrawnFile)) {
+      const withdrawn = JSON.parse(readFileSync(withdrawnFile, "utf8")) as Record<string, string>;
+      entries = entries.filter((e) => !(e.id in withdrawn));
+    }
   } catch (err) {
     console.error("[faq] could not read data/faq.json:", err);
   }

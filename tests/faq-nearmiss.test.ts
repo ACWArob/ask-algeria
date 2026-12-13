@@ -99,7 +99,7 @@ const NEAR_MISSES: Case[] = [
 
 // Exact repeats and trivial edits (case, punctuation, spacing) of stored questions: these must still be served.
 const REPEATS: { src: string; edit: (q: string) => string }[] = [
-  ...["v0001", "v0006", "v0011", "v0016", "v0036", "v0091", "v0218", "v0287", "v0320", "v0366", "v0421", "v0346", "v0439", "v0470", "v0650", "v0331", "v0385", "v0575", "v0610"].map((src) => ({
+  ...["v0006", "v0011", "v0016", "v0036", "v0091", "v0218", "v0287", "v0320", "v0366", "v0346", "v0439", "v0470", "v0650", "v0331", "v0385", "v0575", "v0610"].map((src) => ({
     src,
     edit: (q: string) => q,
   })),
