@@ -225,7 +225,12 @@ export function instantSearch(
   }
   // 2. Else the matching guide (curated, in the reader's language), keeping points that fit their office.
   const gslug = guides[0]?.slug;
-  if (!quick && gslug) {
+  // A local excerpt can list all the steps while omitting the price. Prefer the
+  // sourced office fee row for a renewal price question, if the guide has it.
+  const asksRenewalFee = gslug === "passport" && (exp.concepts.includes("fees") || /combien (?:co[uû]te|co[uû]tent)/iu.test(searchText))
+    && exp.concepts.includes("renewal") && !exp.concepts.includes("lost")
+    && !/(?:damag|détérior|deterior|ab[iî]m|تلف|تالف|تقطّ?ع)/iu.test(searchText);
+  if ((!quick || asksRenewalFee) && gslug) {
     const officeCity = post?.post.match(/\bin ([^,()]+)/)?.[1]?.trim();
     const ga = guideAnswer(GUIDES[gslug] as never, question, locale, {
       // A country abroad without the city yet ("I live in France") still means the abroad sections.
@@ -239,7 +244,7 @@ export function instantSearch(
         return otherMissions.includes(domain) || Boolean(post?.inAlgeria) && ABROAD_PORTALS.includes(domain);
       },
     });
-    if (ga) {
+    if (ga && (!quick || ga.fee)) {
       quick = {
         from: "guide",
         slug: gslug,

@@ -193,6 +193,12 @@ describe("nationality certificate from abroad", () => {
   });
 });
 
+it("quotes the sourced Lyon passport renewal fees in French free search", () => {
+  const result = ask("Combien coûte le renouvellement du passeport à Lyon ?", "fr", "lyon");
+  expect(result.quick?.fee?.items).toMatch(/60 €.*30 €/);
+  expect(result.quick?.fee?.sources.length).toBeGreaterThan(0);
+});
+
 describe("every homepage and warm-up question, from Oran and from Lyon", () => {
   it("never quotes another residence's offices, and every cited page is one we hold", () => {
     const read = <T>(file: string) => JSON.parse(readFileSync(file, "utf8")) as T;
