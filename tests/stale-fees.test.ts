@@ -103,6 +103,12 @@ describe("cache invalidation", () => {
   });
 });
 
+describe("stored answers never promise a link and show none (QA r2-24)", () => {
+  it("no answer has a colon followed straight by a citation number", () => {
+    for (const e of faq) expect(e.answer, e.id).not.toMatch(/:[ \t]{1,2}\[\d+\]/);
+  });
+});
+
 describe("driving licence renewal fee", () => {
   it("no stored answer still says 200 DA (the official pages say 1,000 DA)", () => {
     for (const e of faq) {
