@@ -13,6 +13,8 @@ export { LANG_HEADER, withoutLangParam } from "@/lib/lang-param";
 /** Languages listed in hreflang. Darija is readable at ?lang=dz, but hreflang takes ISO 639-1 codes and it has none. */
 export const SEARCH_LANGS = ["en", "fr", "ar"] as const;
 
+const SHARE_IMAGE = { url: `${SITE_URL}/social-preview.png`, width: 1200, height: 630, alt: "Ask Algeria" };
+
 const OG_LOCALE: Record<Locale, string> = { en: "en_US", fr: "fr_FR", ar: "ar_DZ", dz: "ar_DZ" };
 
 const withLang = (path: string, locale: Locale) => `${path}?lang=${locale}`;
@@ -64,8 +66,8 @@ export function pageMetadata({ path, title, description, locale, urlLang, home }
     title: home ? { absolute: `${brand} · ${title}` } : title,
     description: short,
     alternates: alternatesFor(path, urlLang ?? null),
-    openGraph: { type: "website", siteName: brand, title: preview, description: short, url, locale: OG_LOCALE[locale] },
-    twitter: { card: "summary", title: preview, description: short },
+    openGraph: { type: "website", siteName: brand, title: preview, description: short, url, locale: OG_LOCALE[locale], images: [SHARE_IMAGE] },
+    twitter: { card: "summary_large_image", title: preview, description: short, images: [SHARE_IMAGE] },
   };
 }
 

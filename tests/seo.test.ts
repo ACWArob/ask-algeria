@@ -99,6 +99,20 @@ describe("page metadata", () => {
     expect(meta.title).toBe("About");
   });
 
+  it.each(["en", "fr", "ar"] as const)("uses a large share image on homes and guides in %s", (locale) => {
+    for (const path of ["/", "/services/passport"]) {
+      const page = pageMetadata({ path, title: "Passport", description: "Description", locale, urlLang: locale });
+      expect(page.openGraph).toMatchObject({
+        url: `${SITE}${path}?lang=${locale}`,
+        images: [{ url: `${SITE}/social-preview.png`, width: 1200, height: 630 }],
+      });
+      expect(page.twitter).toMatchObject({
+        card: "summary_large_image",
+        images: [{ url: `${SITE}/social-preview.png` }],
+      });
+    }
+  });
+
   it("the home title is complete on its own", () => {
     const home = pageMetadata({ path: "/", title: "Answers", description: "d", locale: "en", home: true });
     expect(home.title).toEqual({ absolute: "Ask Algeria · Answers" });
