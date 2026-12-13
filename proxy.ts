@@ -53,7 +53,11 @@ function pass(req: NextRequest) {
   headers.delete(LANG_HEADER);
   if (isLocale(lang)) headers.set(LANG_HEADER, lang);
   const res = NextResponse.next({ request: { headers } });
-  if (isLocale(lang)) res.cookies.set(COOKIE.lang, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  const prefetch = req.headers.has("next-router-prefetch") || req.headers.has("next-router-segment-prefetch")
+    || req.headers.get("purpose") === "prefetch" || req.headers.get("sec-purpose")?.includes("prefetch");
+  if (isLocale(lang) && !prefetch) {
+    res.cookies.set(COOKIE.lang, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  }
   return res;
 }
 

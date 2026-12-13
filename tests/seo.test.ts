@@ -58,6 +58,15 @@ describe("proxy passes ?lang= to the page", () => {
     expect(r.cookies.get("aa_lang")?.value).toBe("ar");
   });
 
+  it("keeps the selected language when Next prefetches an English link", async () => {
+    process.env.PUBLIC_SITE = "1";
+    const r = await proxy(new NextRequest(`${SITE}/about?lang=en`, {
+      headers: { cookie: "aa_lang=fr", "next-router-prefetch": "1" },
+    }));
+    expect(r.headers.get(forwarded)).toBe("en");
+    expect(r.cookies.get("aa_lang")).toBeUndefined();
+  });
+
   it("ignores unknown values and a header sent by the visitor", async () => {
     process.env.PUBLIC_SITE = "1";
     for (const url of [`${SITE}/about`, `${SITE}/about?lang=<x>`]) {
