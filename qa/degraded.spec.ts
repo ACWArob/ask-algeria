@@ -1,20 +1,10 @@
 /** Limits, busy and error states in the browser: always a message, never a blank turn or an error page. */
-import { expect, test, type BrowserContext, type Page, type Route } from "@playwright/test";
+import { expect, test } from "./local-session";
+import { type Page, type Route } from "@playwright/test";
 
 const question = "How do I renew my passport in Algiers?";
 
-// One sign-in per worker: the login route allows only a few a minute.
-let cookies: Awaited<ReturnType<BrowserContext["cookies"]>> = [];
-test.beforeAll(async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL });
-  const res = await context.request.post("/api/login", { data: { password: "local-journey-fixture" } });
-  expect(res.ok()).toBe(true);
-  cookies = await context.cookies();
-  await context.close();
-});
-
-test.beforeEach(async ({ context, page }) => {
-  await context.addCookies(cookies);
+test.beforeEach(async ({ page }) => {
   await page.goto("/?lang=en");
   await expect(page.locator("#question")).toBeVisible();
 });

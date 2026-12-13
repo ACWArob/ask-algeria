@@ -1,6 +1,7 @@
 // The "Where do you live?" picker in a real browser (npm run test:launch).
 import { readFileSync } from "node:fs";
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test } from "./local-session";
+import { type Page } from "@playwright/test";
 
 const LANGS = ["en", "fr", "ar", "dz"] as const;
 const dict = Object.fromEntries(LANGS.map((l) => [l, JSON.parse(readFileSync(`lib/i18n/${l}.json`, "utf8")).ask])) as Record<string, Record<string, string>>;
@@ -34,14 +35,7 @@ async function ask(page: Page) {
   expect((await response).ok()).toBe(true);
 }
 
-// One sign-in for the whole file: the login route limits attempts.
-let session: Awaited<ReturnType<BrowserContext["cookies"]>> = [];
-test.beforeEach(async ({ context, page }) => {
-  if (!session.length) {
-    await context.request.post("/api/login", { form: { password: "local-journey-fixture" } });
-    session = await context.cookies();
-  }
-  await context.addCookies(session);
+test.beforeEach(async ({ page }) => {
   await page.goto("/?lang=en");
   await expect(page.locator("#question")).toBeVisible();
 });

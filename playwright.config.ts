@@ -16,6 +16,7 @@ export default defineConfig({
     url: `${baseURL}/api/health`,
     timeout: 90_000,
     env: {
+      AUTH_SECRET: "",
       SITE_PASSWORD: "local-journey-fixture",
       MOCK_LLM: "1",
       ANTHROPIC_API_KEY: "dummy",

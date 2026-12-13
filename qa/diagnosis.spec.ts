@@ -1,16 +1,5 @@
 /** Page bugs from the 2026-12-09 diagnosis. */
-import { expect, test, type BrowserContext } from "@playwright/test";
-
-// One sign-in per worker: the login route allows only a few a minute.
-let cookies: Awaited<ReturnType<BrowserContext["cookies"]>> = [];
-test.beforeAll(async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL });
-  const res = await context.request.post("/api/login", { data: { password: "local-journey-fixture" } });
-  expect(res.ok()).toBe(true);
-  cookies = await context.cookies();
-  await context.close();
-});
-test.beforeEach(({ context }) => context.addCookies(cookies));
+import { expect, test } from "./local-session";
 
 test("every menu item is visible on desktop and the current one on a phone", async ({ page }) => {
   for (const lang of ["en", "fr", "ar", "dz"]) {

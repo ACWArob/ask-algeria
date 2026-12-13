@@ -1,4 +1,5 @@
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test } from "./local-session";
+import { type Page } from "@playwright/test";
 
 const question = "How do I get a 12S birth certificate online?";
 
@@ -27,20 +28,7 @@ async function chooseOran(page: Page) {
   await expect(page.getByText("Oran, Algeria", { exact: true })).toBeVisible();
 }
 
-// Reuse the worker's authenticated session while keeping each page's browser state isolated.
-let cookies: Awaited<ReturnType<BrowserContext["cookies"]>> = [];
-test.beforeAll(async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL });
-  try {
-    const response = await context.request.post("/api/login", { data: { password: "local-journey-fixture" } });
-    expect(response.ok()).toBe(true);
-    cookies = await context.cookies();
-  } finally {
-    await context.close();
-  }
-});
-test.beforeEach(async ({ context, page }) => {
-  await context.addCookies(cookies);
+test.beforeEach(async ({ page }) => {
   await page.goto("/?lang=en");
   await expect(page.locator("#question")).toBeVisible();
 });
