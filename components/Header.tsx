@@ -47,7 +47,13 @@ export function Footer({ dict, authed = true }: { dict: Dict; authed?: boolean }
   return (
     <footer className="mt-20 border-t border-line">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-semibold text-ink">{dict.footer.independent}</p>
+        <div className="flex flex-col gap-1">
+          <p className="font-semibold text-ink">{dict.footer.independent}</p>
+          <p className="text-xs text-muted">
+            {dict.footer.inspired}{" "}
+            <a href="https://pakistangov.online/" className="link" target="_blank" rel="noopener noreferrer" dir="ltr">Ask Pakistan</a>
+          </p>
+        </div>
         {authed && (
           <div className="flex flex-wrap items-center gap-x-4">
             {/* Every section, so nothing is hidden behind the scrolling menu on a phone. Padded for 40px tap targets. */}
