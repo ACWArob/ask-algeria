@@ -14,6 +14,8 @@ import Link from "next/link";
 import { formatDate } from "@/lib/dates";
 import { MicIcon, SendIcon } from "./Icon";
 import { listen, speechCtor } from "@/lib/voice";
+
+const VOICE_INPUT = false;
 import { ERROR_MARK, isFailedReply, isPausedReply, PAUSE_MARK, readStream, replyMeta, within } from "./stream";
 
 // The Markdown renderer is only for written (AI) answers: fetched when one is first asked for.
@@ -361,7 +363,8 @@ export const AskClient = forwardRef<
   const interactive = useSyncExternalStore(noSubscribe, () => true, () => false);
 
   // Voice questions: the browser's own speech recognition fills the box; the person checks it and sends.
-  const voiceOk = useSyncExternalStore(noSubscribe, () => Boolean(speechCtor(window)), () => false);
+  // Off until recognition is reliable enough; set VOICE_INPUT to true to bring the mic button back.
+  const voiceOk = useSyncExternalStore(noSubscribe, () => VOICE_INPUT && Boolean(speechCtor(window)), () => false);
   const [listening, setListening] = useState(false);
   const stopVoice = useRef<(() => void) | null>(null);
   useEffect(() => () => stopVoice.current?.(), []);
