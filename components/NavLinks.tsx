@@ -35,7 +35,7 @@ export function NavLinks({ dict }: { dict: Dict }) {
       aria-label={dict.nav.menu}
       className="-mx-1 -my-1 overflow-x-auto py-1 focus-within:![mask-image:none] [mask-image:linear-gradient(to_right,#000_85%,transparent)] rtl:[mask-image:linear-gradient(to_left,#000_85%,transparent)] lg:mx-0 lg:[mask-image:none] lg:rtl:[mask-image:none]"
     >
-      <ul className="flex gap-1 whitespace-nowrap pe-10 text-[0.9375rem] lg:flex-wrap lg:pe-0 lg:text-[0.875rem]">
+      <ul className="flex gap-1 whitespace-nowrap pe-10 text-[0.9375rem] lg:gap-0 lg:pe-0 lg:text-[0.875rem]">
         {items.map((it) => {
           const active = it.href === "/" ? path === "/" : path.startsWith(it.href);
           return (
@@ -43,7 +43,7 @@ export function NavLinks({ dict }: { dict: Dict }) {
               <Link
                 href={it.href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-[40px] items-center rounded-full px-2.5 font-semibold transition-colors ${
+                className={`inline-flex min-h-[40px] items-center rounded-full px-2.5 font-semibold lg:px-2 transition-colors ${
                   active ? "bg-brand-soft text-brand" : "text-muted hover:text-ink"
                 }`}
               >
