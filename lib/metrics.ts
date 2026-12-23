@@ -68,21 +68,22 @@ export async function flushMetrics(now = Date.now()): Promise<void> {
 
 /** Daily totals for the last `days` days (shared store when set up, else this server's buffer only). Spend is not
  * included on purpose: /api/health is public; the credit balance is checked in the Claude Console. */
-export async function dailyMetrics(days = 7, now = Date.now()): Promise<{ day: string; counts: Partial<Record<Metric, number>> }[]> {
-  await flushMetrics(now);
+export async function dailyMetrics(days = 7, now = Date.now(), readOnly = false): Promise<{ day: string; counts: Partial<Record<Metric, number>> }[]> {
+  if (!readOnly) await flushMetrics(now);
   const list = Array.from({ length: Math.max(1, Math.min(days, 31)) }, (_, i) => day(now - i * 86_400_000));
   const kv = sharedKv();
   if (!kv) {
+    if (readOnly) throw new Error("Shared store is not configured");
     return list.map((d) => ({
       day: d,
       counts: Object.fromEntries(METRICS.map((m) => [m, buf.get(`${d}|${m}`) ?? 0]).filter(([, v]) => v)) as Partial<Record<Metric, number>>,
     }));
   }
-  const values = await storedCounts(now);
+  const values = await storedCounts(now, readOnly);
   return list.map((d) => {
     const counts: Partial<Record<Metric, number>> = {};
     METRICS.forEach((m) => {
-      const v = (values.get(key(d, m)) ?? 0) + (buf.get(`${d}|${m}`) ?? 0);
+      const v = (values.get(key(d, m)) ?? 0) + (readOnly ? 0 : (buf.get(`${d}|${m}`) ?? 0));
       if (v) counts[m] = v;
     });
     return { day: d, counts };
@@ -90,11 +91,14 @@ export async function dailyMetrics(days = 7, now = Date.now()): Promise<{ day: s
 }
 
 /** One MGET for every day and counter, so a call costs one store command however many days are asked for. */
-async function storedCounts(now: number): Promise<Map<string, number>> {
+async function storedCounts(now: number, strict: boolean): Promise<Map<string, number>> {
   if (cached && cached.day === day(now) && now - cached.at < CACHE_MS) return cached.values;
   const keys = Array.from({ length: 31 }, (_, i) => day(now - i * 86_400_000)).flatMap((d) => METRICS.map((m) => key(d, m)));
-  const r = await sharedKv()!.pipeline([["MGET", ...keys]]);
-  if (!r) return new Map();
+  const r = await sharedKv()!.pipeline([["MGET", ...keys]], { critical: strict });
+  if (!r) {
+    if (strict) throw new Error("Shared store did not answer");
+    return new Map();
+  }
   const values = new Map((r[0] as (string | null)[]).map((v, i) => [keys[i], Number(v ?? 0)]));
   cached = { at: now, day: day(now), values };
   return values;

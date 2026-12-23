@@ -6,7 +6,7 @@ import { fileReport, listReports, resetReports, sanitizeReport, setReportStatus 
 
 vi.mock("server-only", () => ({}));
 const cookie = { value: "" };
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (cookie.value ? { value: cookie.value } : undefined) }) }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => (cookie.value ? { value: cookie.value } : undefined) }) }));
 
 const TOKEN = "t".repeat(40); // made up, for tests only
 
@@ -51,7 +51,7 @@ async function api(method: "GET" | "POST", body?: unknown, form = false) {
 }
 
 async function adminPage(query: Record<string, string> = {}) {
-  const { default: AdminPage } = await import("@/app/admin/page");
+  const { default: AdminPage } = await import("@/app/(site)/admin/page");
   cookie.value = await signAdminCookie(process.env);
   return renderToStaticMarkup(await AdminPage({ searchParams: Promise.resolve(query) }));
 }

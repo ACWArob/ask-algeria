@@ -1,4 +1,17 @@
 {
+  "admin": {
+    "wrongToken": "Le jeton d’administration est incorrect. Revenez en arrière pour réessayer.",
+    "rateLimited": "Trop de tentatives. Attendez dix minutes avant de réessayer.",
+    "title": "Administration",
+    "token": "Jeton d’administration",
+    "signIn": "Se connecter",
+    "download": "Télécharger le CSV",
+    "ratings": "Évaluations",
+    "daily-metrics": "Totaux quotidiens",
+    "top-questions": "Questions fréquentes",
+    "unavailable": "Le classement des questions et des sujets recherchés est indisponible.",
+    "privacy": "Seuls les exemples publics vérifiés sont affichés."
+  },
   "brand": {
     "name": "Ask Algeria",
     "tagline": "Des réponses claires sur les services publics algériens, tirées des pages officielles."

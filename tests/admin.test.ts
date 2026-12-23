@@ -124,7 +124,7 @@ describe("admin sign-in route", () => {
 
   it("a wrong token is denied and sets no cookie; the right one sets an HttpOnly cookie that verifies", async () => {
     const bad = await post("b".repeat(40));
-    expect(bad.headers.get("location")).toContain("error=error");
+    expect(bad.status).toBe(401);
     expect(bad.headers.get("set-cookie")).toBeNull();
     const ok = await post(TOKEN);
     const set = ok.headers.get("set-cookie") ?? "";
@@ -139,7 +139,7 @@ describe("admin sign-in route", () => {
     vi.stubEnv("ADMIN_TOKEN", "");
     for (const t of ["", "anything"]) {
       const r = await post(t, "9.3.3.3");
-      expect(r.headers.get("location")).toContain("error=notConfigured");
+      expect(r.status).toBe(404);
       expect(r.headers.get("set-cookie")).toBeNull();
     }
   });
@@ -147,7 +147,7 @@ describe("admin sign-in route", () => {
   it("stops guessing after a few wrong attempts, even with the right token", async () => {
     for (let i = 0; i < 5; i++) await post("c".repeat(40), "9.2.2.2");
     const r = await post(TOKEN, "9.2.2.2");
-    expect(r.headers.get("location")).toContain("error=tooMany");
+    expect(r.status).toBe(429);
     expect(r.headers.get("set-cookie")).toBeNull();
   });
 });
