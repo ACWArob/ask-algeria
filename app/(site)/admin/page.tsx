@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { getDict } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n/server";
+import { notFound } from "next/navigation";
+import { adminTables } from "@/lib/admin-export";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, verifyAdminCookie } from "@/lib/admin";
 import { dailyMetrics, type Metric } from "@/lib/metrics";
@@ -13,9 +17,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const ERRORS: Record<string, string> = {
-  error: "That token isn't right.",
-  tooMany: "Too many attempts. Wait ten minutes.",
-  notConfigured: "ADMIN_TOKEN isn't set (16+ characters) on this deployment.",
   store: "The report store didn't answer. Reload in a minute.",
 };
 
@@ -36,20 +37,9 @@ export default async function AdminPage(props: { searchParams: Promise<{ error?:
   const { error, status } = await props.searchParams;
   const isAdmin = await verifyAdminCookie(process.env, (await cookies()).get(ADMIN_COOKIE)?.value);
 
-  if (!isAdmin) {
-    const err = error && Object.hasOwn(ERRORS, error) ? ERRORS[error] : null;
-    return (
-      <main id="main" className="mx-auto max-w-sm px-4 pt-16">
-        <h1 className="display text-2xl font-bold">Admin</h1>
-        <form action="/api/admin/login" method="post" className="mt-6 space-y-4">
-          <label htmlFor="token" className="block font-semibold">Admin token</label>
-          <input id="token" name="token" type="password" required autoComplete="off" autoFocus className="field" />
-          {err && <p role="alert" className="text-sm font-semibold text-alert">{err}</p>}
-          <button type="submit" className="btn-primary w-full">Sign in</button>
-        </form>
-      </main>
-    );
-  }
+  if (!isAdmin) notFound();
+  const copy = getDict(await getLocale()).admin;
+  const tables = await adminTables().catch(() => null);
 
   const counts = (await dailyMetrics(1).catch(() => []))[0]?.counts ?? {};
   const spent = spentToday();
@@ -58,7 +48,7 @@ export default async function AdminPage(props: { searchParams: Promise<{ error?:
   const listed = await listReports(show).catch(() => null);
   const reports = listed?.slice(0, 100) ?? [];
   return (
-    <main id="main" className="mx-auto max-w-2xl px-4 pb-16 pt-16">
+    <section className="mx-auto max-w-2xl px-4 pb-16 pt-16">
       <h1 className="display text-2xl font-bold">Admin</h1>
       <p className="mt-2 text-muted">
         Tester mode is on for this browser: the per-IP limits ({process.env.AI_HOURLY_PER_IP || 15}/hour,{" "}
@@ -80,6 +70,22 @@ export default async function AdminPage(props: { searchParams: Promise<{ error?:
           </tr>
         </tbody>
       </table>
+      {tables ? (Object.keys(tables) as (keyof typeof tables)[]).map((name) => {
+        const [head, ...rows] = tables[name];
+        return (
+        <section key={name} className="mt-8 overflow-x-auto">
+          <h2 className="font-semibold">{copy[name]}</h2>
+          {name === "ratings" && <p>{copy.privacy}</p>}
+          <a className="underline" href={`/api/admin/export?table=${name}`}>{copy.download}</a>
+          {name === "top-questions" ? <p>{copy.unavailable}</p> : <table className="mt-2 w-full text-start">
+            <thead><tr>{head.map((cell) => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
+            <tbody>{rows.map((row, i) => <tr key={i} className="border-b border-line">
+              {row.map((cell, j) => <td key={j} dir="auto">{cell}</td>)}
+            </tr>)}</tbody>
+          </table>}
+        </section>
+        );
+      }) : <p role="alert">{ERRORS.store}</p>}
       <h2 className="mt-10 font-semibold">&ldquo;Is this wrong?&rdquo; reports</h2>
       {error === "store" && listed && <p role="alert" className="mt-2 font-semibold text-alert">{ERRORS.store}</p>}
       <nav className="mt-2 flex gap-3 text-sm" aria-label="Report status">
@@ -97,7 +103,7 @@ export default async function AdminPage(props: { searchParams: Promise<{ error?:
       <form action="/api/admin/logout" method="post" className="mt-8">
         <button type="submit" className="btn-quiet">Sign out</button>
       </form>
-    </main>
+    </section>
   );
 }
 

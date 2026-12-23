@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { adminEnabled, verifyAdminCookie, ADMIN_COOKIE } from "@/lib/admin";
 import { verifyToken } from "@/lib/auth";
 import { COOKIE } from "@/lib/config";
 import { isLocale } from "@/lib/i18n/core";
@@ -11,6 +12,17 @@ const PUBLIC_PATHS = new Set(["/login", "/api/login", "/robots.txt", "/api/healt
 /** Next 16 "proxy" (was middleware.ts): the password gate, robots.txt in public mode and the noindex header. */
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+
+  if (pathname === "/admin" || pathname === "/admin/sign-in" || pathname === "/api/admin/login" || pathname === "/api/admin/export") {
+    if (!adminEnabled() || (pathname === "/admin" && !(await verifyAdminCookie(process.env, req.cookies.get(ADMIN_COOKIE)?.value)))) {
+      return withNoIndex(new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } }));
+    }
+    if (isPublic() || pathname === "/api/admin/export") {
+      const response = withNoIndex(pass(req));
+      response.headers.set("Cache-Control", "no-store");
+      return response;
+    }
+  }
 
   // We only use www.algeriagov.online: the old Vercel address forwards there (preview deployments keep their own).
   if (req.nextUrl.hostname === "ask-algeria.vercel.app") return NextResponse.redirect(`${SITE_URL}${pathname}${search}`, 308);

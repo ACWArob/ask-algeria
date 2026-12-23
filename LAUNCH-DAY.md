@@ -69,9 +69,9 @@ Nothing below has been changed. These are the billable or settings changes for y
 7. **Warm the answer cache** after the last deploy (each question not yet cached is paid: about $0.25 for the list):
    - Production challenges scripts. Add a temporary Firewall custom rule: request header `x-aa-warmup` equals
      `<random>` → **Bypass**.
-   - Run `ADMIN_TOKEN=… WARMUP_HEADER=<random> [SITE_PASSWORD=…] node scripts/warm-cache.mjs --base https://www.algeriagov.online`.
-     It covers the 40 homepage examples in every page language (people tap these, so the repeats are exact) and 160
-     common questions (`qa/warmup-questions.json`; rebuild it with `--build`).
+   - Run `ADMIN_TOKEN=… WARMUP_HEADER=<random> [SITE_PASSWORD=…] node scripts/warm-cache.mjs --base https://www.algeriagov.online --yes`.
+     This uses the reviewed `data/warm-questions.json` list. Run without `--yes` for the plan and estimated cost.
+     Pass `--list qa/warmup-questions.json` to use the broader launch list, which `--build` regenerates.
    - Run it twice. The second run should show p50 well under 1 s.
    - Questions that depend on where the person lives (passport, ID card…) ask "where do you live?" first and aren't
      cached. Free search answers them instantly anyway.

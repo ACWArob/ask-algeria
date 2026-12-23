@@ -1,4 +1,17 @@
 {
+  "admin": {
+    "wrongToken": "That admin token is incorrect. Go back to try again.",
+    "rateLimited": "Too many attempts. Wait ten minutes, then try again.",
+    "title": "Admin",
+    "token": "Admin token",
+    "signIn": "Sign in",
+    "download": "Download CSV",
+    "ratings": "Ratings",
+    "daily-metrics": "Daily counts",
+    "top-questions": "Top questions",
+    "unavailable": "Search question and topic rankings are unavailable.",
+    "privacy": "Question text is shown for reviewed public examples only."
+  },
   "brand": {
     "name": "Ask Algeria",
     "tagline": "Plain answers about Algerian public services, from official pages."

@@ -6,12 +6,11 @@
  *
  *   node scripts/warm-cache.mjs --build                  # (re)write qa/warmup-questions.json: homepage examples + top common questions
  *   node scripts/warm-cache.mjs --list qa/launch-questions.json --dry-run  # local plan; --verbose lists questions
- *   ADMIN_TOKEN=… [SITE_PASSWORD=…] [VERCEL_BYPASS=…] [WARMUP_HEADER=…] node scripts/warm-cache.mjs --base https://www.algeriagov.online
+ *   ADMIN_TOKEN=… [SITE_PASSWORD=…] [VERCEL_BYPASS=…] [WARMUP_HEADER=…] node scripts/warm-cache.mjs --base https://www.algeriagov.online --yes
  *
  * PAID: eligible cache misses can generate a written answer (roughly $1 per 1,000 Haiku answers). Run it AFTER the last deploy of the day: the cache key includes the deploy (unless
  * ANSWER_CACHE_ACROSS_DEPLOYS=1), so a redeploy empties it. The admin cookie skips the per-IP limits and the browser
- * check; the daily budget and the busy gate still apply. Location-dependent questions (passport, ID card…) are
- * excluded because an office-independent warm-up cannot reuse their answer.
+ * check; the daily budget and the busy gate still apply. Location-dependent entries must include a saved office because it affects the cache key.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -21,6 +20,7 @@ import { LOCATION_FIRST, questionTopics } from "../lib/detect.ts";
 import { normalizeCorpus } from "../lib/search-core.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DEFAULT_LIST = path.join(root, "data", "warm-questions.json");
 const LIST = path.join(root, "qa", "warmup-questions.json");
 const arg = (name, d = null) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -70,14 +70,14 @@ export function planWarmup(rows) {
   for (const item of rows) {
     if (typeof item?.q !== "string" || !LOCALES.includes(item.lang) || !item.q.trim()) continue;
     const normalized = normalizeQuestion(item.q);
-    const key = JSON.stringify([item.lang, normalized]);
+    const key = JSON.stringify([item.lang, normalized, item.where ?? null]);
     if (seen.has(key)) {
       duplicates++;
       continue;
     }
     seen.add(key);
-    if ([...questionTopics(item.q), ...questionTopics(normalized)].some((topic) => LOCATION_FIRST.includes(topic) || topic === "consular_visa")
-      || /consul(?!t)|consulat|embass|ambass|سفار|قنصل|كونسولا|l[q9]onsoli/iu.test(item.q)) {
+    if (!item.where && ([...questionTopics(item.q), ...questionTopics(normalized)].some((topic) => LOCATION_FIRST.includes(topic) || topic === "consular_visa")
+      || /consul(?!t)|consulat|embass|ambass|سفار|قنصل|كونسولا|l[q9]onsoli/iu.test(item.q))) {
       residenceDependent++;
       continue;
     }
@@ -135,7 +135,7 @@ async function warm(base, headers, item) {
   try {
     let res;
     for (let tries = 0; ; tries++) {
-      res = await fetch(`${base}/api/ask`, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ question: item.q, lang: item.lang, keepLang: true }) });
+      res = await fetch(`${base}/api/ask`, { method: "POST", redirect: "error", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ question: item.q, lang: item.lang, where: item.where, keepLang: true }) });
       // The per-minute flood guard (20/min per IP outside surge mode): wait it out instead of skipping the question.
       if (res.status !== 429 || res.headers.get("x-vercel-mitigated") || tries >= 3) break;
       await res.text();
@@ -168,18 +168,20 @@ async function main() {
     return;
   }
   const base = (arg("base") ?? "").replace(/\/+$/, "");
-  const rows = JSON.parse(readFileSync(path.resolve(arg("list", LIST)), "utf8"));
+  const rows = JSON.parse(readFileSync(path.resolve(arg("list", DEFAULT_LIST)), "utf8"));
   const plan = planWarmup(rows);
   const list = plan.list.slice(0, Number(arg("limit", 1e9)));
-  if (has("dry-run")) {
+  if (!has("yes") || has("dry-run")) {
     if (has("verbose")) for (const x of list) console.log(`${x.lang}\t${x.from}\t${x.q}`);
     console.log(JSON.stringify({
       candidates: rows.length, duplicates: plan.duplicates, residenceDependent: plan.residenceDependent,
-      potentiallyPaid: list.length, estimatedMaxUsd: (list.length / 1000).toFixed(2),
+      potentiallyPaid: list.length, estimatedUsd: (list.length / 1000).toFixed(2),
     }));
     return;
   }
-  if (!base) throw new Error("--base https://… is required");
+  if (!base || new URL(base).protocol !== "https:" || new URL(base).username || new URL(base).password) {
+    throw new Error("--base must be an HTTPS URL without credentials");
+  }
   const headers = process.env.VERCEL_BYPASS ? { "x-vercel-protection-bypass": process.env.VERCEL_BYPASS } : {};
   // Production's Firewall challenges non-browser requests (HTTP 429, x-vercel-mitigated: challenge). A temporary
   // custom rule "header x-aa-warmup equals <secret> → Bypass" lets this script through (LAUNCH-DAY.md).

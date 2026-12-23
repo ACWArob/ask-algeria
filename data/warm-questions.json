@@ -1,0 +1,218 @@
+[
+  {
+    "q": "أين ومتى تُعلن نتائج البكالوريا؟",
+    "lang": "ar",
+    "from": "home"
+  },
+  {
+    "q": "كيف أتابع ملف السكن في وكالة عدل؟",
+    "lang": "ar",
+    "from": "home"
+  },
+  {
+    "q": "كيف أجدّد جواز السفر البيومتري؟",
+    "lang": "ar",
+    "from": "home",
+    "where": {
+      "in": "dz",
+      "wilaya": "Alger"
+    }
+  },
+  {
+    "q": "كيف أستخرج شهادة الميلاد 12 خ عبر الإنترنت؟",
+    "lang": "ar",
+    "from": "home"
+  },
+  {
+    "q": "كيف أسجّل بصفة مقاول ذاتي؟",
+    "lang": "ar",
+    "from": "home"
+  },
+  {
+    "q": "كيف أطلب البطاقة الذهبية من بريد الجزائر؟",
+    "lang": "ar",
+    "from": "home"
+  },
+  {
+    "q": "كيف أطلب صحيفة السوابق العدلية؟",
+    "lang": "ar",
+    "from": "home"
+  },
+  {
+    "q": "كيف أنتسب إلى الصندوق الوطني للتأمينات الاجتماعية (CNAS) كأجير؟",
+    "lang": "ar",
+    "from": "home"
+  },
+  {
+    "q": "كيفاش نتبّع الدوسي تاع عدل؟",
+    "lang": "dz",
+    "from": "home"
+  },
+  {
+    "q": "كيفاش نتسجّل أوطو أونتروبرونور؟",
+    "lang": "dz",
+    "from": "home"
+  },
+  {
+    "q": "كيفاش نتسجّل في الكناس كي نكون خدام؟",
+    "lang": "dz",
+    "from": "home"
+  },
+  {
+    "q": "كيفاش نجدد الباسبور البيومتري؟",
+    "lang": "dz",
+    "from": "home",
+    "where": {
+      "in": "dz",
+      "wilaya": "Alger"
+    }
+  },
+  {
+    "q": "كيفاش نخرج شهادة الميلاد 12S من الأنترنت؟",
+    "lang": "dz",
+    "from": "home"
+  },
+  {
+    "q": "كيفاش نطلب الكارطة الذهبية من البوسطة؟",
+    "lang": "dz",
+    "from": "home"
+  },
+  {
+    "q": "كيفاش نطلب الكازيي جوديسيير (صحيفة السوابق)؟",
+    "lang": "dz",
+    "from": "home"
+  },
+  {
+    "q": "وين ووقتاش يخرجو نتائج الباك؟",
+    "lang": "dz",
+    "from": "home"
+  },
+  {
+    "q": "How do I follow my AADL housing application?",
+    "lang": "en",
+    "from": "home"
+  },
+  {
+    "q": "How do I get a 12S birth certificate online?",
+    "lang": "en",
+    "from": "home"
+  },
+  {
+    "q": "How do I order an Edahabia card from Algérie Poste?",
+    "lang": "en",
+    "from": "home"
+  },
+  {
+    "q": "How do I register as an auto-entrepreneur?",
+    "lang": "en",
+    "from": "home"
+  },
+  {
+    "q": "How do I register with CNAS as an employee?",
+    "lang": "en",
+    "from": "home"
+  },
+  {
+    "q": "How do I renew my biometric passport?",
+    "lang": "en",
+    "from": "home",
+    "where": {
+      "in": "dz",
+      "wilaya": "Alger"
+    }
+  },
+  {
+    "q": "How do I request a criminal record extract (casier judiciaire)?",
+    "lang": "en",
+    "from": "home"
+  },
+  {
+    "q": "Where and when are Bac results published?",
+    "lang": "en",
+    "from": "home"
+  },
+  {
+    "q": "Comment commander la carte Edahabia d'Algérie Poste ?",
+    "lang": "fr",
+    "from": "home"
+  },
+  {
+    "q": "Comment demander un extrait de casier judiciaire ?",
+    "lang": "fr",
+    "from": "home"
+  },
+  {
+    "q": "Comment obtenir un extrait de naissance 12S en ligne ?",
+    "lang": "fr",
+    "from": "home"
+  },
+  {
+    "q": "Comment renouveler mon passeport biométrique ?",
+    "lang": "fr",
+    "from": "home",
+    "where": {
+      "in": "dz",
+      "wilaya": "Alger"
+    }
+  },
+  {
+    "q": "Comment s'affilier à la CNAS en tant que salarié ?",
+    "lang": "fr",
+    "from": "home"
+  },
+  {
+    "q": "Comment s'inscrire comme auto-entrepreneur ?",
+    "lang": "fr",
+    "from": "home"
+  },
+  {
+    "q": "Comment suivre mon dossier de logement AADL ?",
+    "lang": "fr",
+    "from": "home"
+  },
+  {
+    "q": "Où et quand sont publiés les résultats du Bac ?",
+    "lang": "fr",
+    "from": "home"
+  },
+  {
+    "q": "كيف أجدّد جواز السفر البيومتري؟",
+    "lang": "ar",
+    "from": "home",
+    "where": {
+      "in": "abroad",
+      "country": "France",
+      "city": "Lyon"
+    }
+  },
+  {
+    "q": "كيفاش نجدد الباسبور البيومتري؟",
+    "lang": "dz",
+    "from": "home",
+    "where": {
+      "in": "abroad",
+      "country": "France",
+      "city": "Lyon"
+    }
+  },
+  {
+    "q": "How do I renew my biometric passport?",
+    "lang": "en",
+    "from": "home",
+    "where": {
+      "in": "abroad",
+      "country": "France",
+      "city": "Lyon"
+    }
+  },
+  {
+    "q": "Comment renouveler mon passeport biométrique ?",
+    "lang": "fr",
+    "from": "home",
+    "where": {
+      "in": "abroad",
+      "country": "France",
+      "city": "Lyon"
+    }
+  }
+]

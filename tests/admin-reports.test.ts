@@ -158,6 +158,6 @@ describe("the password-protected site and the reports token", () => {
     expect((await through("/api/admin/reports")).status).toBe(401);
     expect((await through("/api/ask", { authorization: `Bearer ${RTOKEN}` })).status).toBe(401);
     expect((await through("/api/admin/reports/x", { authorization: `Bearer ${RTOKEN}` })).status).toBe(401);
-    expect((await through("/admin", { authorization: `Bearer ${RTOKEN}` })).status).toBe(307);
+    expect((await through("/admin", { authorization: `Bearer ${RTOKEN}` })).status).toBe(404);
   });
 });

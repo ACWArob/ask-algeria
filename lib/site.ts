@@ -11,6 +11,6 @@ export function isPublic(env: Record<string, string | undefined> = process.env):
 
 export function robotsTxt(publicSite: boolean): string {
   return publicSite
-    ? `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /login\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
+    ? `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /login\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
     : "User-agent: *\nDisallow: /\n";
 }
