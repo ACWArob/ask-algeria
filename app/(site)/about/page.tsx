@@ -14,8 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AboutPage() {
   const locale = await getLocale();
   const dict = getDict(locale);
-  // Optional public address for the team (set CONTACT_EMAIL on the host); the form works without it.
-  const email = process.env.CONTACT_EMAIL && /^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/i.test(process.env.CONTACT_EMAIL) ? process.env.CONTACT_EMAIL : null;
+  // Public support address; CONTACT_EMAIL on the host overrides it. Never a personal address.
+  const email = process.env.CONTACT_EMAIL && /^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/i.test(process.env.CONTACT_EMAIL) ? process.env.CONTACT_EMAIL : "support@ixlconsulting.tech";
   const a = dict.about;
   const [how, notGov, privacy, neutral] = a.sections;
   return (

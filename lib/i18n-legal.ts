@@ -2,8 +2,8 @@ import type { Locale } from "@/lib/i18n";
 
 /**
  * /legal: legal notice (mentions légales), privacy and terms. Same keys in every language (tests/site.test.ts).
- * The publisher is a non-professional, independent project, identified through its host as French law allows
- * (LCEN art. 6); contact goes through the form on the About page.
+ * The publisher is IXL Consulting (www.ixlconsulting.tech); contact is support@ixlconsulting.tech or the form on the
+ * About page.
  */
 type Section = { title: string; body: string[] };
 export interface LegalStrings {
@@ -27,7 +27,7 @@ const en: LegalStrings = {
     title: "Legal notice",
     body: [
       "Ask Algeria (algeriagov.online) is an independent, non-commercial project. It is not affiliated with, endorsed by or run by the Algerian State, any ministry, wilaya, consulate or public body.",
-      "Publisher: the Ask Algeria team. Contact: the form on the About page.",
+      "Publisher: IXL Consulting (www.ixlconsulting.tech). Contact: support@ixlconsulting.tech or the form on the About page.",
       `Host: ${HOST}.`,
     ],
   },
@@ -61,7 +61,7 @@ const fr: LegalStrings = {
     title: "Mentions légales",
     body: [
       "Ask Algeria (algeriagov.online) est un projet indépendant et non commercial. Il n'est ni affilié, ni approuvé, ni géré par l'État algérien, un ministère, une wilaya, un consulat ou un organisme public.",
-      "Éditeur : l'équipe Ask Algeria (éditeur non professionnel). Contact : le formulaire de la page À propos.",
+      "Éditeur : IXL Consulting (www.ixlconsulting.tech). Contact : support@ixlconsulting.tech ou le formulaire de la page À propos.",
       `Hébergeur : ${HOST}.`,
     ],
   },
@@ -95,7 +95,7 @@ const ar: LegalStrings = {
     title: "إشعار قانوني",
     body: [
       "‏Ask Algeria ‏(algeriagov.online) مشروع مستقل وغير تجاري، ولا علاقة له بالدولة الجزائرية أو أي وزارة أو ولاية أو قنصلية أو هيئة عمومية، ولا تعتمده ولا تديره.",
-      "الناشر: فريق Ask Algeria. التواصل: عبر الاستمارة في صفحة «حول الخدمة».",
+      "الناشر: ‏IXL Consulting ‏(www.ixlconsulting.tech). التواصل: ‏support@ixlconsulting.tech ‏أو عبر الاستمارة في صفحة «حول الخدمة».",
       `المستضيف: ${HOST}.`,
     ],
   },
@@ -129,7 +129,7 @@ const dz: LegalStrings = {
     title: "الإشعار القانوني",
     body: [
       "‏Ask Algeria ‏(algeriagov.online) مشروع مستقل وماشي تجاري. ما عندو حتى علاقة بالدولة الجزائرية، ولا وزارة، ولا ولاية، ولا قنصلية، ولا هيئة عمومية.",
-      "الناشر: فريق Ask Algeria. التواصل: من الاستمارة في صفحة «شكون حنا».",
+      "الناشر: ‏IXL Consulting ‏(www.ixlconsulting.tech). التواصل: ‏support@ixlconsulting.tech ‏ولا من الاستمارة في صفحة «شكون حنا».",
       `المستضيف: ${HOST}.`,
     ],
   },
