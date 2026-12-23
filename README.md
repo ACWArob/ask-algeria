@@ -132,4 +132,4 @@ All rights reserved. The code is public to show how the project is built, not fo
 
 ## Credits and contact
 
-Inspired by [Ask Pakistan](https://pakistangov.online/). Feedback, corrections and ideas are welcome through the contact form on the [About page](https://www.algeriagov.online/about#contact).
+A project by [IXL Consulting](https://www.ixlconsulting.tech/). Feedback, corrections and ideas are welcome through the contact form on the [About page](https://www.algeriagov.online/about#contact).

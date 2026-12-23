@@ -50,8 +50,8 @@ export function Footer({ dict, authed = true }: { dict: Dict; authed?: boolean }
         <div className="flex flex-col gap-1">
           <p className="font-semibold text-ink">{dict.footer.independent}</p>
           <p className="text-xs text-muted">
-            {dict.footer.inspired}{" "}
-            <a href="https://pakistangov.online/" className="link" target="_blank" rel="noopener noreferrer" dir="ltr">Ask Pakistan</a>
+            {dict.footer.by}{" "}
+            <a href="https://www.ixlconsulting.tech/" className="link" target="_blank" rel="noopener noreferrer" dir="ltr">IXL Consulting</a>
           </p>
         </div>
         {authed && (
